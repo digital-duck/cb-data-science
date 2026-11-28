@@ -53,7 +53,30 @@ section:first-of-type{border-top:none;padding-top:0}
 <p>散点图只显示"关联",不能证明因果关系。</p>
 <h3 id="例题">例题</h3>
 <p>某班 6 名学生的每周学习时间 $x$(小时)与测验成绩 $y$(分)如下:</p>
-<p>| $x$ | 2 | 4 | 5 | 7 | 8 | 10 | |---|---|---|---|---|---|---| | $y$ | 55 | 62 | 70 | 78 | 83 | 92 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">2</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">4</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">5</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">7</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">8</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$y$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">55</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">62</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">70</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">78</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">83</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">92</td>
+    </tr>
+  </tbody>
+</table>
 <p>描点后,点从左下向右上排列,基本落在一条直线附近:方向为正,形状为线性,强度较强,没有明显异常点。</p>
 <p>为了量化,计算样本相关系数 $r$。先求均值:$\bar{x}=6$,$\bar{y}=73.33$。则</p>
 $$

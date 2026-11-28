@@ -43,7 +43,27 @@ $$H_0: \mu_{\text{app}} = \mu_{\text{no app}}$$
 $$H_1: \mu_{\text{app}} > \mu_{\text{no app}}$$
 <p>You do not try to prove $H_1$ directly. Instead, you collect data and ask: <em>how likely is this data if $H_0$ were true?</em> If the answer is "very unlikely," you <strong>reject</strong> $H_0$. If the data are consistent with $H_0$, you <strong>fail to reject</strong> it — notice statisticians never say "prove $H_0$ is true," because absence of evidence is not the same as evidence of absence.</p>
 <h3 id="the-pattern">The Pattern</h3>
-<p>| Decision | $H_0$ actually true | $H_0$ actually false | |---|---|---| | Reject $H_0$ | Error (false alarm) | Correct | | Fail to reject $H_0$ | Correct | Missed effect |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Decision</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$H_0$ actually true</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$H_0$ actually false</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Reject $H_0$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Error (false alarm)</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Correct</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Fail to reject $H_0$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Correct</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Missed effect</td>
+    </tr>
+  </tbody>
+</table>
 <p>The threshold for rejection is usually a <strong>p-value</strong> below $0.05$ — meaning the data would occur less than $5\%$ of the time by pure chance.</p>
 <h3 id="practice-problem">Practice Problem</h3>
 <p>A teacher claims her new homework policy does not change quiz averages: $H_0: \mu = 78$. She surveys 30 students and finds a mean of $84$. Write the alternative hypothesis $H_1$ and explain in one sentence what it would mean to reject $H_0$ in this context.</p>

@@ -43,7 +43,28 @@ $$\Delta^2 y_t = \Delta y_t - \Delta y_{t-1} = y_t - 2y_{t-1} + y_{t-2}$$
 <p>差分的核心作用是：把"水平随时间漂移"的原始序列，转化为围绕固定均值上下波动的平稳序列——这是 ARIMA 等预测模型的基本前提。</p>
 <p><strong>例题</strong></p>
 <p>下表是某城市连续五天的日均气温（℃）：</p>
-<p>| 第 $t$ 天 | 1 | 2 | 3 | 4 | 5 | |:---:|:---:|:---:|:---:|:---:|:---:| | $y_t$ | 20 | 22 | 25 | 27 | 30 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px; text-align: center;">第 $t$ 天</th>
+      <th style="border: 1px solid #333; padding: 6px 12px; text-align: center;">1</th>
+      <th style="border: 1px solid #333; padding: 6px 12px; text-align: center;">2</th>
+      <th style="border: 1px solid #333; padding: 6px 12px; text-align: center;">3</th>
+      <th style="border: 1px solid #333; padding: 6px 12px; text-align: center;">4</th>
+      <th style="border: 1px solid #333; padding: 6px 12px; text-align: center;">5</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px; text-align: center;">$y_t$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px; text-align: center;">20</td>
+      <td style="border: 1px solid #333; padding: 6px 12px; text-align: center;">22</td>
+      <td style="border: 1px solid #333; padding: 6px 12px; text-align: center;">25</td>
+      <td style="border: 1px solid #333; padding: 6px 12px; text-align: center;">27</td>
+      <td style="border: 1px solid #333; padding: 6px 12px; text-align: center;">30</td>
+    </tr>
+  </tbody>
+</table>
 <p>一阶差分：</p>
 $$\Delta y_2 = 22-20=2,\quad \Delta y_3=3,\quad \Delta y_4=2,\quad \Delta y_5=3$$
 <p>原序列持续上升（有趋势），差分后序列 $\{2,3,2,3\}$ 在均值 $2.5$ 附近平稳波动。差分一次即可消除线性趋势。</p>

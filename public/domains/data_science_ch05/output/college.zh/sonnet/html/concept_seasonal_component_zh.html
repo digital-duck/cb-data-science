@@ -48,7 +48,42 @@ section:first-of-type{border-top:none;padding-top:0}
 $$y_t = T_t + S_t + R_t,\qquad S_{t+m}=S_t,\qquad \sum_{j=1}^{m} S_j = 0$$
 <p>其中 $T_t$ 是趋势,$S_t$ 是季节性成分,$R_t$ 是随机残差。约束 $\sum S_j=0$ 保证季节效应只表示"相对于平均水平的上下波动"。若季节波动幅度随水平增大而增大,则改用乘法模型 $y_t=T_t\cdot S_t\cdot R_t$,此时约束为 $\sum S_j = m$。</p>
 <p><strong>例题。</strong> 某咖啡店连续两周的日销量(杯)如下:</p>
-<p>| 日 | 一 | 二 | 三 | 四 | 五 | 六 | 日 | |---|---|---|---|---|---|---|---| | 第1周 | 80 | 84 | 88 | 90 | 110 | 130 | 108 | | 第2周 | 84 | 88 | 90 | 94 | 114 | 134 | 112 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">日</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">一</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">二</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">三</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">四</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">五</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">六</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">日</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">第1周</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">80</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">84</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">88</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">90</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">110</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">130</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">108</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">第2周</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">84</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">88</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">90</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">94</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">114</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">134</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">112</td>
+    </tr>
+  </tbody>
+</table>
 <p>估计"周六"的季节指数(加法模型,$m=7$)。</p>
 <li>估计趋势:第1周均值为 $\frac{690}{7}\approx 98.6$,第2周均值为 $\frac{716}{7}\approx 102.3$,总均值约 $100.4$。</li>
 <li>去趋势:周六的两个观测值与各周均值之差为 $130-98.6=31.4$ 和 $134-102.3=31.7$。</li>

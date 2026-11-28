@@ -39,7 +39,48 @@ section:first-of-type{border-top:none;padding-top:0}
 $$\Delta x_t = x_{t+1} - x_t, \qquad t = 0, 1, \ldots, N-1.$$
 <p>Applying $\Delta$ repeatedly yields higher-order differences. The <em>$k$-th order difference</em> is defined recursively as $\Delta^k x_t = \Delta\!\left(\Delta^{k-1} x_t\right)$, with $\Delta^0 x_t = x_t$. Differencing is the discrete analogue of differentiation: whereas $\frac{d}{dt}f(t)$ measures an instantaneous rate of change, $\Delta x_t$ measures the change over one unit step. In time-series analysis, differencing is the primary tool for removing trends and achieving <em>stationarity</em> — a property requiring that the statistical moments of a sequence do not depend on $t$.</p>
 <p><strong>Worked example.</strong> Consider the quadratic sequence $x_t = t^2$ for $t = 0, 1, 2, 3, 4$.</p>
-<p>| $t$ | $x_t$ | $\Delta x_t$ | $\Delta^2 x_t$ | |-----|--------|--------------|----------------| | 0   | 0      | 1            | 2              | | 1   | 1      | 3            | 2              | | 2   | 4      | 5            | 2              | | 3   | 9      | 7            | —              | | 4   | 16     | —            | —              |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$t$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_t$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$\Delta x_t$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$\Delta^2 x_t$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">4</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">5</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">9</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">7</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">—</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">4</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">16</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">—</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">—</td>
+    </tr>
+  </tbody>
+</table>
 <p>The first-order differences $\Delta x_t = 2t + 1$ are linear in $t$, while the second-order differences $\Delta^2 x_t = 2$ are constant. This mirrors the calculus result $\frac{d^2}{dt^2}(t^2) = 2$.</p>
 <p><strong>Theorem (Annihilation of polynomials).</strong> If $x_t$ is a polynomial of degree $k$ in $t$, then $\Delta^k x_t$ is a nonzero constant and $\Delta^{k+1} x_t = 0$ for all valid $t$. Consequently, differencing a sequence $d$ times removes any polynomial trend of degree at most $d$.</p>
 <p><em>Proof sketch.</em> Write $x_t = \sum_{j=0}^{k} a_j t^j$. One verifies by induction that $\Delta(t^j)$ is a polynomial of degree $j-1$, so each application of $\Delta$ reduces the leading degree by exactly one. After $k$ applications the result is the constant $k!\,a_k$; one further application yields zero. $\square$</p>

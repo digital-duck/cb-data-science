@@ -49,7 +49,28 @@ $$
 $$
 <p>例如,总体均值的置信区间为 $\bar{x} \pm z^<em> \dfrac{\sigma}{\sqrt{n}}$(已知 $\sigma$),或 $\bar{x} \pm t^</em> \dfrac{s}{\sqrt{n}}$(未知 $\sigma$,用样本标准差 $s$ 代替)。</p>
 <p><strong>如何确定。</strong> 每侧尾部面积为 $\alpha/2$,所以 $z^<em>$ 满足 $P(-z^</em> < Z < z^<em>) = C$,即 $z^</em> = \Phi^{-1}(1-\alpha/2)$。常用值如下:</p>
-<p>| 置信水平 | $z^*$ | |---|---| | 90% | 1.645 | | 95% | 1.960 | | 99% | 2.576 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">置信水平</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$z^*$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">90%</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1.645</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">95%</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1.960</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">99%</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2.576</td>
+    </tr>
+  </tbody>
+</table>
 <p>$t^<em>$ 的尾部更厚,所以同一置信水平下 $t^</em> > z^<em>$;自由度 $df = n-1$ 越大,$t^</em>$ 越接近 $z^*$。</p>
 <p><strong>例题。</strong> 某校随机抽取 $n=25$ 名学生,测得每日睡眠时间的样本均值 $\bar{x}=7.2$ 小时,样本标准差 $s=0.9$ 小时。求总体均值的 95% 置信区间。</p>
 <li>$\sigma$ 未知,使用 $t$ 分布,$df = 24$。</li>

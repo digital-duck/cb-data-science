@@ -46,7 +46,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <p><strong>定义。</strong> 个人身份信息(Personally Identifiable Information,PII)是指能够直接且明确地识别某一特定个人的信息。典型例子包括:姓名全称、身份证号、护照号、社会保障号、指纹与人脸等生物特征、家庭住址、手机号码和电子邮箱。判断标准很简单:仅凭这条信息,不借助其他数据,能否锁定"这是谁"?如果能,它就是直接标识符。</p>
 <p>与之相对的是<strong>准标识符</strong>,例如年龄、邮编、性别、职业。它们单独使用时不能确定个人,但组合起来可能做到。这一区别是后面应用部分的关键。</p>
 <p><strong>一个具体场景。</strong> 下面是某诊所数据表中的一条记录:</p>
-<p>| 姓名 | 身份证号 | 年龄 | 邮编 | 诊断 | |---|---|---|---|---| | 李明 | 110101199003071234 | 34 | 100080 | 高血压 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">姓名</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">身份证号</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">年龄</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">邮编</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">诊断</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">李明</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">110101199003071234</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">34</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">100080</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">高血压</td>
+    </tr>
+  </tbody>
+</table>
 <li>"李明"和"身份证号"是直接标识符。身份证号在全国唯一,所以它是最强的 PII。</li>
 <li>"年龄"和"邮编"是准标识符。</li>
 <li>"诊断"是敏感信息,但它本身不指向任何人。</li>

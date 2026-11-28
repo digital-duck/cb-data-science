@@ -46,7 +46,36 @@ section:first-of-type{border-top:none;padding-top:0}
 <h3 id="定义">定义</h3>
 <p><strong>Python 统计计算</strong>是指利用 <code>NumPy</code>、<code>SciPy</code>（<code>scipy.stats</code>）、<code>statsmodels</code> 等库，把统计推断中的公式计算交给程序完成。我们负责三件事：选对方法、检查前提条件、解释输出。</p>
 <p>常用函数对应关系如下：</p>
-<p>| 任务 | 函数 | |---|---| | 单样本/双样本 $t$ 检验 | <code>stats.ttest_1samp</code>, <code>stats.ttest_ind</code> | | 置信区间 | <code>stats.t.interval</code> | | 相关系数 | <code>stats.pearsonr</code> | | 简单线性回归 | <code>stats.linregress</code> | | 单因素方差分析 | <code>stats.f_oneway</code> |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">任务</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">函数</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">单样本/双样本 $t$ 检验</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>stats.ttest_1samp</code>, <code>stats.ttest_ind</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">置信区间</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>stats.t.interval</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">相关系数</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>stats.pearsonr</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">简单线性回归</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>stats.linregress</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">单因素方差分析</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>stats.f_oneway</code></td>
+    </tr>
+  </tbody>
+</table>
 <p>均值的 $(1-\alpha)$ 置信区间为</p>
 $$\bar{x} \pm t_{\alpha/2,\,n-1}\cdot \frac{s}{\sqrt{n}}$$
 <p>$t$ 统计量为</p>

@@ -58,7 +58,42 @@ $$
 <li><strong>分位数分级</strong>:每级含约 $n/k$ 个区域。颜色分布均衡,但可能把差别很小的值分入不同级。</li>
 <h3 id="例题">例题</h3>
 <p>四个县的人口与病例数如下,用 $k=2$ 的等距分级着色。</p>
-<p>| 县 | 病例 $c$ | 人口 $P$ | 发生率(每10万人) | |---|---|---|---| | A | 50 | 10 000 | 500 | | B | 120 | 100 000 | 120 | | C | 30 | 20 000 | 150 | | D | 200 | 50 000 | 400 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">县</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">病例 $c$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">人口 $P$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">发生率(每10万人)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">A</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">50</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">10 000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">500</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">B</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">120</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">100 000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">120</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">C</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">30</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20 000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">150</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">D</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">200</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">50 000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">400</td>
+    </tr>
+  </tbody>
+</table>
 <p>组距 $w=(500-120)/2=190$,分界点为 $120+190=310$。</p>
 <li>低级($<310$):B、C</li>
 <li>高级($\ge310$):A、D</li>

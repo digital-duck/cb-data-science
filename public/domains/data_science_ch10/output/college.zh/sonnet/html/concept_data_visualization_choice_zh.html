@@ -45,7 +45,47 @@ section:first-of-type{border-top:none;padding-top:0}
     <h2 id="数据可视化的选择">数据可视化的选择</h2>
 <p><strong>定义。</strong> 数据可视化的选择,是指根据<strong>数据类型</strong>、<strong>受众</strong>和<strong>汇报目标</strong>,从图或表中挑出最合适的一种来呈现数据。同一组数据换一种图形,传达的结论可能完全不同。判断的核心不是"哪个好看",而是"读者能否在最短时间内得到正确的结论"。</p>
 <p><strong>常用匹配规则。</strong></p>
-<p>| 汇报目标 | 数据类型 | 推荐形式 | |---|---|---| | 比较类别大小 | 分类变量 + 数值 | 条形图 | | 展示随时间的趋势 | 时间序列 | 折线图 | | 展示两变量关系 | 两个连续变量 | 散点图 | | 展示分布形状 | 单个连续变量 | 直方图、箱线图 | | 展示构成比例 | 部分占整体(类别少) | 堆叠条形图(或类别 $\le 4$ 时的饼图) | | 查找精确数值 | 少量数据 | 表格 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">汇报目标</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">数据类型</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">推荐形式</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">比较类别大小</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">分类变量 + 数值</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">条形图</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">展示随时间的趋势</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">时间序列</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">折线图</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">展示两变量关系</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">两个连续变量</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">散点图</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">展示分布形状</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">单个连续变量</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">直方图、箱线图</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">展示构成比例</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">部分占整体(类别少)</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">堆叠条形图(或类别 $\le 4$ 时的饼图)</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">查找精确数值</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">少量数据</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">表格</td>
+    </tr>
+  </tbody>
+</table>
 <pre class="mermaid">flowchart TD
 A[明确汇报目标] --> B{目标是什么?}
 B -->|比较类别| C[条形图]

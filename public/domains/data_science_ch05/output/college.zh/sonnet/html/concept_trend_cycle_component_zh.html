@@ -48,7 +48,32 @@ section:first-of-type{border-top:none;padding-top:0}
 $$y_t = T_t + S_t + R_t,$$
 <p>其中 $S_t$ 为季节成分,$R_t$ 为余项。若先去除季节成分,则 $T_t \approx y_t - S_t - R_t$,而估计 $T_t$ 的经典方法是<strong>移动平均</strong>。</p>
 <p><strong>例题。</strong> 某店铺的季度销售额(万元)为:</p>
-<p>| 季度 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | |---|---|---|---|---|---|---|---| | $y_t$ | 20 | 30 | 26 | 24 | 24 | 34 | 30 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">季度</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">1</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">2</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">3</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">4</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">5</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">6</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">7</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$y_t$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">30</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">26</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">24</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">24</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">34</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">30</td>
+    </tr>
+  </tbody>
+</table>
 <p>由于季节周期为 $m=4$(偶数),使用 $2\times4$ 移动平均:</p>
 $$\hat T_t = \frac{1}{4}\left(\tfrac12 y_{t-2} + y_{t-1} + y_t + y_{t+1} + \tfrac12 y_{t+2}\right).$$
 <p>计算 $t=3$:</p>

@@ -39,7 +39,27 @@ section:first-of-type{border-top:none;padding-top:0}
 $$I(x) = -\log_2 P(x) \quad \text{(measured in bits)}.$$
 <p>The definition captures the intuition that rare events carry more information than common ones: if $P(x) = 1$ the outcome is certain and $I(x) = 0$, whereas as $P(x) \to 0$ the surprisal grows without bound. The base-2 logarithm gives a natural unit—the <em>bit</em>—representing the information gained by observing one fair coin flip.</p>
 <p><strong>Worked Example.</strong> Consider a biased coin with $P(\text{heads}) = 3/4$ and $P(\text{tails}) = 1/4$.</p>
-<p>| Outcome | Probability | Self-information | |---------|-------------|-----------------| | Heads   | $3/4$       | $-\log_2(3/4) \approx 0.415$ bits | | Tails   | $1/4$       | $-\log_2(1/4) = 2.000$ bits |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Outcome</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Probability</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Self-information</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Heads</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$3/4$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-\log_2(3/4) \approx 0.415$ bits</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Tails</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$1/4$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-\log_2(1/4) = 2.000$ bits</td>
+    </tr>
+  </tbody>
+</table>
 <p>Observing tails is roughly five times more informative than observing heads, precisely because it is the less expected outcome. This asymmetry is the quantitative content of "surprise."</p>
 <p><strong>Key Theorem — Shannon Entropy as Expected Information.</strong> Let $X$ be a discrete random variable taking values in $\mathcal{X}$ with distribution $P$. The <em>Shannon entropy</em></p>
 $$H(X) = \mathbb{E}[I(X)] = -\sum_{x \in \mathcal{X}} P(x)\log_2 P(x)$$

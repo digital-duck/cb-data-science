@@ -56,7 +56,42 @@ $$
 <li>激活:$a=\dfrac{1}{1+e^{1.5}}\approx\dfrac{1}{1+4.482}\approx0.182$。</li>
 <p>输出约为 $0.18$,接近 0,说明神经元"倾向于不激活"。第二个输入权重为负,把总和拉低了。</p>
 <p><strong>问题求解应用:设计一个逻辑与(AND)神经元。</strong> 要求只有当 $x_1=x_2=1$ 时输出接近 1。取 $w_1=w_2=10$,$b=-15$,激活函数用 sigmoid:</p>
-<p>| $x_1$ | $x_2$ | $z$ | $a=\sigma(z)$ | |---|---|---|---| | 0 | 0 | $-15$ | $\approx0$ | | 0 | 1 | $-5$ | $\approx0.007$ | | 1 | 0 | $-5$ | $\approx0.007$ | | 1 | 1 | $5$ | $\approx0.993$ |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_1$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_2$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$z$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$a=\sigma(z)$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-15$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\approx0$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\approx0.007$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\approx0.007$</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\approx0.993$</td>
+    </tr>
+  </tbody>
+</table>
 <p>思路是:偏置 $b$ 设置了"门槛",只有两个输入同时为 1,加权和 $20$ 才能超过 $15$。把 $b$ 改为 $-5$,同样的权重就实现了逻辑或(OR)。</p>
 <p>这也说明了训练的本质:学习就是通过梯度下降调整 $\mathbf{w}$ 和 $b$,使神经元的输出逼近目标。单个神经元只能划出一条线性分界($\mathbf{w}^\top\mathbf{x}+b=0$),像异或(XOR)这样线性不可分的问题,必须把多个神经元分层连接才能解决。</p>
 <pre class="mermaid">flowchart LR

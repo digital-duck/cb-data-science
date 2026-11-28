@@ -51,7 +51,42 @@ $$z = \sum_{i=1}^{n} w_i x_i + b, \qquad a = \sigma(z)$$
 <h3 id="例题">例题</h3>
 <p>设一个神经元使用阶跃激活函数:$z \ge 0$ 时输出 1,否则输出 0。它有两个二值输入 $x_1, x_2 \in \{0,1\}$,权重 $w_1 = w_2 = 1$。</p>
 <p><strong>情形 A:$b = -1.5$。</strong> 计算 $z = x_1 + x_2 - 1.5$:</p>
-<p>| $x_1$ | $x_2$ | $z$ | 输出 | |---|---|---|---| | 0 | 0 | $-1.5$ | 0 | | 0 | 1 | $-0.5$ | 0 | | 1 | 0 | $-0.5$ | 0 | | 1 | 1 | $0.5$ | 1 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_1$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_2$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$z$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">输出</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-1.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-0.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-0.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$0.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+    </tr>
+  </tbody>
+</table>
 <p>这正是逻辑<strong>与(AND)</strong>。</p>
 <p><strong>情形 B:$b = -0.5$。</strong> 此时 $z = x_1 + x_2 - 0.5$,只要有一个输入为 1,就有 $z \ge 0.5 > 0$,输出 1;仅当两个输入都为 0 时输出 0。这是逻辑<strong>或(OR)</strong>。</p>
 <p>权重完全相同,仅仅改变 $b$,神经元就实现了不同的功能。</p>

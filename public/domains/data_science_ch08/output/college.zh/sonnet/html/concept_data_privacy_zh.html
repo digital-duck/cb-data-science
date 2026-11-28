@@ -52,11 +52,71 @@ section:first-of-type{border-top:none;padding-top:0}
 <p><strong>量化隐私:$k$-匿名。</strong> 隐私也可以度量。若一个发布的数据表中,每条记录在其"准标识符"(如邮编、年龄、性别)上,都与至少另外 $k-1$ 条记录完全相同,则称该表满足 $k$-匿名。此时攻击者仅凭准标识符,重识别某个人的概率至多为</p>
 $$P(\text{重识别}) \le \frac{1}{k}.$$
 <p><strong>例题。</strong> 某医院发布如下数据(邮编、年龄、疾病):</p>
-<p>| 邮编 | 年龄 | 疾病 | |---|---|---| | 13053 | 28 | 心脏病 | | 13068 | 29 | 病毒感染 | | 13068 | 21 | 病毒感染 | | 13053 | 23 | 心脏病 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">邮编</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">年龄</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">疾病</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">13053</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">28</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">心脏病</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">13068</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">29</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">病毒感染</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">13068</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">21</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">病毒感染</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">13053</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">23</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">心脏病</td>
+    </tr>
+  </tbody>
+</table>
 <p>问:该表满足几-匿名?如何改进?</p>
 <p><em>解:</em> 准标识符组合(邮编, 年龄)的四条记录各不相同,每组大小为 1,所以只满足 $k=1$,即没有任何匿名保护。若知道邻居住在 13053 且 28 岁,就能确定其患有心脏病。</p>
 <p><strong>泛化处理。</strong> 把邮编改为前三位加星号,把年龄改为区间:</p>
-<p>| 邮编 | 年龄 | 疾病 | |---|---|---| | 130\<em>\</em> | 20–29 | 心脏病 | | 130\<em>\</em> | 20–29 | 病毒感染 | | 130\<em>\</em> | 20–29 | 病毒感染 | | 130\<em>\</em> | 20–29 | 心脏病 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">邮编</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">年龄</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">疾病</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">130\<em>\</em></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20–29</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">心脏病</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">130\<em>\</em></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20–29</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">病毒感染</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">130\<em>\</em></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20–29</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">病毒感染</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">130\<em>\</em></td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20–29</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">心脏病</td>
+    </tr>
+  </tbody>
+</table>
 <p>现在四条记录属于同一个等价类,$k=4$,重识别概率至多为 $\frac{1}{4}=25\%$。代价是信息精度下降,这就是<strong>隐私与数据效用之间的权衡</strong>。</p>
 <p><strong>问题求解应用。</strong> 一个更强的数学框架是<strong>差分隐私</strong>。若随机算法 $\mathcal{M}$ 对任意仅相差一条记录的两个数据集 $D, D'$ 以及任意输出集合 $S$,都满足</p>
 $$\Pr[\mathcal{M}(D)\in S] \le e^{\varepsilon}\,\Pr[\mathcal{M}(D')\in S],$$

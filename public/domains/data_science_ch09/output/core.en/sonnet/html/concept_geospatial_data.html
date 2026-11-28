@@ -43,7 +43,30 @@ $$(\phi, \lambda) = (37.7749°,\ -122.4194°)$$
 <p>That's San Francisco — a single row in a spreadsheet, fully locating a city.</p>
 <p><strong>Layers of Information</strong></p>
 <p>Real geospatial datasets attach <em>attributes</em> to each coordinate. A city dataset might store:</p>
-<p>| City | Latitude | Longitude | Population | |------|----------|-----------|------------| | San Francisco | 37.77 | −122.42 | 874,961 | | Austin | 30.27 | −97.74 | 978,908 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">City</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Latitude</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Longitude</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Population</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">San Francisco</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">37.77</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">−122.42</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">874,961</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Austin</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">30.27</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">−97.74</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">978,908</td>
+    </tr>
+  </tbody>
+</table>
 <p>This lets you ask questions like "which large cities are within 500 km of each other?" — a calculation computers perform using the <strong>distance formula</strong> adapted for a sphere.</p>
 <p><strong>Simple Rule</strong></p>
 <p>Latitude runs north-south; longitude runs east-west. Negative latitude = Southern Hemisphere; negative longitude = Western Hemisphere.</p>

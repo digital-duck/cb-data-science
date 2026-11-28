@@ -39,7 +39,47 @@ section:first-of-type{border-top:none;padding-top:0}
 $$\hat{y} = \sigma(\mathbf{w}^\top \mathbf{x} + b), \qquad \sigma(z) = \begin{cases} 1 & z \geq 0 \\ 0 & z < 0 \end{cases}$$
 <p>The scalar $z = \mathbf{w}^\top \mathbf{x} + b$ is called the <em>net input</em> or <em>pre-activation</em>. Geometrically, the decision boundary is the hyperplane $\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$, which partitions $\mathbb{R}^n$ into two half-spaces corresponding to the two classes.</p>
 <p><strong>Worked Example.</strong> Consider the logical AND function on two binary inputs. Let $\mathbf{x} = (x_1, x_2)^\top$ with labels $y = x_1 \land x_2$. Choose $\mathbf{w} = (1, 1)^\top$ and $b = -1.5$. Evaluating on all four inputs:</p>
-<p>| $x_1$ | $x_2$ | $z = x_1 + x_2 - 1.5$ | $\hat{y}$ | $y$ | |--------|--------|------------------------|-----------|-----| | 0 | 0 | $-1.5$ | 0 | 0 | | 1 | 0 | $-0.5$ | 0 | 0 | | 0 | 1 | $-0.5$ | 0 | 0 | | 1 | 1 | $0.5$ | 1 | 1 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_1$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x_2$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$z = x_1 + x_2 - 1.5$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$\hat{y}$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$y$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-1.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-0.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$-0.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$0.5$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+    </tr>
+  </tbody>
+</table>
 <p>All four outputs match the target, confirming that AND is linearly separable and this perceptron implements it exactly.</p>
 <p><strong>Perceptron Convergence Theorem.</strong> If a training set $\{(\mathbf{x}_i, y_i)\}_{i=1}^{m}$ with $y_i \in \{0,1\}$ is <em>linearly separable</em> — that is, there exists $\mathbf{w}^<em>$ and $b^</em>$ such that all examples are correctly classified with margin $\gamma > 0$ — then the perceptron learning rule</p>
 $$\mathbf{w} \leftarrow \mathbf{w} + (y_i - \hat{y}_i)\,\mathbf{x}_i, \quad b \leftarrow b + (y_i - \hat{y}_i)$$

@@ -58,7 +58,42 @@ $$
 h_1=\max(0,\,x_1+x_2),\quad h_2=\max(0,\,x_1+x_2-1),\quad y=h_1-2h_2
 $$
 <p>逐点验证:</p>
-<p>| $(x_1,x_2)$ | $h_1$ | $h_2$ | $y$ | |---|---|---|---| | (0,0) | 0 | 0 | 0 | | (0,1) | 1 | 0 | 1 | | (1,0) | 1 | 0 | 1 | | (1,1) | 2 | 1 | 0 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$(x_1,x_2)$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$h_1$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$h_2$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$y$</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">(0,0)</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">(0,1)</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">(1,0)</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">(1,1)</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+    </tr>
+  </tbody>
+</table>
 <p>四个点全部分类正确。隐藏层把原本线性不可分的数据映射到新的表示空间,在那里一个线性输出层就够用了。</p>
 <h3 id="问题求解应用-训练与参数计数">问题求解应用:训练与参数计数</h3>
 <p><strong>训练</strong>。MLP 通过最小化损失函数(如均方误差 $L=\frac12\|\hat{\mathbf{y}}-\mathbf{y}\|^2$)来学习,用<strong>反向传播</strong>结合链式法则计算梯度。设 $\mathbf{z}^{(l)}=W^{(l)}\mathbf{h}^{(l-1)}+\mathbf{b}^{(l)}$,误差信号为 $\boldsymbol{\delta}^{(l)}=\partial L/\partial\mathbf{z}^{(l)}$,则</p>

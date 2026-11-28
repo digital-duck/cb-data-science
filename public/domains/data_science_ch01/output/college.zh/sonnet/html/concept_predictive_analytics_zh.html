@@ -56,7 +56,28 @@ E --> F[预测新数据]
 F --> G[监控与更新]</pre>
 <p><em>预测分析的基本流程:从历史数据出发,经训练、评估后用于预测新数据,并持续监控。</em></p>
 <p><strong>例题。</strong> 某咖啡店记录了 5 天的气温 $x$(°C)与热饮销量 $y$(杯):</p>
-<p>| $x$ | 0 | 5 | 10 | 15 | 20 | |---|---|---|---|---|---| | $y$ | 90 | 80 | 62 | 50 | 38 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$x$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">0</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">5</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">10</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">15</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">20</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$y$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">90</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">80</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">62</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">50</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">38</td>
+    </tr>
+  </tbody>
+</table>
 <p>用最小二乘法拟合 $\hat{y}=\beta_0+\beta_1 x$。先算均值:$\bar{x}=10$,$\bar{y}=64$。则</p>
 $$\beta_1=\frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}=\frac{(-10)(26)+(-5)(16)+0+(5)(-14)+(10)(-26)}{250}=\frac{-670}{250}=-2.68,$$
 $$\beta_0=\bar{y}-\beta_1\bar{x}=64+26.8=90.8.$$

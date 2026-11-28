@@ -39,7 +39,42 @@ section:first-of-type{border-top:none;padding-top:0}
 $$\mathcal{D} = \{(x_i, y_i)\}_{i=1}^{n},$$
 <p>where each $x_i$ is an input measurement and each $y_i$ is the corresponding observed response. Formally, a dataset is a random sample drawn from an unknown joint distribution $P(X, Y)$; all subsequent inference is an attempt to recover properties of $P$ from $\mathcal{D}$.</p>
 <p><strong>Worked Example.</strong> Consider measuring the boiling point of water at varying altitudes. Five observations are recorded:</p>
-<p>| $i$ | Altitude $x_i$ (m) | Boiling point $y_i$ (°C) | |-----|-------------------|--------------------------| | 1   | 0                 | 100.0                    | | 2   | 500               | 98.3                     | | 3   | 1000              | 96.7                     | | 4   | 2000              | 93.4                     | | 5   | 3000              | 90.0                     |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">$i$</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Altitude $x_i$ (m)</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Boiling point $y_i$ (°C)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">100.0</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">500</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">98.3</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">1000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">96.7</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">4</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">2000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">93.4</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">5</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">3000</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">90.0</td>
+    </tr>
+  </tbody>
+</table>
 <p>Here each $x_i \in \mathbb{R}_{\ge 0}$ and each $y_i \in \mathbb{R}$. The sample mean of the response is $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i = 95.68\,°C$, and the sample variance is $s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(y_i - \bar{y})^2 \approx 15.77$.</p>
 <p><strong>Theorem (Law of Large Numbers).</strong> Let $Y_1, Y_2, \ldots$ be independent, identically distributed random variables with mean $\mu = \mathbb{E}[Y]$. Then the sample mean converges in probability to the true mean:</p>
 $$\bar{Y}_n = \frac{1}{n}\sum_{i=1}^{n} Y_i \xrightarrow{P} \mu \quad \text{as } n \to \infty.$$

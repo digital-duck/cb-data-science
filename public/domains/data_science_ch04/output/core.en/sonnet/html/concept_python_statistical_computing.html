@@ -47,7 +47,32 @@ print(np.median(data))  # 4.0</code></pre>
 <p>NumPy arrays look like lists, but every operation works element-by-element across the whole collection at once — making them much faster on real datasets.</p>
 <p><strong>The three-anchor summary</strong></p>
 <p>For any dataset, three numbers tell most of the story:</p>
-<p>| Statistic | Symbol | NumPy call | |---|---|---| | Mean | $\bar{x}$ | <code>np.mean(data)</code> | | Median | $\tilde{x}$ | <code>np.median(data)</code> | | Std. deviation | $\sigma$ | <code>np.std(data)</code> |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Statistic</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">Symbol</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">NumPy call</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Mean</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\bar{x}$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>np.mean(data)</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Median</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\tilde{x}$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>np.median(data)</code></td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">Std. deviation</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$\sigma$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;"><code>np.std(data)</code></td>
+    </tr>
+  </tbody>
+</table>
 <p>Standard deviation measures spread: $\sigma = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i - \bar{x})^2}$. A large $\sigma$ means the values are far from the center.</p>
 <p><strong>The pattern to remember</strong></p>
 <p>When $\bar{x}$ and $\tilde{x}$ differ noticeably, your data is <em>skewed</em> — a few extreme values are pulling the mean away from the middle. The median is the more honest center in that case.</p>

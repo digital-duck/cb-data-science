@@ -48,7 +48,33 @@ section:first-of-type{border-top:none;padding-top:0}
 <li><strong>机会均等</strong>(equal opportunity):$P(\hat{Y}=1\mid Y=1,A=a)=P(\hat{Y}=1\mid Y=1,A=b)$,即真正合格者被选中的概率相同(真正例率相等)。</li>
 <li><strong>均等化赔率</strong>(equalized odds):在机会均等的基础上,再要求假正例率也相等。</li>
 <p><strong>例题。</strong> 某贷款模型对两个群体的测试结果如下:</p>
-<p>| 群体 | 人数 | 实际会还款 | 模型批准数 | 其中实际会还款者被批准数 | |---|---|---|---|---| | $A$ | 100 | 60 | 50 | 42 | | $B$ | 100 | 50 | 30 | 20 |</p>
+<table style="border-collapse: collapse; border: 1px solid #333;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #333; padding: 6px 12px;">群体</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">人数</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">实际会还款</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">模型批准数</th>
+      <th style="border: 1px solid #333; padding: 6px 12px;">其中实际会还款者被批准数</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$A$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">100</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">60</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">50</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">42</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #333; padding: 6px 12px;">$B$</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">100</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">50</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">30</td>
+      <td style="border: 1px solid #333; padding: 6px 12px;">20</td>
+    </tr>
+  </tbody>
+</table>
 <p>先算批准率:$P(\hat{Y}=1\mid A)=50/100=0.50$,$P(\hat{Y}=1\mid B)=30/100=0.30$。人口统计均等差为 $|0.50-0.30|=0.20$。</p>
 <p>再算真正例率:$\mathrm{TPR}_A=42/60=0.70$,$\mathrm{TPR}_B=20/50=0.40$。机会均等差为 $0.30$。</p>
 <p>这说明:有能力还款的 $B$ 组申请人被错误拒绝的比例明显更高。</p>
