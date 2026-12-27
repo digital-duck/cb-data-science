@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Governance Protocols | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-governance-protocols-数据治理协议">Data Governance Protocols（数据治理协议）</h2>
+<p><strong>定义。</strong> 数据治理协议是一组规则、政策和操作流程，用来精确控制“谁、在什么条件下、能对哪些数据做什么”，同时保护数据不被泄露、篡改或滥用。一个完整的协议通常包含：</p>
+<li><strong>数据分级</strong>：如公开、内部、机密、受限。</li>
+<li><strong>身份认证与授权</strong>：先确认你是谁，再决定你能做什么。</li>
+<li><strong>最小权限原则</strong>：只授予完成任务所必需的权限。</li>
+<li><strong>审计日志</strong>：记录每一次访问，便于追责。</li>
+<li><strong>生命周期管理</strong>：规定数据的保存期限与销毁方式。</li>
+<p>常见的授权模型是<strong>基于角色的访问控制（RBAC）</strong>：权限赋予角色，用户通过角色获得权限。</p>
+<pre class="mermaid">flowchart LR
+    A[用户请求] --> B{身份认证通过}
+    B -- 否 --> X[拒绝访问]
+    B -- 是 --> C{角色有权限}
+    C -- 否 --> X
+    C -- 是 --> D[允许访问]
+    X --> L[写入审计日志]
+    D --> L</pre>
+<p><em>图：访问请求依次经过认证与授权检查，无论结果如何都会记入审计日志。</em></p>
+<p><strong>示例。</strong> 某学校的成绩系统规定：学生只能读取本人成绩，任课教师可读写所授班级的成绩，系统管理员可维护服务器，但不能查看成绩内容。</p>
+<pre><code>PERMS = {
+    "student": {("read", "own")},
+    "teacher": {("read", "class"), ("write", "class")},
+    "admin":   {("maintain", "server")},
+}
+
+def allowed(role, action, scope):
+    ok = (action, scope) in PERMS.get(role, set())
+    print(f"审计: {role} {action} {scope} -&gt; {ok}")
+    return ok
+
+allowed("teacher", "write", "class")   # True
+allowed("student", "write", "own")     # False</code></pre>
+<p>注意代码采用<strong>默认拒绝</strong>：未明确允许的操作一律禁止。实际系统中，<code>own</code> 和 <code>class</code> 还必须根据登录身份与数据归属来核实，不能由请求者自行声明。</p>
+<p><strong>解题应用。</strong> <em>问题：一家诊所希望研究员分析病历以统计发病率，但不得识别出患者。应如何设计协议？</em></p>
+<li><strong>分级</strong>：原始病历定为“受限”级。</li>
+<li><strong>最小化</strong>：只提取研究所需字段，删除姓名、证件号和电话。</li>
+<li><strong>去标识化</strong>：将出生日期改为年龄段，将详细住址改为地区。</li>
+<li><strong>授权</strong>：研究员角色只能读取处理后的数据集，不能访问原始库。</li>
+<li><strong>审计与期限</strong>：记录每次查询，项目结束后撤销权限并按规定销毁副本。</li>
+<p><strong>检验思路</strong>：删除姓名并不等于匿名。如果某地区某年龄段只有一位患者，仍可能被识别。因此可要求每种“年龄段＋地区”组合至少包含 $k$ 条记录（称为 <strong>$k$-匿名</strong>，例如 $k=5$），不足的组合应合并或隐藏。$k$-匿名仍有局限：若同组患者患有同一种疾病，病情依然会暴露。</p>
+<p><strong>练习思考</strong>：一名教师调离某班级后，协议应在何时、以何种方式收回其权限？事后又如何从日志中确认权限确已失效？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Validation | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-validation">Data Validation</h2>
+<p><strong>数据验证</strong>（data validation）是在数据用于决策之前，检查其是否满足预先规定的规则，从而判断数据是否可信、可用的过程。常见检查包括：</p>
+<li><strong>类型检查</strong>：年龄必须是整数。</li>
+<li><strong>范围检查</strong>：成绩满足 $0 \le s \le 100$。</li>
+<li><strong>格式检查</strong>：日期写作 <code>YYYY-MM-DD</code>。</li>
+<li><strong>一致性检查</strong>：结束日期不早于开始日期。</li>
+<li><strong>唯一性检查</strong>：学号不重复。</li>
+<p>需要区分两点：<strong>验证</strong>（validation）判断数据是否合规、合理；<strong>核实</strong>（verification）判断数据是否与原始来源或事实一致。年龄填 18 可以通过验证，但本人实际可能是 17 岁。</p>
+<pre class="mermaid">flowchart LR
+    A[原始数据] --> B[类型与格式检查]
+    B --> C[范围与一致性检查]
+    C --> D{全部通过?}
+    D -->|是| E[用于决策]
+    D -->|否| F[标记并复查]
+    F --> A</pre>
+<p><em>数据验证流程：未通过检查的记录经复查修正后重新验证。</em></p>
+<h3 id="例题">例题</h3>
+<p>某班成绩记录为（学号, 成绩）：(01, 88)、(02, 105)、(03, "九十")、(02, 76)。规则：成绩是 0 到 100 的整数，学号唯一。</p>
+<pre><code>def validate(records):
+    seen, errors = set(), []
+    for sid, score in records:
+        if sid in seen:
+            errors.append((sid, "学号重复"))
+        seen.add(sid)
+        if not isinstance(score, int):
+            errors.append((sid, "类型错误"))
+        elif not 0 &lt;= score &lt;= 100:
+            errors.append((sid, "超出范围"))
+    return errors
+
+data = [("01", 88), ("02", 105), ("03", "九十"), ("02", 76)]
+print(validate(data))</code></pre>
+<p>输出指出三个问题：02 的 105 超出范围，03 类型错误，02 学号重复。注意必须先查类型、再查范围，否则比较字符串与整数会使程序报错。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：温度传感器每分钟读数（°C）为 21.0、21.3、85.0、21.4。传感器量程为 $[-40, 125]$，室温每分钟变化通常不超过 $2$°C。如何发现异常？</p>
+<p><strong>分析</strong>：85.0 在量程内，能通过范围检查。因此需增加变化率检查，设上一个有效读数为 $T_{\text{prev}}$，要求</p>
+$$|T_t - T_{\text{prev}}| \le 2$$
+<p>由于 $|85.0 - 21.3| = 63.7 > 2$，该读数应标记为可疑。下一个读数与上一个<strong>有效</strong>值比较：$|21.4 - 21.3| = 0.1$，通过。</p>
+<p><strong>解题步骤</strong>：明确数据用途，列出规则，逐条检查，记录失败原因，最后决定修正、剔除或人工复查。可疑数据不应被悄悄删除，因为它可能反映真实事件，例如火灾。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

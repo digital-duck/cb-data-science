@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transparency | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="transparency-透明度">Transparency（透明度）</h2>
+<p><strong>定义</strong></p>
+<p><strong>透明度</strong>是指组织公开、诚实地说明数据如何被收集、存储和使用，使当事人在提供数据之前和之后都能理解并作出选择。它不只是"发布一份隐私政策"，而是要能清楚回答以下问题：</p>
+<li><strong>收集什么</strong>：哪些数据？是否超出功能所需？</li>
+<li><strong>为什么收集</strong>：每项数据对应什么具体目的？</li>
+<li><strong>如何存储</strong>：存在哪里、保存多久、如何保护？</li>
+<li><strong>与谁共享</strong>：是否提供给广告商或其他第三方？</li>
+<li><strong>有何权利</strong>：能否查看、更正、删除数据或撤回同意？</li>
+<p>判断标准很简单：<strong>说明是否清楚易懂、是否及时、是否与实际行为一致。</strong> 冗长晦涩的条款即使"全部写了"，也算不上透明。</p>
+<p><strong>示例分析</strong></p>
+<p>某校园跑步应用的隐私政策只写着："我们可能收集您的信息以改善服务。"实际上，它每 10 秒记录一次定位，永久保存，并出售给广告公司。</p>
+<p>逐项检查可发现：</p>
+<li>"信息"没有说明包含精确位置；</li>
+<li>"改善服务"掩盖了出售数据的目的；</li>
+<li>未说明保存期限和删除方法。</li>
+<p>更透明的写法是："仅在您点击'开始跑步'后记录 GPS 位置，用于计算路程。数据加密保存 90 天后自动删除。我们不出售数据。您可随时在'设置'中删除记录。"</p>
+<p>注意，新写法要求应用<strong>同时改变实际行为</strong>。如果仍在出售数据，正确做法是如实告知并征求同意，而不是写"不出售"。</p>
+<pre class="mermaid">flowchart LR
+    A["收集前：告知内容与目的"] --> B["用户选择：同意或拒绝"]
+    B -->|同意| C["存储：期限与保护措施"]
+    C --> D["使用与共享：与告知一致"]
+    D --> E["用户权利：查看、删除、撤回"]
+    D -->|目的改变| A
+    B -->|拒绝| F["不收集可选数据"]</pre>
+<p><em>图：透明的数据处理流程。使用目的一旦改变，就必须重新告知用户。</em></p>
+<p><strong>解决问题：应用"对照审计法"</strong></p>
+<p><strong>情境</strong>：你是学生会技术负责人。食堂点餐系统声明"仅收集订单信息"，但你发现它还读取通讯录，并把消费记录发给一家营销公司。</p>
+<p><strong>步骤</strong>：</p>
+<li><strong>列出声明</strong>：只收集订单信息。</li>
+<li><strong>列出实际数据流</strong>：订单、通讯录、向营销公司传输的消费记录。</li>
+<li><strong>找出差异</strong>：通讯录读取和对外共享均未披露。</li>
+<li><strong>判断必要性</strong>：点餐不需要通讯录，应停止读取并删除已收集的数据。</li>
+<li><strong>修正与告知</strong>：暂停对外共享；若确需共享，须说明接收方和目的，并提供可拒绝的选项；同时通知受影响的用户。</li>
+<p><strong>要点</strong>：仅修改隐私政策不能解决"过度收集"。透明是必要条件，但不是充分条件：公开承认一种不当做法，并不会使它变得正当。</p>
+<p><strong>练习</strong>：选一个你常用的应用，用上述五个问题检查其隐私政策。哪一项回答得最模糊？请用一两句话改写它。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

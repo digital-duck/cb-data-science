@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bin | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bin">Bin</h2>
+<p><strong>定义</strong></p>
+<p><strong>Bin</strong>（中文常称“组”“区间”或“箱”）是把数据轴划分成若干段后得到的每一个区间。统计落入各个区间的数据个数（<strong>频数</strong> $f_i$），就能画出直方图。</p>
+<p>若各组等宽，在范围 $[a,b]$ 上分 $k$ 组，则组宽为</p>
+$$h=\frac{b-a}{k}$$
+<p>各组通常取左闭右开区间 $[a+(i-1)h,\; a+ih)$，最后一组两端都闭合。这样，各组互不重叠又没有遗漏，每个数据恰好属于一组。数据 $x$ 所在的组号为</p>
+$$i=\min\left(\left\lfloor \frac{x-a}{h}\right\rfloor+1,\; k\right)$$
+<p><strong>例题</strong></p>
+<p>12 名学生的成绩为：52, 58, 61, 67, 70, 72, 75, 78, 80, 84, 91, 100。取 $a=50$，$b=100$，$k=5$，则 $h=10$。</p>
+<p>| 组 | $[50,60)$ | $[60,70)$ | $[70,80)$ | $[80,90)$ | $[90,100]$ | |---|---|---|---|---|---| | 频数 | 2 | 2 | 4 | 2 | 2 |</p>
+<p>注意边界值：70 分的组号是 $\lfloor 20/10\rfloor+1=3$，属于 $[70,80)$。100 分按公式先得 6，再由 $\min$ 归入第 5 组。</p>
+<p><strong>组数怎么选？</strong></p>
+<p>组太少会掩盖分布特征，组太多则图形充满随机起伏。常用的经验法则是 Sturges 公式 $k=\lceil 1+\log_2 n\rceil$。本例中 $n=12$，得 $k=5$。它只是起点；数据量大或明显偏态时，应尝试其他组宽并比较图形。</p>
+<p><strong>解题应用：不等宽分组</strong></p>
+<p>80 次网页请求的响应时间（毫秒）分组如下。问：耗时在 $[15,30)$ 内的请求约占多少？</p>
+<p>不等宽时，直方图的高度应取<strong>频率密度</strong> $d_i=\dfrac{f_i}{n\,h_i}$，使矩形<strong>面积</strong>等于该组的频率。</p>
+<p>| 组 | $[0,10)$ | $[10,20)$ | $[20,50)$ | |---|---|---|---| | 频数 | 20 | 30 | 30 | | 密度 | 0.025 | 0.0375 | 0.0125 |</p>
+<p>假设数据在每组内均匀分布，则所求比例为各段重叠部分的面积之和：</p>
+$$0.0375\times(20-15)+0.0125\times(30-20)=0.3125$$
+<p>即约 31%。</p>
+<p>第二、三组的频数同为 30，但第三组宽度是第二组的 3 倍，所以密度只有其三分之一。若直接用频数作高度，就会严重夸大长耗时请求的比重。</p>
+<p>还要记住：分组会丢失组内的具体数值，因此由分组数据算出的比例、均值等一般只是<strong>估计值</strong>。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

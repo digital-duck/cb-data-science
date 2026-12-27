@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Hot Encoding | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="one-hot-encoding">One Hot Encoding</h2>
+<p><strong>定义</strong></p>
+<p>独热编码（one-hot encoding）把取自有限类别集 $\mathcal{C}=\{c_1,\dots,c_K\}$ 的类别数据映射为 $K$ 维标准基向量：</p>
+$$
+\phi(c_i)=\mathbf{e}_i\in\{0,1\}^K,\qquad (\mathbf{e}_i)_j=\begin{cases}1, & j=i\\ 0, & j\ne i\end{cases}
+$$
+<p>为什么不直接用整数 $1,2,3$？整数会虚构出大小顺序和距离，例如暗示"蓝"是"红"的三倍。独热向量则两两正交、距离相等：当 $i\ne j$ 时，</p>
+$$
+\mathbf{e}_i\cdot\mathbf{e}_j=0,\qquad \|\mathbf{e}_i-\mathbf{e}_j\|_2=\sqrt{2}
+$$
+<pre class="mermaid">flowchart LR
+    A["类别数据：绿"] --> B["查词表：索引 2"]
+    B --> C["长度为 3 的零向量"]
+    C --> D["第 2 位置 1：[0, 1, 0]"]</pre>
+<p><em>图：独热编码的流程，先查类别索引，再在对应位置置 1。</em></p>
+<p><strong>例题</strong></p>
+<p>类别按固定顺序排列为（红，绿，蓝），对样本序列"绿、红、蓝、绿"编码。</p>
+<p>每个样本占一行，得到矩阵</p>
+$$
+X=\begin{bmatrix}0&1&0\\1&0&0\\0&0&1\\0&1&0\end{bmatrix}
+$$
+<p>每行之和恒为 1；各列之和 $(1,2,1)$ 正是各类别出现的次数。</p>
+<p><strong>解题应用</strong></p>
+<p><em>问题：</em> 线性模型 $\hat y=b+\mathbf{w}^\top\mathbf{x}$ 用颜色预测价格。已知红、绿、蓝的平均价格为 10、14、9。能否唯一确定参数？</p>
+<p><em>分析：</em> 独热向量满足 $x_1+x_2+x_3=1$，与截距列线性相关（称为"虚拟变量陷阱"）。对任意常数 $t$，把 $b$ 换成 $b+t$、每个 $w_i$ 换成 $w_i-t$，预测值完全不变，因此解不唯一。</p>
+<p><em>解法：</em> 删去"红"列作为基准类别，即红色编码为 $(0,0)$。于是</p>
+$$
+b=10,\quad w_{\text{绿}}=14-10=4,\quad w_{\text{蓝}}=9-10=-1
+$$
+<p>此时每个权重表示该类别相对红色的价差。</p>
+<p><em>工程提示：</em> 当 $K$ 很大（如 5 万个单词）时，应只存储非零元素的索引，把空间从每个样本 $O(K)$ 降到 $O(1)$。此外，$W^\top\mathbf{e}_i$ 恰好等于 $W$ 的第 $i$ 行，所以神经网络的嵌入层直接查表即可，无需做矩阵乘法。预测时若遇到训练中未见的类别，应事先约定处理方式，例如增设"其他"类。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

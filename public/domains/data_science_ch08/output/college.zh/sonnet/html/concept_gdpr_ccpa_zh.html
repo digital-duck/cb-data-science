@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gdpr Ccpa | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="gdpr-ccpa">Gdpr Ccpa</h2>
+<p><strong>定义</strong></p>
+<p>GDPR（欧盟《通用数据保护条例》，2018 年生效）和 CCPA（《加州消费者隐私法案》，2020 年生效，后经 CPRA 修订）是两部重要的数据保护法规，规定组织如何收集、使用、存储和删除个人信息。</p>
+<p>| 比较项 | GDPR | CCPA | |---|---|---| | 保护对象 | 身处欧盟的个人 | 加州居民 | | 适用主体 | 欧盟境内机构，以及向欧盟境内人员提供商品、服务或监测其行为的境外机构 | 达到营收或数据量等门槛的营利性企业 | | 核心逻辑 | 处理数据前须有<strong>合法依据</strong>（同意、履行合同、法定义务等六类） | 须事先告知，消费者可<strong>选择退出</strong>数据出售或共享 | | 主要权利 | 访问、更正、删除、可携带、反对 | 知情、更正、删除、退出、限制敏感信息使用 | | 答复期限 | 1 个月（可再延 2 个月） | 45 天（可再延 45 天） |</p>
+<p>两者都要求透明、安全和可问责。GDPR 还强调<strong>数据最小化</strong>：只收集实现目的所必需的数据。</p>
+<p><strong>示例：处理删除请求</strong></p>
+<p>某网店在 3 月 1 日收到一位用户的删除请求。若适用 GDPR，应在 4 月 1 日前答复；若适用 CCPA，期限为 4 月 15 日。</p>
+<p>删除并不等于清空一切。税法要求保存的订单记录可以保留，但不得挪作他用：</p>
+<pre><code>def handle_deletion(user):
+    verify_identity(user)          # 先核实身份，防止冒名删除
+    delete(user.profile, user.browsing_history)
+    restrict(user.invoices)        # 法定留存：仅限税务用途
+    notify_processors(user)        # 通知代为处理数据的服务商
+    reply(user, "已删除项目、保留项目及理由")</code></pre>
+<p><strong>解题应用</strong></p>
+<p>分析合规问题时依次问四个问题：<strong>适用哪部法律？收集了什么？依据是什么？用户能行使什么权利？</strong></p>
+<p><strong>练习</strong>：一家年全球营业额 8 亿欧元的公司，未经有效同意就追踪欧盟用户位置用于广告，且无其他合法依据。GDPR 下最高罚款是多少？应如何整改？</p>
+<p><strong>解答</strong>：违反合法处理原则适用较高一档罚款，上限为两者中的较大值：</p>
+$$F_{\max}=\max(2\times10^{7},\ 0.04\times 8\times10^{8})=3.2\times10^{7}\ \text{欧元}$$
+<p>注意这是上限，实际金额取决于违法的性质、持续时间和补救措施等。整改步骤：立即停止无依据的追踪；默认关闭定位；单独征求明确同意，并让撤回与授予同样容易；清除违法取得的数据。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actionable Advice | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="actionable-advice">Actionable Advice</h2>
+<p><strong>行动建议（Actionable Advice）</strong> 是执行摘要中依据报告发现提出的具体措施，回答决策者最关心的问题："接下来该做什么？"它把"发现"转化为"决策"。一条合格的建议应包含五个要素：</p>
+<li><strong>行动</strong>：用明确的动词说明做什么。</li>
+<li><strong>依据</strong>：对应哪一条发现或数据。</li>
+<li><strong>责任人</strong>：由谁执行。</li>
+<li><strong>时限</strong>：何时完成。</li>
+<li><strong>成功指标</strong>：如何判断有效。</li>
+<p>建议还应说明优先级和主要限制条件。证据不足时，应建议先做小规模试验，而不是直接全面推行。</p>
+<h3 id="范例-从发现到建议">范例：从发现到建议</h3>
+<p><strong>报告发现</strong>：某高中图书馆调查显示，68% 的受访学生认为考试周座位不足；入馆记录显示，晚上 6–9 点平均占座率达 95%，而周末上午仅为 40%。</p>
+<p><strong>薄弱建议</strong>："学校应改善图书馆的座位问题。" 问题在于：没有说明具体做什么、由谁做、何时做，也无法检验效果。</p>
+<p><strong>可行建议</strong>："图书馆主任应在下次考试周前两周起，将晚间相邻的两间教室开放为自习室（依据：晚间占座率 95%）；试行一个考试周，目标是把图书馆晚间占座率降至 85% 以下。"</p>
+<pre class="mermaid">flowchart LR
+    A["报告发现"] --> B["解释原因与影响"]
+    B --> C["提出具体行动"]
+    C --> D["指定责任人与时限"]
+    D --> E["设定成功指标"]
+    E --> F{"达到目标？"}
+    F -- "是" --> G["推广实施"]
+    F -- "否" --> H["调整方案"]
+    H --> C</pre>
+<p><em>图示：行动建议从报告发现出发，经执行与检验形成闭环。</em></p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>题目</strong>：一份食堂报告发现，午餐平均排队 18 分钟，其中 70% 的学生集中在 12:00–12:15 到达。请写一条行动建议。</p>
+<p><strong>解题步骤</strong>：</p>
+<li><strong>找关键问题</strong>：主要矛盾可能是到达时间过于集中，而不一定是窗口总量不足。</li>
+<li><strong>匹配行动</strong>：错峰下课可以直接分散人流。</li>
+<li><strong>控制风险</strong>：课表调整影响面大，应先试点。</li>
+<li><strong>设定指标</strong>：确定可测量的目标。</li>
+<p><strong>参考答案</strong>："教务处与食堂应在下月选取两个年级，试行错开 10 分钟下课，为期两周；目标是将平均排队时间从 18 分钟降至 10 分钟以内。若未达标，再评估增设取餐窗口。"</p>
+<p><strong>自查方法</strong>：把建议交给一位没读过报告的人。如果对方能说出"谁、做什么、何时、为什么、怎样算成功"，这条建议就具备了可操作性。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histogram | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="histogram">Histogram</h2>
+<p><strong>直方图</strong>（histogram）是展示连续数据分布的图形。横轴是相邻且不重叠的<strong>组距区间</strong>（bin），纵轴是各区间的<strong>频数</strong>或<strong>相对频率</strong>。由于数据连续，相邻矩形之间不留间隙，这是它与条形图的主要区别。</p>
+<p>设样本量为 $n$，第 $i$ 组的频数为 $f_i$，组宽为 $w_i$，则：</p>
+$$\text{相对频率}_i=\frac{f_i}{n},\qquad \text{密度}_i=\frac{f_i}{n\,w_i}$$
+<p>以密度为纵轴时，矩形<strong>面积</strong>等于该组的相对频率，总面积为 $\sum_i \text{密度}_i\, w_i = 1$。当组宽不相等时，应使用密度，否则宽组会在视觉上被夸大。</p>
+<h3 id="例题">例题</h3>
+<p>20 名学生完成一道题所用时间（分钟）分组如下，区间均为左闭右开：</p>
+<p>| 区间 | 频数 $f_i$ | 相对频率 | 密度 | |---|---|---|---| | $[0,5)$ | 3 | 0.15 | 0.030 | | $[5,10)$ | 8 | 0.40 | 0.080 | | $[10,15)$ | 6 | 0.30 | 0.060 | | $[15,25)$ | 3 | 0.15 | 0.015 |</p>
+<p>最后一组的频数与第一组相同，但组宽是后者的两倍，因此矩形高度只有一半。</p>
+<pre class="mermaid">flowchart LR
+    A["收集原始数据"] --> B["确定分组区间"]
+    B --> C["统计各组频数"]
+    C --> D{"组宽是否相等？"}
+    D -->|是| E["纵轴用频数或相对频率"]
+    D -->|否| F["纵轴用密度"]
+    E --> G["绘制相邻矩形"]
+    F --> G</pre>
+<p><em>图：从原始数据到直方图的绘制流程。</em></p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 根据上表，估计用时在 $[8,15)$ 内的学生比例，并估计中位数。</p>
+<p><strong>比例：</strong> 假设组内数据均匀分布。$[8,10)$ 部分的面积为 $2\times0.080=0.16$，$[10,15)$ 的面积为 $0.30$，故比例约为 $0.46$。</p>
+<p><strong>中位数：</strong> 中位数将总面积二等分。第一组累积面积为 $0.15$，到第二组末为 $0.55$，所以中位数落在 $[5,10)$ 内：</p>
+$$M \approx 5+\frac{0.50-0.15}{0.080}\approx 9.4\ \text{分钟}$$
+<p><strong>解读形状：</strong> 观察直方图时，应关注中心、离散程度、峰的个数、偏态和异常值。本例右侧尾部较长，呈轻度右偏。注意，组宽选得过大会掩盖细节，过小则会放大随机波动，因此解题时应尝试几种分组，再下结论。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

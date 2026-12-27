@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symmetric Mean Absolute Percentage Error | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="symmetric-mean-absolute-percentage-error">Symmetric Mean Absolute Percentage Error</h2>
+<p><strong>定义</strong></p>
+<p>对称平均绝对百分比误差（SMAPE）是一种与量纲无关的相对误差指标。设 $A_t$ 为实际值，$F_t$ 为预测值，$n$ 为样本数，则</p>
+$$
+\text{SMAPE}=\frac{100\%}{n}\sum_{t=1}^{n}\frac{|F_t-A_t|}{(|A_t|+|F_t|)/2}
+$$
+<p>MAPE 只以 $|A_t|$ 作分母，SMAPE 则以实际值与预测值绝对值的平均数作分母。</p>
+<p><strong>基本性质</strong></p>
+<li><strong>有界性</strong>：由三角不等式 $|F_t-A_t|\le |F_t|+|A_t|$ 可知，每一项都满足 $0\le \text{项}\le 200\%$，因此 $0\le\text{SMAPE}\le 200\%$。</li>
+<li><strong>尺度不变性</strong>：将所有 $A_t,F_t$ 同乘 $c\ne0$，分子和分母同乘 $|c|$，结果不变。</li>
+<li><strong>零值问题</strong>：若 $A_t=F_t=0$，该项无定义，通常约定记为 0。</li>
+<p>有些文献的分母不除以 2，此时上界为 $100\%$。比较结果前应先确认所用版本。</p>
+<p><strong>例题</strong></p>
+<p>实际销量为 $(100,200,50)$，预测值为 $(110,180,60)$，求 SMAPE。</p>
+<p>逐项计算：</p>
+$$
+\frac{10}{105}\approx9.52\%,\quad \frac{20}{190}\approx10.53\%,\quad \frac{10}{55}\approx18.18\%
+$$
+<p>取平均得 $\text{SMAPE}\approx12.74\%$。同一数据的 MAPE 为 $(10\%+10\%+20\%)/3\approx13.33\%$。</p>
+<p><strong>解题应用：它真的“对称”吗？</strong></p>
+<p><strong>问题</strong>：实际值为 100，预测 150 与预测 50 的绝对误差相同。SMAPE 是否给出相同的惩罚？</p>
+$$
+\text{高估：}\frac{50}{125}=40\%,\qquad \text{低估：}\frac{50}{75}\approx66.7\%
+$$
+<p>答案是否定的：低估受到的惩罚更重。这里的“对称”是指交换 $A_t$ 与 $F_t$ 后数值不变，而不是指高估和低估受到同等对待。</p>
+<p><strong>进一步分析</strong>：当 $A,F>0$ 时，令 $r=F/A$，单项误差为</p>
+$$
+g(r)=\frac{2|r-1|}{r+1}
+$$
+<p>容易验证 $g(r)=g(1/r)$。所以 SMAPE 对<strong>倍数偏差</strong>是对称的：高估到 $1.5$ 倍（预测 150）与低估到 $1/1.5$（预测约 66.7），误差都是 $40\%$。</p>
+<p><strong>选用建议</strong>：若实际值经常为 0 或接近 0，应谨慎使用 SMAPE。例如 $A=0$ 时，任何非零预测（无论是 0.01 还是 1000）都得到 $200\%$，无法区分预测优劣。此时可考虑平均绝对误差（MAE）或平均绝对标度误差（MASE）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

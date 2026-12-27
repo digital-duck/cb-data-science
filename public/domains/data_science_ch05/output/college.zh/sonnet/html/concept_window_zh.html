@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Window | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="window">Window</h2>
+<p><strong>定义</strong>　给定时间序列 $x_1, x_2, \dots, x_n$，<strong>窗口</strong>是其中固定数目的连续项。这个数目 $w$ 称为<strong>窗口长度</strong>。以时刻 $t$ 结尾的窗口为</p>
+$$W_t=(x_{t-w+1},\,x_{t-w+2},\,\dots,\,x_t),\qquad w\le t\le n$$
+<p>窗口每次向后移动一步：纳入一个新值，丢弃一个最旧的值。长度为 $n$ 的序列共有 $n-w+1$ 个完整窗口。在窗口上求平均，就得到<strong>移动平均</strong>：</p>
+$$M_t=\frac{1}{w}\sum_{i=t-w+1}^{t}x_i$$
+<p>比较相邻两个窗口，中间各项相互抵消，可得递推公式</p>
+$$M_t=M_{t-1}+\frac{x_t-x_{t-w}}{w}$$
+<p>因此每次更新只需 $O(1)$ 时间，而不必用 $O(w)$ 时间重新求和。</p>
+<p><strong>例题</strong>　某商店连续 7 天的销量为 $10, 12, 11, 15, 17, 16, 20$。取 $w=3$，共有 $7-3+1=5$ 个窗口：</p>
+<p>| $t$ | 窗口 | $M_t$ | |---|---|---| | 3 | (10, 12, 11) | 11.00 | | 4 | (12, 11, 15) | 12.67 | | 5 | (11, 15, 17) | 14.33 | | 6 | (15, 17, 16) | 16.00 | | 7 | (17, 16, 20) | 17.67 |</p>
+<p>原始数据有起伏，移动平均则清楚地显示出上升趋势。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题一：移动平均为什么“滞后”？</strong>　设序列呈线性趋势 $x_t=a+bt$。窗口内各项的平均时刻是 $t-\frac{w-1}{2}$，所以</p>
+$$M_t=a+b\left(t-\frac{w-1}{2}\right)=x_t-\frac{b(w-1)}{2}$$
+<p>若每天增长 $b=2$，取 $w=7$，则移动平均比当前值低 $6$。可见 $w$ 越大，曲线越平滑，但滞后也越严重。</p>
+<p><strong>问题二：如何选择 $w$？</strong>　若日销量有以 7 天为周期的规律，应取 $w=7$（或 7 的倍数）。这样每个窗口恰好覆盖完整周期，周内波动在平均时被抵消。若取 $w=5$，各窗口包含的星期几不同，周期波动就会残留。</p>
+<p><strong>问题三：由平均值反推数据。</strong>　由递推公式得 $x_t=x_{t-w}+w(M_t-M_{t-1})$。例如在上表中，$x_4=10+3\left(\frac{38}{3}-11\right)=15$，与原数据一致。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

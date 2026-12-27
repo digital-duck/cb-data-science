@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peer Feedback | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="peer-feedback">Peer Feedback</h2>
+<p><strong>定义</strong></p>
+<p>同行反馈（peer feedback）是指同事在数据科学报告定稿前，对其数据、方法和结论提出的建设性意见，用以发现潜在的弱点与偏差，并指出改进方向，从而增强报告的可信度。</p>
+<p>一条有效的反馈通常包含三个要素：</p>
+<li><strong>观察</strong>：具体指出问题出在哪里。</li>
+<li><strong>影响</strong>：说明它会怎样动摇结论。</li>
+<li><strong>建议</strong>：给出可执行的验证或修改方法。</li>
+<p>“分析不够严谨”只是评价；“两组用户构成不同，可能夸大效果，建议分层比较”才是可以据此行动的反馈。</p>
+<p><strong>示例</strong></p>
+<p>某报告称：“新推荐算法使人均消费提高了 $20\%$。”审阅者发现，实验组中活跃用户占 $80\%$，对照组中只占 $50\%$。进一步分层后发现，无论使用哪种算法，活跃用户人均消费都是 $100$ 元，非活跃用户都是 $50$ 元。于是：</p>
+$$\text{实验组均值}=0.8\times100+0.2\times50=90$$
+$$\text{对照组均值}=0.5\times100+0.5\times50=75$$
+<p>表面提升为 $90/75-1=20\%$，但每一层内的差异都是 $0$。这个“提升”完全来自用户构成不同，属于<strong>混杂偏差</strong>。</p>
+<p>反馈可以这样写：“两组活跃用户比例不同（观察），提升可能与算法无关（影响）。请按活跃度分层报告，或重新随机分组（建议）。”</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题</strong>：一份欺诈检测报告写道：“模型准确率为 $95\%$，可以上线。”测试集有 $1000$ 笔交易，其中 $50$ 笔是欺诈。你会如何反馈？</p>
+<p><strong>分析</strong>：先检验一个最简单的基线，即把所有交易都判为“正常”。它的准确率是</p>
+$$\frac{950}{1000}=95\%$$
+<p>然而它的召回率（被识别出的欺诈占全部欺诈的比例）为 $0/50=0$。可见，仅凭 $95\%$ 的准确率，无法证明模型有任何实用价值。</p>
+<p><strong>参考反馈</strong>：“数据类别高度不平衡（观察），准确率可能掩盖大量漏报（影响）。请补充混淆矩阵、召回率和精确率，并与上述基线比较（建议）。”</p>
+<p><strong>作者如何回应</strong>：逐条记录意见，注明“已修改”“已验证，结论不变”或“暂不采纳及理由”。这份记录能让读者看到结论经受过哪些质疑。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

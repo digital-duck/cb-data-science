@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Interval | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="prediction-interval">Prediction Interval</h2>
+<p><strong>预测区间</strong>（prediction interval）是一个取值范围：某个<strong>尚未观测到的单个值</strong> $Y_{\text{new}}$ 以指定概率落入其中。若区间 $[L,U]$ 由已有数据算出，且满足</p>
+$$P(L\le Y_{\text{new}}\le U)=1-\alpha,$$
+<p>则称它为 $100(1-\alpha)\%$ 预测区间。</p>
+<p>它与置信区间不同：置信区间估计的是固定参数（如均值 $\mu$），预测区间针对的是随机的未来观测，因此通常更宽。</p>
+<p><strong>定理</strong>：设 $X_1,\dots,X_n,X_{n+1}$ 独立同分布于 $N(\mu,\sigma^2)$，$\mu,\sigma$ 未知，则 $X_{n+1}$ 的预测区间为</p>
+$$\bar{x}\pm t_{\alpha/2,\,n-1}\; s\sqrt{1+\frac1n}$$
+<p><strong>推导要点</strong>：新观测与样本均值独立，故</p>
+$$\operatorname{Var}(X_{n+1}-\bar X)=\sigma^2+\frac{\sigma^2}{n}.$$
+<p>用样本标准差 $s$ 代替 $\sigma$ 后，标准化量服从自由度为 $n-1$ 的 $t$ 分布。注意：当 $n\to\infty$ 时，均值的估计误差消失，但个体波动 $\sigma^2$ 依然存在，所以区间宽度不会趋于零。</p>
+<h3 id="例题">例题</h3>
+<p>某外卖店记录了16次配送时间：$\bar x=30$ 分钟，$s=4$ 分钟。假设数据服从正态分布，求下一单配送时间的95%预测区间。</p>
+<p>查表得 $t_{0.025,15}=2.131$，于是</p>
+$$30\pm 2.131\times 4\times\sqrt{1+\tfrac1{16}}\approx 30\pm 8.79,$$
+<p>即 $[21.21,\ 38.79]$ 分钟。</p>
+<p>作为对比，均值的95%置信区间仅为 $30\pm2.13$。若向顾客承诺送达时间范围，应使用前者。</p>
+<h3 id="解题应用-预测期越长-不确定性越大">解题应用：预测期越长，不确定性越大</h3>
+<p>仓库现有库存200件，每日净变化量独立服从 $N(0,5^2)$。问：最多在多少天内，第 $h$ 天库存的95%预测区间下限仍不低于170件？</p>
+<p><strong>建模</strong>：$h$ 天后的库存为 $Y_h=200+\sum_{i=1}^{h}e_i$，方差为 $25h$，因此预测区间为</p>
+$$200\pm1.96\times5\sqrt{h}.$$
+<p><strong>求解</strong>：</p>
+$$200-9.8\sqrt h\ge170\;\Rightarrow\;\sqrt h\le 3.06\;\Rightarrow\;h\le 9.37$$
+<p>答案是 <strong>9天</strong>。</p>
+<p><strong>解题要点</strong>：先分清目标是均值还是单个未来值，再找出预测误差的全部来源并将方差相加，最后检查独立性与正态性假设。注意，本题结论是对<strong>某一天</strong>库存的概率陈述，并不保证整个9天内库存从未低于170件。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

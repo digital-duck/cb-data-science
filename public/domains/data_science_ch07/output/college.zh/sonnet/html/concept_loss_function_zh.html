@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loss Function | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="loss-function">Loss Function</h2>
+<p><strong>损失函数</strong>（loss function）用一个实数衡量神经网络的预测值 $\hat{y}$ 与真实目标值 $y$ 之间的差距。给定 $n$ 个样本和模型 $\hat{y}_i = f_\theta(x_i)$，总损失通常取各样本损失的平均值：</p>
+$$L(\theta)=\frac{1}{n}\sum_{i=1}^{n}\ell(\hat{y}_i,\,y_i)$$
+<p>其中 $\theta$ 表示网络的全部参数。<strong>训练网络就是寻找使 $L(\theta)$ 尽可能小的 $\theta$。</strong></p>
+<p>常见的损失函数有：</p>
+<li><strong>均方误差</strong>（MSE，用于回归）：$\ell=(\hat{y}-y)^2$，对大误差惩罚很重。</li>
+<li><strong>平均绝对误差</strong>（MAE，用于回归）：$\ell=|\hat{y}-y|$，对异常值较不敏感。</li>
+<li><strong>交叉熵</strong>（用于分类）：$\ell=-\ln p_c$，其中 $p_c$ 是模型赋给正确类别的概率。</li>
+<h3 id="例题">例题</h3>
+<p>真实值为 $(3,5,2)$，预测值为 $(2.5,5,4)$，误差 $\hat{y}-y$ 为 $(-0.5,0,2)$。</p>
+$$\text{MSE}=\frac{0.25+0+4}{3}\approx 1.42,\qquad \text{MAE}=\frac{0.5+0+2}{3}\approx 0.83$$
+<p>第三个样本贡献了 MSE 中约 94% 的损失，但在 MAE 中只占 80%。如果这个点是录入错误，MSE 会让模型过度迁就它。</p>
+<p>分类问题中，若正确类别的概率为 $0.7$，交叉熵为 $-\ln 0.7\approx 0.36$；若仅为 $0.1$，则升至 $-\ln 0.1\approx 2.30$。模型越是把正确答案判为"不太可能"，受到的惩罚越大。</p>
+<h3 id="解题应用-用梯度下降降低损失">解题应用：用梯度下降降低损失</h3>
+<p><strong>问题：</strong> 模型为 $\hat{y}=wx$，数据点为 $(1,2)$ 和 $(2,4)$，初始 $w=1$，学习率 $\eta=0.1$。使用 MSE，求一步更新后的 $w$。</p>
+<p><strong>第一步，计算当前损失：</strong></p>
+$$L(1)=\frac{(1-2)^2+(2-4)^2}{2}=2.5$$
+<p><strong>第二步，用链式法则求梯度：</strong></p>
+$$\frac{dL}{dw}=\frac{2}{n}\sum_{i=1}^{n}(wx_i-y_i)\,x_i=(-1)(1)+(-2)(2)=-5$$
+<p><strong>第三步，沿负梯度方向更新：</strong></p>
+$$w_{\text{新}}=w-\eta\frac{dL}{dw}=1-0.1\times(-5)=1.5$$
+<p><strong>第四步，验证：</strong> $L(1.5)=\dfrac{0.25+1}{2}=0.625$，损失明显下降。由于数据满足 $y=2x$，最优解是 $w=2$，此时 $L=0$。</p>
+<p><strong>解题要点：</strong> 先根据任务类型和异常值情况选择损失函数，再求梯度并迭代更新。学习率过大会越过最低点：本例中若取 $\eta=0.5$，$w$ 将跳到 $3.5$，损失反而增至 $5.625$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

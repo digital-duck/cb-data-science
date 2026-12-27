@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiple Logistic Regression | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="multiple-logistic-regression">Multiple Logistic Regression</h2>
+<p><strong>定义。</strong> 多元逻辑回归（multiple logistic regression）用两个或更多自变量 $x_1,\dots,x_k$ 估计二分类结果 $Y\in\{0,1\}$ 发生的概率 $p=P(Y=1\mid x_1,\dots,x_k)$。它假设<strong>对数几率</strong>（logit）是自变量的线性函数：</p>
+$$\ln\frac{p}{1-p}=\beta_0+\beta_1x_1+\cdots+\beta_kx_k=z$$
+<p>解出 $p$，得到 S 形的 sigmoid 函数：</p>
+$$p=\frac{1}{1+e^{-z}}$$
+<p>因此无论 $z$ 取何值，$p$ 总在 $0$ 与 $1$ 之间。</p>
+<p><strong>系数的含义。</strong> 在其他变量保持不变时，$x_j$ 每增加 1 个单位，几率 $\dfrac{p}{1-p}$ 乘以 $e^{\beta_j}$（称为<strong>优势比</strong>）。注意：概率本身的增量并不固定，它取决于当前所在的位置。</p>
+<p><strong>参数估计。</strong> 系数通常用<strong>最大似然估计</strong>求得，即选取使下式最大的 $\boldsymbol\beta$：</p>
+$$\ell(\boldsymbol\beta)=\sum_{i=1}^{n}\big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\big]$$
+<p>该方程一般没有解析解，需用牛顿法或梯度下降等迭代方法计算。</p>
+<p><strong>例题。</strong> 设学生通过考试的模型为</p>
+$$z=-6+0.4x_1+0.05x_2$$
+<p>其中 $x_1$ 为复习小时数，$x_2$ 为模拟考分数。某学生 $x_1=8$，$x_2=70$：</p>
+<li>计算线性部分：$z=-6+3.2+3.5=0.7$</li>
+<li>转换为概率：$p=\dfrac{1}{1+e^{-0.7}}\approx 0.668$</li>
+<li>解释系数：模拟分相同时，多复习 1 小时，通过几率乘以 $e^{0.4}\approx1.49$，即增加约 $49\%$。</li>
+<p><strong>解题应用：反求所需投入。</strong> 某学生模拟考得 $60$ 分，希望通过概率至少为 $80\%$，需要复习多久？</p>
+<p>先把目标概率换成 logit：$\ln\dfrac{0.8}{0.2}=\ln 4\approx1.386$。再解不等式：</p>
+$$-6+0.4x_1+0.05(60)\ge 1.386\ \Rightarrow\ x_1\ge 10.97$$
+<p>所以大约需要复习 $11$ 小时。</p>
+<p><strong>决策边界。</strong> 若以 $p=0.5$ 为分类阈值，则边界为 $z=0$，即直线 $0.4x_1+0.05x_2=6$。直线上方预测为“通过”，下方预测为“不通过”。当变量多于两个时，边界推广为超平面。</p>
+<p><strong>使用时须注意：</strong> 若自变量之间高度相关（多重共线性），单个系数会很不稳定；另外，系数反映的是关联，不能直接解读为因果关系。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

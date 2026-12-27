@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generative Art | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="generative-art">Generative Art</h2>
+<p><strong>生成艺术</strong>（generative art）是指借助算法或人工智能模型来创作或改进视觉图像、音乐、视频等作品。创作者不必逐笔绘制，而是设定目标与约束（文字提示、参考图、参数），由系统生成候选结果，再由人筛选和修改。</p>
+<p>当前主流的图像生成方法是<strong>扩散模型</strong>。训练时，向真实图像 $x_0$ 逐步加入高斯噪声：</p>
+$$x_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\epsilon,\qquad \epsilon\sim\mathcal N(0,I)$$
+<p>其中 $\bar\alpha_t\in(0,1)$ 随步数 $t$ 增大而减小。神经网络学习从 $x_t$ 中预测噪声 $\epsilon$。生成时则反过来，从纯噪声出发，逐步去噪得到图像。</p>
+<p>为了让结果贴合文字提示，常用<strong>无分类器引导</strong>（classifier-free guidance）：</p>
+$$\hat\epsilon=\epsilon_u+s\,(\epsilon_c-\epsilon_u)$$
+<p>$\epsilon_u$ 是不看提示时的噪声预测，$\epsilon_c$ 是看提示时的预测，$s$ 是引导强度。$s=0$ 时忽略提示；$s=1$ 时就是普通的条件预测；$s>1$ 时放大提示的影响。$s$ 过大容易造成色彩过饱和与细节失真。</p>
+<h3 id="例题">例题</h3>
+<p>设某一步中，两个像素分量的预测为 $\epsilon_u=(0.2,\,-0.4)$，$\epsilon_c=(0.5,\,-0.1)$，取 $s=7.5$。求 $\hat\epsilon$。</p>
+<p><strong>解：</strong></p>
+<li>提示带来的变化方向：$\epsilon_c-\epsilon_u=(0.3,\,0.3)$</li>
+<li>按强度放大：$7.5\times(0.3,\,0.3)=(2.25,\,2.25)$</li>
+<li>加回无条件预测：$\hat\epsilon=(2.45,\,1.85)$</li>
+<p>注意 $\hat\epsilon$ 远远超出了 $\epsilon_u$ 与 $\epsilon_c$ 之间的范围。这是<strong>外推</strong>而非取平均，也解释了为何过大的 $s$ 会使画面失真。</p>
+<h3 id="解决问题-在时间预算内出图">解决问题：在时间预算内出图</h3>
+<p><strong>情境：</strong> 你要为海报生成 4 张候选图，总时间不超过 20 秒。每个去噪步骤需运行网络两次（分别得到 $\epsilon_c$ 和 $\epsilon_u$），每次 0.08 秒，且各次依序执行。每张图最多用多少步？</p>
+<p><strong>建模：</strong> 设步数为 $N$，则总时间为</p>
+$$T=4\times N\times 2\times 0.08=0.64N\le 20$$
+<p>解得 $N\le 31.25$，因此取 $N=31$。</p>
+<p><strong>实践策略：</strong> 先用较少步数快速比较构图，选定后再增加步数精修。调参时固定<strong>随机种子</strong>，每次只改变一个变量（如 $s$ 或提示词），才能判断差异由什么引起。最后还应人工检查手部、文字等易错细节，并确认所用工具的授权条款，如实标注 AI 的参与。</p>
+<p><strong>练习：</strong> 若改为两张显卡并行，每张各生成 2 张图，时间预算不变，每张图最多可用多少步？（答案：$0.32N\le 20$，故 $N=62$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

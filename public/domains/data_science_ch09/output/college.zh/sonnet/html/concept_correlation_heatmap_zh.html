@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correlation Heatmap | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="correlation-heatmap-相关系数热力图">Correlation Heatmap（相关系数热力图）</h2>
+<p><strong>定义</strong>：相关系数热力图是用颜色表示相关矩阵 $R$ 中各元素的图。对 $p$ 个变量，$R$ 是 $p\times p$ 矩阵，其元素为皮尔逊相关系数：</p>
+$$r_{ij}=\frac{\sum_{k=1}^{n}(x_{ki}-\bar{x}_i)(x_{kj}-\bar{x}_j)}{\sqrt{\sum_{k}(x_{ki}-\bar{x}_i)^2}\,\sqrt{\sum_{k}(x_{kj}-\bar{x}_j)^2}}$$
+<p>它满足 $-1\le r_{ij}\le 1$、$r_{ii}=1$、$r_{ij}=r_{ji}$。因此只需查看对角线以下的 $p(p-1)/2$ 个值。通常用发散色标：红色表示正相关，蓝色表示负相关，接近白色表示线性关系弱。色标应固定在 $[-1,1]$，中心为 $0$。</p>
+<pre class="mermaid">flowchart LR
+    A["原始数据（n行，p列）"] --> B["标准化各变量"]
+    B --> C["计算相关矩阵 R"]
+    C --> D["将数值映射为颜色"]
+    D --> E["识别强相关变量对"]</pre>
+<p><em>图：从原始数据到相关系数热力图的流程。</em></p>
+<p><strong>例题</strong>：5 名学生的学习时长 $x=(1,2,3,4,5)$，成绩 $y=(55,60,70,75,90)$。求 $r_{xy}$。</p>
+<p>均值为 $\bar{x}=3$，$\bar{y}=70$。离差分别为 $(-2,-1,0,1,2)$ 和 $(-15,-10,0,5,20)$。于是</p>
+$$r_{xy}=\frac{30+10+0+5+40}{\sqrt{10}\sqrt{750}}=\frac{85}{\sqrt{7500}}\approx 0.98$$
+<p>热力图中该格应为深红色，说明两者有很强的正线性关系。</p>
+<p><strong>解题应用</strong>：建立房价回归模型时，假设得到以下相关系数：</p>
+<p>| | 面积 | 房间数 | 房龄 | 房价 | |---|---|---|---|---| | 面积 | 1 | 0.92 | −0.10 | 0.80 | | 房间数 | 0.92 | 1 | −0.08 | 0.71 | | 房龄 | −0.10 | −0.08 | 1 | −0.45 | | 房价 | 0.80 | 0.71 | −0.45 | 1 |</p>
+<p>分析步骤如下：</p>
+<li><strong>看目标变量所在行</strong>：面积与房价的相关性最强；房龄呈中等负相关。</li>
+<li><strong>检查预测变量之间</strong>：面积与房间数的 $r=0.92$，提示多重共线性。可删去房间数，或将两者合并。</li>
+<li><strong>量化影响</strong>：只考虑这两个变量时，方差膨胀因子 $\mathrm{VIF}=1/(1-0.92^2)\approx 6.5$，即系数估计的方差约放大到 6.5 倍。</li>
+<p>绘图代码：<code>sns.heatmap(df.corr(), vmin=-1, vmax=1, center=0, cmap="RdBu_r", annot=True)</code></p>
+<p><strong>注意</strong>：$r\approx 0$ 不代表没有关系。例如 $x$ 关于零对称且 $y=x^2$ 时，$r=0$。相关也不等于因果，离群值还可能明显扭曲 $r$，所以应结合散点图检查。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

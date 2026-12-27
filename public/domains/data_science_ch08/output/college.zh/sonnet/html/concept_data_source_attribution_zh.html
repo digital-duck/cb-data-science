@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Source Attribution | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-source-attribution">Data Source Attribution</h2>
+<p><strong>数据来源标注</strong>（data source attribution）是指在图表和数据报告中清楚说明数据从哪里来，让读者能够找到、核查并正确理解它。一条合格的标注通常回答五个问题：</p>
+<li><strong>谁</strong>：发布数据的机构或作者</li>
+<li><strong>什么</strong>：数据集名称与版本</li>
+<li><strong>何时</strong>：数据覆盖的时间范围，以及你的访问日期</li>
+<li><strong>何处</strong>：网址或 DOI 等定位信息</li>
+<li><strong>如何处理</strong>：筛选、合并、换算或估算等改动</li>
+<p>判断标准很简单：一位陌生读者能否仅凭标注重现你的图？</p>
+<h3 id="范例">范例</h3>
+<p>假设你要绘制某市公交客流变化图（以下机构与数据均为虚构）。2024 年客流为 $4.0$ 百万人次，2025 年为 $4.6$ 百万人次，增长率为</p>
+$$\frac{4.6-4.0}{4.0}\times 100\% = 15\%$$
+<p>只写“来源：网络”无法核查。更好的做法是把完整标注直接嵌入图中：</p>
+<pre><code>import matplotlib.pyplot as plt
+
+plt.bar(["2024", "2025"], [4.0, 4.6])
+plt.ylabel("客流量（百万人次）")
+plt.title("示例市公交客流量增长 15%")
+note = ("来源：示例市交通局《公交年度统计》v2（虚构），2024–2025 年；"
+        "访问日期 2026-12-01。\n处理：合并各线路月度数据；不含轮渡。")
+plt.figtext(0.01, 0.01, note, fontsize=8)
+plt.tight_layout(rect=(0, 0.1, 1, 1))  # 为脚注留出空间
+plt.savefig("ridership.png", dpi=200)</code></pre>
+<p>标注写在图片内部，即使图被单独截图转发，出处也不容易丢失。网址等较长信息可放在报告的参考文献中。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：同学的海报写着“本校 $60\%$ 的学生睡眠不足”，脚注是“数据来自问卷”。请诊断并改进。</p>
+<p><strong>第一步，找缺口。</strong> 谁做的问卷？何时做的？问了多少人？怎样抽样？“睡眠不足”如何定义？</p>
+<p><strong>第二步，核对结论范围。</strong> 若只调查了高二两个班的 $50$ 人，其中 $30$ 人睡眠少于 $8$ 小时，那么 $30/50 = 60\%$ 只描述这 $50$ 人，不能直接推广到全校。</p>
+<p><strong>第三步，改写。</strong> 标题改为“受访高二学生中 $60\%$ 睡眠不足 8 小时”，脚注写明：“来源：作者自行开展的匿名问卷，2026 年 11 月；高二两个班，$n=50$，方便抽样；睡眠时长为学生自报。”</p>
+<p>注意：标注来源并不保证数据正确，也不等于获得了使用许可。发布前还应检查数据的授权条款，并保护受访者隐私。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

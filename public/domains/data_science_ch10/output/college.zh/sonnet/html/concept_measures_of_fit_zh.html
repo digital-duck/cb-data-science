@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measures Of Fit | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="measures-of-fit">Measures Of Fit</h2>
+<p><strong>拟合优度指标</strong>（measures of fit）用一个数值概括模型预测与实际观测的吻合程度。选用哪种指标，取决于预测目标的类型。</p>
+<p><strong>回归问题</strong>（预测连续数值）中，设观测值为 $y_i$，预测值为 $\hat y_i$，均值为 $\bar y$，样本数为 $n$：</p>
+$$R^2 = 1-\frac{\sum (y_i-\hat y_i)^2}{\sum (y_i-\bar y)^2},\qquad \text{RMSE}=\sqrt{\frac1n\sum (y_i-\hat y_i)^2}$$
+<p>$R^2$ 表示相对于“永远猜均值”的基准，模型减少了多少平方误差。$R^2=1$ 为完美预测；$R^2=0$ 表示与猜均值相当；若模型比猜均值还差，$R^2$ 为负。RMSE（均方根误差）与 $y$ 单位相同，反映典型误差的大小。</p>
+<p><strong>分类问题</strong>（预测类别）中常用准确率，即预测正确的样本所占比例。</p>
+<h3 id="例题">例题</h3>
+<p>数据点 $(x,y)$ 为 $(1,2),(2,4),(3,5),(4,9)$，最小二乘拟合直线为 $\hat y = 2.2x-0.5$。</p>
+<li>预测值：$1.7,\ 3.9,\ 6.1,\ 8.3$</li>
+<li>残差 $y_i-\hat y_i$：$0.3,\ 0.1,\ -1.1,\ 0.7$</li>
+<li>残差平方和：$0.09+0.01+1.21+0.49=1.8$</li>
+<li>总平方和（$\bar y=5$）：$9+1+0+16=26$</li>
+<p>因此</p>
+$$R^2=1-\frac{1.8}{26}\approx 0.931,\qquad \text{RMSE}=\sqrt{1.8/4}\approx 0.67$$
+<p>即该直线解释了 $y$ 约 93.1% 的变异，典型预测误差约为 0.67 个单位。</p>
+<h3 id="解题应用-高准确率一定好吗">解题应用：高准确率一定好吗？</h3>
+<p>在 1000 笔交易中有 10 笔欺诈。比较两个模型：</p>
+<li><strong>模型 A</strong>：一律判为“正常”。准确率 $=990/1000=99\%$，但一笔欺诈也抓不到。</li>
+<li><strong>模型 B</strong>：抓到 8 笔欺诈，漏掉 2 笔，误报 30 笔。准确率 $=(8+960)/1000=96.8\%$。</li>
+<p>模型 B 准确率较低，却更有用。此时应考察：</p>
+$$\text{召回率}=\frac{8}{8+2}=80\%,\qquad \text{精确率}=\frac{8}{8+30}\approx 21\%$$
+<p>召回率表示真实欺诈中被抓到的比例，精确率表示报警中确属欺诈的比例。</p>
+<p><strong>解题要点：</strong></p>
+<li>先判断问题属于回归还是分类。</li>
+<li>与简单基准（猜均值、猜多数类）比较。</li>
+<li>根据错误代价选择指标。</li>
+<li>在未参与训练的测试数据上评估。训练集上的高分可能只是过拟合；例如在普通最小二乘中增加变量，训练集 $R^2$ 绝不会下降，即使新变量毫无意义。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

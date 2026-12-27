@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spam Filtering | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="垃圾邮件过滤">垃圾邮件过滤</h2>
+<p><strong>定义。</strong> 垃圾邮件过滤是用分类器判断一封邮件属于垃圾邮件($S$)还是正常邮件($H$)。多项式朴素贝叶斯把邮件看作词袋:词 $w_i$ 出现 $x_i$ 次,并假设在给定类别后各个词位置相互独立。由贝叶斯定理,</p>
+$$P(c\mid \mathbf{x}) \propto P(c)\prod_{i} P(w_i\mid c)^{x_i},\qquad c\in\{S,H\}$$
+<p>为避免数值下溢,实际计算对数得分,并用拉普拉斯平滑避免零概率:</p>
+$$\text{score}(c)=\ln P(c)+\sum_i x_i\ln P(w_i\mid c),\qquad P(w_i\mid c)=\frac{N_{ic}+1}{N_c+|V|}$$
+<p>其中 $N_{ic}$ 是类别 $c$ 中词 $w_i$ 的出现次数,$N_c$ 是该类总词数,$|V|$ 是词汇表大小。取得分较高的类别。</p>
+<pre class="mermaid">flowchart LR
+    A["新邮件"] --> B["分词并计数"]
+    B --> C["计算两类对数得分"]
+    D["带标签的训练邮件"] --> E["估计先验与词概率"]
+    E --> C
+    C --> F{"超过阈值?"}
+    F -->|是| G["垃圾箱"]
+    F -->|否| H["收件箱"]</pre>
+<p><em>图:垃圾邮件过滤的训练与判定流程。</em></p>
+<p><strong>例题。</strong> 词汇表为{免费, 中奖, 会议},$|V|=3$。训练集中垃圾邮件与正常邮件各占一半,词频如下:</p>
+<p>| 类别 | 免费 | 中奖 | 会议 | 总数 | |---|---|---|---|---| | $S$ | 4 | 3 | 0 | 7 | | $H$ | 1 | 0 | 6 | 7 |</p>
+<p>判断邮件“免费 免费 会议”。平滑后:</p>
+<li>$S$:$P(\text{免费})=5/10$,$P(\text{会议})=1/10$</li>
+<li>$H$:$P(\text{免费})=2/10$,$P(\text{会议})=7/10$</li>
+<p>两类的未归一化后验为</p>
+$$S:\ 0.5\times0.5^2\times0.1=0.0125,\qquad H:\ 0.5\times0.2^2\times0.7=0.014$$
+<p>所以 $P(S\mid\mathbf{x})=0.0125/0.0265\approx0.47$,判为正常邮件。一个“会议”就抵消了两个“免费”的大部分证据。</p>
+<p><strong>解题应用:选择阈值。</strong> 误删正常邮件通常比漏掉垃圾邮件代价更高。设前者代价为 $\lambda$,后者为 $1$,仅当判为垃圾的期望损失更小时才拦截:</p>
+$$\lambda\,[1-P(S\mid\mathbf{x})] < P(S\mid\mathbf{x}) \iff P(S\mid\mathbf{x})>\frac{\lambda}{1+\lambda}$$
+<p>若 $\lambda=9$,阈值为 $0.9$。</p>
+<p><strong>练习思路。</strong> 垃圾邮件发送者常在广告中塞入大量正常词汇(“词语投毒”)。在上例中再添加一个“会议”,垃圾与正常的后验比会从 $0.0125/0.014$ 再乘以 $0.1/0.7$,降至约 $0.13$。应对办法包括定期用新样本重新训练,并加入发件人信誉、链接域名等特征。大规模系统中,训练只需累加计数,分类一封邮件的时间为 $O(L)$($L$ 为邮件词数),因此能高效处理海量邮件。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

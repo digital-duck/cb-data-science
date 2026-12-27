@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alt Text | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="alt-text-替代文本">Alt Text（替代文本）</h2>
+<p><strong>定义</strong></p>
+<p>替代文本（alt text）是附加在图像上的简短文字说明，供无法看到图形的读者使用。屏幕阅读器会朗读它；图片加载失败时，浏览器通常也会显示它。好的替代文本传达图像在<strong>当前语境中的功能与信息</strong>，而不是逐一罗列像素细节。</p>
+<p>在 HTML 中，它写在 <code>img</code> 元素的 <code>alt</code> 属性里：</p>
+<pre><code>&lt;img src="sales.png" alt="柱状图：第四季度销售额最高"&gt;</code></pre>
+<p>编写时可按图像用途判断：</p>
+<p>| 图像类型 | 写法 | |---|---| | 信息性图片 | 描述关键信息 | | 功能性图片（如图标按钮） | 描述动作，如“搜索” | | 纯装饰图片 | 留空：<code>alt=""</code>，让屏幕阅读器跳过 | | 复杂图表 | 简短 alt，另附正文说明或数据表 |</p>
+<pre class="mermaid">flowchart TD
+    A[一张图片] --> B{是否纯装饰}
+    B -- 是 --> C[使用空的替代文本]
+    B -- 否 --> D{是否为链接或按钮}
+    D -- 是 --> E[描述点击后的动作]
+    D -- 否 --> F{信息是否复杂}
+    F -- 是 --> G[简短说明并附详细描述]
+    F -- 否 --> H[用一句话写出关键信息]</pre>
+<p><em>图：根据图像用途选择替代文本写法的决策流程。</em></p>
+<p><strong>示例</strong></p>
+<p>某生物课网页上有一张折线图：细菌数量在 0 至 6 小时内从 100 增至 6400，每小时翻一倍。</p>
+<li>差：<code>alt="图表"</code>。读者得不到任何信息。</li>
+<li>差：<code>alt="一张有蓝色线条、灰色网格和黑色坐标轴的图"</code>。只描述了外观。</li>
+<li>好：<code>alt="折线图：细菌数量在6小时内从100增至6400，每小时翻一倍"</code>。给出了图型、变量、范围和趋势。</li>
+<p><strong>解题应用</strong></p>
+<p><strong>问题</strong>：购物网站有一个放大镜图标按钮，HTML 为 <code>&lt;button&gt;&lt;img src="icon.png"&gt;&lt;/button&gt;</code>。屏幕阅读器用户反映不知道它的用途。如何修复？</p>
+<p><strong>分析</strong>：</p>
+<li>判断类型：图片位于按钮内，属于功能性图片。</li>
+<li>确定目的：点击后执行搜索。</li>
+<li>撰写文本：写动作“搜索”，而不是外形“放大镜”。</li>
+<pre><code>&lt;button&gt;&lt;img src="icon.png" alt="搜索"&gt;&lt;/button&gt;</code></pre>
+<p><strong>检验方法</strong>：把图片换成你写的文字，页面的意思和操作是否仍然成立？如果成立，这段替代文本就是合格的。</p>
+<p><strong>注意</strong>：避免以“图片：”开头，因为屏幕阅读器通常已会报出“图像”；也不要重复紧邻正文中已经写过的内容。若图注已完整表达了图片信息，可用更简短的 alt 指明图的内容即可。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

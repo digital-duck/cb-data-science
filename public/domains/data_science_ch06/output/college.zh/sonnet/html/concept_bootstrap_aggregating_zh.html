@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrap Aggregating | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bootstrap-aggregating">Bootstrap Aggregating</h2>
+<p><strong>定义</strong></p>
+<p>Bootstrap aggregating（自助聚合，简称 <strong>bagging</strong>）是一种降低模型不稳定性的集成方法。给定含 $n$ 个样本的训练集 $D$：</p>
+<li>从 $D$ 中<strong>有放回</strong>地抽取 $n$ 个样本，得到自助样本 $D_b$；</li>
+<li>在每个 $D_b$ 上独立训练一个模型 $\hat f_b$，共 $B$ 个；</li>
+<li>合并预测结果：分类问题采用多数投票，回归问题取平均：</li>
+$$\hat f_{\text{bag}}(x)=\frac{1}{B}\sum_{b=1}^{B}\hat f_b(x)$$
+<p>由于有放回抽样，某个样本未被抽中的概率为 $(1-1/n)^n \to e^{-1}\approx 0.368$。这些“袋外”（out-of-bag, OOB）样本可用来评估没有见过它们的模型，从而估计泛化误差。</p>
+<p><strong>示例</strong></p>
+<p>设 $D=\{2,4,6,8,10\}$，每个“模型”用自助样本的均值作预测：</p>
+<p>| 自助样本 | 预测值 | 袋外样本 | |---|---|---| | $\{2,2,6,8,10\}$ | 5.6 | 4 | | $\{4,4,6,8,8\}$ | 6.0 | 2, 10 | | $\{2,6,6,10,10\}$ | 6.8 | 4, 8 |</p>
+<p>聚合预测为 $(5.6+6.0+6.8)/3\approx 6.13$。此例只演示计算流程。实际中，bagging 对深决策树这类<strong>高方差</strong>模型最有效。</p>
+<p><strong>为什么有效</strong></p>
+<p>设各模型预测的方差均为 $\sigma^2$，两两相关系数为 $\rho\ge 0$。平均值的方差包含 $B$ 个方差项和 $B(B-1)$ 个协方差项：</p>
+$$\operatorname{Var}(\hat f_{\text{bag}})=\frac{B\sigma^2+B(B-1)\rho\sigma^2}{B^2}=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2$$
+<p>增大 $B$ 只能消除第二项，$\rho\sigma^2$ 是无法靠增加模型数量突破的下限。此外，平均通常不会明显降低偏差。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题：</strong> 已知 $\sigma^2=4$，$\rho=0.25$，$B=10$。应把树增加到 100 棵，还是设法把 $\rho$ 降到 0.1？</p>
+<p><strong>求解：</strong></p>
+<li>当前方案：$1+0.3=1.30$</li>
+<li>增至 100 棵：$1+0.03=1.03$</li>
+<li>降低相关性（仍为 10 棵）：$0.4+0.36=0.76$</li>
+<p>在 $\sigma^2$ 不变的假设下，降低相关性收益更大。<strong>随机森林</strong>正是利用这一点：除了自助抽样，它还在每次节点分裂时只考虑随机选取的一部分特征，使各棵树差异更大。但特征子集过小会使单棵树变弱、偏差增大，因此子集大小应通过 OOB 误差或交叉验证来选择。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

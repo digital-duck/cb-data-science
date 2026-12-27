@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression Error Measures | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="回归误差度量">回归误差度量</h2>
+<p><strong>定义。</strong> 设真实值为 $y_i$，预测值为 $\hat y_i$，误差为 $e_i=y_i-\hat y_i$（$i=1,\dots,n$）。常用的四种度量是：</p>
+$$\text{MAE}=\frac1n\sum_{i=1}^n|e_i|,\qquad \text{MSE}=\frac1n\sum_{i=1}^n e_i^2$$
+$$\text{RMSE}=\sqrt{\text{MSE}},\qquad \text{MAPE}=\frac{100\%}{n}\sum_{i=1}^n\left|\frac{e_i}{y_i}\right|$$
+<p>它们都是越小越好。MAE 与 RMSE 的单位和 $y$ 相同，MSE 的单位是其平方，MAPE 是相对百分比（要求所有 $y_i\neq 0$）。</p>
+<p><strong>重要性质：</strong> $\text{RMSE}\ge\text{MAE}$。证明：$|e_i|$ 的方差非负，即 $\text{MSE}-\text{MAE}^2\ge 0$。当且仅当所有 $|e_i|$ 相等时取等号。因此两者差距越大，说明误差大小越不均匀。</p>
+<p><strong>例题。</strong> 某商店的销量预测如下：</p>
+<p>| 真实值 $y$ | 100 | 200 | 50 | 400 | |---|---|---|---|---| | 预测值 $\hat y$ | 110 | 190 | 60 | 360 | | $\lvert e\rvert$ | 10 | 10 | 10 | 40 | | $\lvert e/y\rvert$ | 10% | 5% | 20% | 10% |</p>
+<li>$\text{MAE}=70/4=17.5$</li>
+<li>$\text{MSE}=(100+100+100+1600)/4=475$</li>
+<li>$\text{RMSE}=\sqrt{475}\approx 21.8$</li>
+<li>$\text{MAPE}=45\%/4=11.25\%$</li>
+<p>注意：第四个点贡献了平方误差总和的 $1600/1900\approx 84\%$。第三个点的绝对误差虽小，相对误差却最大。</p>
+<p><strong>解题应用：选哪个模型？</strong> 模型甲在四个样本上的绝对误差为 $5,5,5,5$，模型乙为 $0,0,0,16$。</p>
+<p>| 模型 | MAE | RMSE | |---|---|---| | 甲 | 5 | 5 | | 乙 | <strong>4</strong> | 8 |</p>
+<p>两个指标给出相反的结论，所以应先问清业务代价：</p>
+<li>若损失与误差大小成正比（如每多备或少备一件货，成本固定），用 MAE，选乙。</li>
+<li>若大误差的危害格外严重（如电网负荷预测），用 RMSE，选甲。</li>
+<li>若要比较量级不同的产品，可用 MAPE。但须警惕：当 $y=100$ 时，预测为 $0$ 只计 $100\%$ 的误差，预测为 $300$ 却计 $200\%$。对非负预测，低估的惩罚有上限，高估则没有，因此按 MAPE 优化容易使预测偏低。</li>
+<p><strong>延伸思考：</strong> 若只能用一个常数 $c$ 作预测，使 MSE 最小的是均值（令导数 $-\frac2n\sum(y_i-c)=0$ 即得），而使 MAE 最小的是中位数。所以选择误差度量，也就是在选择模型要逼近什么。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

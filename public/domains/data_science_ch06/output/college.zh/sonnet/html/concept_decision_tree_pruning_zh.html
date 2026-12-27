@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Tree Pruning | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="decision-tree-pruning">Decision Tree Pruning</h2>
+<p><strong>定义。</strong> 决策树剪枝（decision tree pruning）是指删除那些把数据划分得过细的分支，缩小树的规模，从而减轻过拟合。树越深，训练误差通常越低，但末端的划分往往只是在拟合噪声。剪枝分为两类：<strong>预剪枝</strong>在生长过程中提前停止（如限制最大深度或叶节点最少样本数）；<strong>后剪枝</strong>先长出完整的树，再自下而上删减。</p>
+<p>经典的后剪枝方法是<strong>代价复杂度剪枝</strong>。对树 $T$ 定义</p>
+$$R_\alpha(T) = R(T) + \alpha\,|T|$$
+<p>其中 $R(T)$ 是训练误差（误分类样本数除以总样本数），$|T|$ 是叶节点数，$\alpha \ge 0$ 是对每个叶节点的惩罚。</p>
+<p>设 $t$ 为内部节点，$T_t$ 是以它为根的子树。把 $T_t$ 压缩成一个叶节点，当且仅当代价不增加：$R(t)+\alpha \le R(T_t)+\alpha|T_t|$。整理得临界值</p>
+$$g(t)=\frac{R(t)-R(T_t)}{|T_t|-1}$$
+<p>当 $\alpha \ge g(t)$ 时应当剪枝。$g(t)$ 表示子树中每个多出的叶节点平均换来了多少误差下降。</p>
+<p><strong>例题。</strong> 训练集共 100 个样本。节点 $t$ 含 15 个正例和 5 个负例；其子树有 3 个叶节点，共错分 2 个样本。取 $\alpha=0.02$，是否剪枝？</p>
+<p>解：若剪成叶节点，则预测为正类，错 5 个，故 $R(t)=0.05$，而 $R(T_t)=0.02$。于是</p>
+$$g(t)=\frac{0.05-0.02}{3-1}=0.015$$
+<p>因为 $\alpha=0.02>0.015$，应当剪枝。验算：剪后代价为 $0.05+0.02=0.07$，保留子树的代价为 $0.02+3\times0.02=0.08$。</p>
+<p><strong>解题应用：如何选择 $\alpha$。</strong> 实际问题中 $\alpha$ 并非事先给定，步骤如下：</p>
+<li>计算每个内部节点的 $g(t)$。</li>
+<li>剪掉 $g(t)$ 最小的“最弱环节”。</li>
+<li>重新计算并重复，直到只剩根节点，得到一系列嵌套子树。</li>
+<li>用验证集或交叉验证挑选泛化误差最小的子树。</li>
+<p>假设某次剪枝序列的结果如下：</p>
+<p>| 叶节点数 | 训练误差 | 验证误差 | |---|---|---| | 12 | 0.02 | 0.21 | | 7 | 0.05 | 0.16 | | 4 | 0.09 | <strong>0.13</strong> | | 1 | 0.35 | 0.37 |</p>
+<p>应选 4 个叶节点的树。它的训练误差并非最低，但验证误差最小。12 叶的树明显过拟合，只有根节点的树则欠拟合。</p>
+<p><strong>易错提醒：</strong> 不能用训练误差挑选子树，否则总会选中最大的树；测试集也应留到最后，只用于评估最终模型。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

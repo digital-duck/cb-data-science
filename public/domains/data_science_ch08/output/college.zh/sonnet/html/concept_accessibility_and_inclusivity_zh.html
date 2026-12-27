@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accessibility And Inclusivity | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="accessibility-and-inclusivity">Accessibility And Inclusivity</h2>
+<h3 id="定义">定义</h3>
+<p><strong>可访问性（accessibility）</strong>是指：无论视力、听力、运动或认知能力如何，人们都能感知、理解并使用所呈现的数据。<strong>包容性（inclusivity）</strong>范围更广，还要照顾不同的语言、文化背景、专业经验和设备条件。</p>
+<p>两者是数据呈现者的伦理责任：如果部分受众读不懂一张图表，他们就可能被排除在相关决策之外。常用的技术标准是《网页内容无障碍指南》（WCAG），其要点包括：</p>
+<li><strong>不单靠颜色传递信息</strong>：同时使用形状、线型或直接标注。</li>
+<li><strong>保证对比度</strong>：AA 级要求普通文字至少为 $4.5:1$，大号文字及理解图形所必需的元素至少为 $3:1$。</li>
+<li><strong>提供文字替代</strong>：为图表写替代文本，并附数据表。</li>
+<li><strong>降低理解门槛</strong>：用平实语言，解释术语，写明单位。</li>
+<p>对比度按下式计算，其中 $L_1$ 和 $L_2$ 分别是较亮色与较暗色的相对亮度（取值 $0$ 到 $1$）：</p>
+$$C=\frac{L_1+0.05}{L_2+0.05}$$
+<pre class="mermaid">flowchart LR
+    A["原始图表"] --> B["检查颜色与对比度"]
+    B --> C["添加标注与线型"]
+    C --> D["撰写替代文本和数据表"]
+    D --> E["请多样化用户测试"]
+    E -->|发现问题| B
+    E -->|通过| F["发布"]</pre>
+<p><em>图示：无障碍图表从设计、测试到发布的迭代流程。</em></p>
+<h3 id="例题">例题</h3>
+<p><strong>问题</strong>：白色背景（$L_1=1.0$）上有一条浅灰色数据线（$L_2=0.40$）。它是否达标？</p>
+<p><strong>解</strong>：</p>
+$$C=\frac{1.0+0.05}{0.40+0.05}=\frac{1.05}{0.45}\approx 2.33$$
+<p>$2.33<3$，因此<strong>不达标</strong>。若要达到 $3:1$，需满足</p>
+$$\frac{1.05}{L_2+0.05}\ge 3 \;\Rightarrow\; L_2\le 0.30$$
+<p>所以应把线条加深到相对亮度不超过 $0.30$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>情境</strong>：学校公布一张折线图，用红、绿两条线比较两个年级的出勤率，图例放在角落，没有其他说明。请改进它。</p>
+<p><strong>分析与方案</strong>：</p>
+<li><strong>色觉障碍</strong>：红绿色盲读者可能分不清两条线。改用蓝色与橙色，并分别使用实线加圆点、虚线加三角形。</li>
+<li><strong>认知负担</strong>：读者要在图例和线条之间来回对照。应在线条末端直接标注年级。</li>
+<li><strong>屏幕阅读器</strong>：图像本身无法被读出。添加替代文本，例如“九月至十二月，高一出勤率由 92% 升至 95%，高二由 94% 降至 90%”。</li>
+<li><strong>背景差异</strong>：为家长提供常用语言版本，并解释“出勤率”的计算方法。</li>
+<p><strong>检验</strong>：把图表转为灰度打印，若两条线仍可区分，说明信息不再只依赖颜色。但这只是一项检查，对比度、屏幕阅读器和实际用户测试仍需分别完成。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

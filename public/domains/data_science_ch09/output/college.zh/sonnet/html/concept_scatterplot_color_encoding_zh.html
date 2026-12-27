@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scatterplot Color Encoding | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="scatterplot-color-encoding">Scatterplot Color Encoding</h2>
+<p><strong>散点图颜色编码</strong>是指：用横、纵坐标表示两个变量 $x$、$y$，再用每个点的颜色表示第三个变量 $z$，从而在二维平面上观察三个变量的关系。</p>
+<p>颜色方案取决于 $z$ 的类型：</p>
+<li><strong>分类变量</strong>（如班级）：使用彼此易区分的离散色。</li>
+<li><strong>有序或连续变量</strong>（如温度）：使用明度单调变化的连续色带（如 <code>viridis</code>）。</li>
+<li><strong>有自然中点的变量</strong>（如盈亏，中点为 0）：使用两端颜色不同的发散色带。</li>
+<p>连续编码通常先将数值归一化（要求 $z_{\max}>z_{\min}$）：</p>
+$$t=\frac{z-z_{\min}}{z_{\max}-z_{\min}}\in[0,1]$$
+<p>再由色带把 $t$ 映射为颜色。</p>
+<h3 id="例题">例题</h3>
+<p>某图中 $x$ 为学习时长，$y$ 为成绩，$z$ 为睡眠时长，范围是 4 至 9 小时。颜色从浅蓝 $c_0=(220,230,250)$ 线性过渡到深蓝 $c_1=(20,40,130)$（RGB 值）。求睡眠 7.5 小时对应的颜色。</p>
+<p><strong>解：</strong></p>
+$$t=\frac{7.5-4}{9-4}=0.7$$
+$$c=(1-t)c_0+tc_1=(80,\ 97,\ 166)$$
+<p>该点呈偏深的蓝色。注意，RGB 线性插值便于计算，但不保证视觉上均匀；实际绘图宜选用 <code>viridis</code> 等感知均匀色带。</p>
+<h3 id="解题应用-发现隐藏的分组效应">解题应用：发现隐藏的分组效应</h3>
+<p>六名学生的数据（学习时长, 成绩）如下：</p>
+<li>甲班：(1,70)、(2,75)、(3,80)</li>
+<li>乙班：(6,50)、(7,55)、(8,60)</li>
+<p>若不区分班级，最小二乘回归斜率为</p>
+$$b=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}=\frac{-130}{41.5}\approx -3.13$$
+<p>似乎“学得越久，成绩越低”。按班级着色后却能看到，两班内部的斜率都是 $+5$。整体趋势与组内趋势相反，这就是<strong>辛普森悖论</strong>。</p>
+<pre><code>import matplotlib.pyplot as plt
+
+plt.scatter([1,2,3], [70,75,80], color="tab:blue", label="Class A")
+plt.scatter([6,7,8], [50,55,60], color="tab:orange", label="Class B")
+plt.xlabel("Study hours")
+plt.ylabel("Score")
+plt.legend()
+plt.show()</code></pre>
+<p><strong>解题步骤：</strong>（1）判断第三变量的类型；（2）选择匹配的色带并添加图例或色条；（3）分别比较整体与各颜色组的趋势；（4）谨慎下结论：颜色能揭示关联与混杂线索，但不能单独证明因果关系。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

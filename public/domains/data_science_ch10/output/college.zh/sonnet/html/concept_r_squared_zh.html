@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R Squared | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="r-squared">R Squared</h2>
+<p><strong>定义</strong></p>
+<p>决定系数（$R^2$）衡量回归模型的拟合优度，表示因变量 $y$ 的总方差中，能够由自变量解释（预测）的比例。设观测值为 $y_i$，模型预测值为 $\hat{y}_i$，均值为 $\bar{y}$，定义</p>
+$$R^2 = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}},\quad SS_{\text{res}}=\sum_i (y_i-\hat{y}_i)^2,\quad SS_{\text{tot}}=\sum_i (y_i-\bar{y})^2$$
+<p>$SS_{\text{tot}}$ 是“只用均值猜测”时的误差，$SS_{\text{res}}$ 是使用模型后剩下的误差。</p>
+<p><strong>一个关键性质</strong></p>
+<p>对含截距项的最小二乘线性回归，有分解式 $SS_{\text{tot}} = SS_{\text{reg}} + SS_{\text{res}}$，其中 $SS_{\text{reg}}=\sum_i(\hat{y}_i-\bar{y})^2$。原因是正规方程保证残差 $e_i=y_i-\hat{y}_i$ 满足 $\sum e_i=0$ 且 $\sum e_i\hat{y}_i=0$，从而交叉项 $2\sum e_i(\hat{y}_i-\bar{y})$ 为零。因此 $0\le R^2\le 1$。在一元线性回归中还有 $R^2=r^2$，$r$ 为相关系数。</p>
+<p><strong>例题</strong></p>
+<p>研究学习时间 $x$（小时）与测验成绩 $y$，数据为 $(1,2),(2,4),(3,5),(4,4),(5,5)$。</p>
+<p>最小二乘拟合：$\bar{x}=3$，$\bar{y}=4$，</p>
+$$b=\frac{\sum(x_i-\bar{x})(y_i-\bar{y})}{\sum(x_i-\bar{x})^2}=\frac{6}{10}=0.6,\quad a=\bar{y}-b\bar{x}=2.2$$
+<p>预测值为 $2.8,\,3.4,\,4.0,\,4.6,\,5.2$，残差为 $-0.8,\,0.6,\,1.0,\,-0.6,\,-0.2$。</p>
+<p>于是 $SS_{\text{res}}=2.4$，$SS_{\text{tot}}=6$，</p>
+$$R^2 = 1-\frac{2.4}{6}=0.6$$
+<p>即成绩方差的 $60\%$ 可由学习时间解释，其余 $40\%$ 来自模型未包含的因素或随机波动。</p>
+<p><strong>解题应用</strong></p>
+<p>问题：某人在模型中加入“学生鞋码”作为第二个自变量，$R^2$ 从 $0.60$ 升到 $0.62$。模型更好了吗？</p>
+<p>分析：最小二乘法下，增加变量绝不会使 $R^2$ 下降，因为新系数取 $0$ 即退回原模型。应比较调整后的决定系数</p>
+$$\bar{R}^2 = 1-(1-R^2)\frac{n-1}{n-p-1}$$
+<p>其中 $n$ 为样本量，$p$ 为自变量个数。取 $n=5$：原模型 $\bar{R}^2=1-0.4\times\frac{4}{3}\approx 0.47$；新模型 $\bar{R}^2=1-0.38\times\frac{4}{2}=0.24$。调整后的值明显下降，说明鞋码并未带来值得的解释力。</p>
+<p><strong>注意</strong>：高 $R^2$ 不代表因果关系，也不保证线性形式正确，务必同时检查残差图。无截距模型或在新数据上评估时，$R^2$ 可能为负，表示预测效果还不如直接使用均值。</p>
+<pre class="mermaid">flowchart LR
+    A["总变异 SS_tot = 6"] --> B["模型解释部分 SS_reg = 3.6"]
+    A --> C["残差部分 SS_res = 2.4"]
+    B --> D["决定系数 = 3.6 / 6 = 0.6"]
+    A --> D</pre>
+<p><em>图：例题中总变异分解为解释部分与残差部分，$R^2$ 是解释部分所占的比例。</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

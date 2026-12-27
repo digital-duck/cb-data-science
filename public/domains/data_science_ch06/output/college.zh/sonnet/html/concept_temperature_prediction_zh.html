@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temperature Prediction | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="temperature-prediction">Temperature Prediction</h2>
+<h3 id="定义">定义</h3>
+<p><strong>气温预测</strong>（用随机森林回归）是一个监督学习问题：根据第 $t$ 天之前已知的特征 $\mathbf{x}_t$（如前一天气温、天气预报值），估计当天气温 $y_t$。随机森林训练 $B$ 棵回归树，每棵树使用一个自助抽样（有放回抽样）得到的数据集，并在每次分裂时只考虑随机选取的部分特征。预测值是所有树输出的平均：</p>
+$$\hat{y}(\mathbf{x})=\frac{1}{B}\sum_{b=1}^{B}T_b(\mathbf{x})$$
+<p>若每棵树预测的方差为 $\sigma^2$，树间两两相关系数为 $\rho$，则</p>
+$$\mathrm{Var}(\hat{y})=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2$$
+<p>增加树的数量只能缩小第二项；随机选特征的作用是降低 $\rho$，从而缩小第一项。</p>
+<h3 id="例题">例题</h3>
+<p>四天的训练数据（单位：°C）如下，预报值为 $f$，实际气温为 $y$：</p>
+<p>| $f$ | 19 | 21 | 25 | 29 | |---|---|---|---|---| | $y$ | 18 | 20 | 26 | 28 |</p>
+<p>回归树选择使平方误差和（SSE）最小的分裂点。</p>
+<li>在 $f\le 23$ 处分裂：两个叶节点均值为 $19$ 和 $27$，$\mathrm{SSE}=2+2=4$。</li>
+<li>在 $f\le 20$ 处分裂：均值为 $18$ 和 $24.67$，$\mathrm{SSE}\approx 0+34.67=34.67$。</li>
+<p>因此应选 $f\le 23$。对预报值 $f=24$ 的新一天，这棵树输出 $27$。假设另外两棵树输出 $24.5$ 和 $26$，则森林预测为</p>
+$$\hat{y}=\frac{27+24.5+26}{3}\approx 25.8$$
+<h3 id="解题应用">解题应用</h3>
+<p><strong>1. 模型是否有用？</strong> 应与“直接采用天气预报”这一基线比较。数据须按时间顺序划分，用过去训练、用未来测试，避免信息泄漏。</p>
+<p>| 实际值 | 22 | 25 | 27 | 24 | |---|---|---|---|---| | 森林预测 | 23 | 24 | 26 | 24 | | 天气预报 | 24 | 23 | 29 | 25 |</p>
+<p>用平均绝对误差 $\mathrm{MAE}=\frac1n\sum|y_i-\hat y_i|$ 计算：森林为 $0.75$，预报为 $1.75$，误差降低约 $57\%$。</p>
+<p><strong>2. 遇到破纪录的高温怎么办？</strong> 叶节点输出的是训练样本的均值，所以森林的预测不可能超出训练气温的范围。例题数据中的最高气温为 $28$，即使预报为 $35$，预测也不会超过 $28$。</p>
+<p>解决办法是改为预测预报的<strong>误差</strong> $r_t=y_t-f_t$，再还原：</p>
+$$\hat{y}_t=f_t+\hat{r}_t$$
+<p>例如 $f_t=35$、模型估计 $\hat r_t=-1.2$ 时，$\hat y_t=33.8$。这样，趋势由天气预报提供，随机森林只需学习预报的系统性偏差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validation | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="validation-验证">Validation（验证）</h2>
+<p><strong>定义。</strong> 验证是指用<strong>未参与训练</strong>的数据评估模型，从而在多个模型或超参数之间做出选择。设验证集为 $V=\{(x_i,y_i)\}_{i=1}^{n}$，损失函数为 $L$，模型 $\hat f_\lambda$（$\lambda$ 为超参数）只在训练集上拟合，则其验证误差为</p>
+$$\hat R_V(\lambda)=\frac{1}{n}\sum_{i=1}^{n}L\big(y_i,\hat f_\lambda(x_i)\big),\qquad \hat\lambda=\arg\min_\lambda \hat R_V(\lambda)$$
+<p>数据通常分为三部分：<strong>训练集</strong>用于拟合参数，<strong>验证集</strong>用于选择 $\lambda$，<strong>测试集</strong>只在最后使用一次，用于估计最终性能。</p>
+<p><strong>例题。</strong> 将 1000 个样本按 600/200/200 划分，比较三种多项式回归，指标为均方误差（MSE）：</p>
+<p>| 次数 | 训练 MSE | 验证 MSE | |---|---|---| | 1 | 4.0 | 4.2 | | 3 | 1.5 | <strong>1.8</strong> | | 9 | 0.3 | 3.5 |</p>
+<p>1 次模型的两项误差都高，属于<strong>欠拟合</strong>。9 次模型训练误差极低而验证误差高，属于<strong>过拟合</strong>。因此应选 3 次模型，再用测试集评估它。</p>
+<p><strong>解题应用：$K$ 折交叉验证。</strong> 数据较少时，单次划分的结果波动较大。可先留出测试集，将其余数据分成 $K$ 份，每次用一份验证、其余 $K-1$ 份训练，再取平均：</p>
+$$\mathrm{CV}(\lambda)=\frac{1}{K}\sum_{k=1}^{K}\hat R_k(\lambda)$$
+<p><strong>问题：</strong> 对 $k$ 近邻分类器做 5 折验证，各折错误率如下，应选哪个近邻数？</p>
+<li>近邻数 3：0.12, 0.18, 0.10, 0.16, 0.14，平均 $0.14$</li>
+<li>近邻数 7：0.13, 0.14, 0.12, 0.13, 0.13，平均 $0.13$</li>
+<p><strong>解：</strong> 选 7。它的平均错误率更低，各折结果也更稳定。选定后，用全部非测试数据重新训练。若有 $M$ 个候选值，总训练次数为 $MK+1$。</p>
+<p><strong>为什么还需要测试集？</strong> 固定已训练好的各模型，记 $R_j$ 为模型 $j$ 的真实风险，且 $\mathbb{E}[\hat R_j]=R_j$。由于对每个 $j$ 都有 $\min_i \hat R_i\le \hat R_j$，两边取期望可得</p>
+$$\mathbb{E}\Big[\min_j \hat R_j\Big]\le \min_j R_j\le R_{\hat j}$$
+<p>其中 $\hat j$ 是选中的模型。这说明“胜出者”的验证误差平均而言<strong>偏乐观</strong>，不能当作最终成绩。</p>
+<p><strong>常见陷阱：数据泄漏。</strong> 标准化、特征选择等步骤必须只在当前训练部分上拟合，再应用到验证部分。若先用全部数据计算均值和方差，验证数据的信息就会混入训练过程。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

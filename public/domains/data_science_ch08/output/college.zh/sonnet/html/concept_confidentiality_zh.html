@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidentiality | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidentiality">Confidentiality</h2>
+<p><strong>定义。</strong> 机密性（confidentiality）是指信息只能被<strong>获得授权</strong>的主体（用户、程序或设备）读取。它与完整性（数据不被篡改）、可用性（需要时能访问）合称信息安全的 CIA 三要素。</p>
+<p>实现机密性通常分三步：<strong>认证</strong>（你是谁）、<strong>授权</strong>（你能看什么）、<strong>加密</strong>（即使数据被截获也无法读懂）。</p>
+<p>经典的 Bell–LaPadula 模型把授权写成严格的规则。设主体 $s$、客体 $o$ 的密级为 $L(\cdot)$，类别集合为 $C(\cdot)$：</p>
+<li><strong>不上读</strong>：仅当 $L(s)\ge L(o)$ 且 $C(o)\subseteq C(s)$ 时，$s$ 可以读 $o$。</li>
+<li><strong>不下写</strong>：仅当 $L(o)\ge L(s)$ 且 $C(s)\subseteq C(o)$ 时，$s$ 可以写 $o$。</li>
+<p><strong>例题。</strong> 某医院规定密级：公开 $=0$，内部 $=1$，机密 $=2$。护士甲的密级为 $2$，类别为 $\{\text{内科}\}$。她能读下列文件吗？</p>
+<p>| 文件 | 密级 | 类别 | 判断 | |---|---|---|---| | 内科病历 | 2 | {内科} | 能：两个条件都满足 | | 外科病历 | 2 | {外科} | 不能：类别不符 | | 内科排班表 | 1 | {内科} | 能：密级足够 |</p>
+<p>可见，密级高并不意味着什么都能看。类别限制体现了<strong>“按需知密”</strong>原则。</p>
+<p>她能把内科病历抄进公开公告吗？不能，因为 $L(\text{公告})=0<2$，违反“不下写”。这条规则可以阻止恶意程序借合法用户之手向低密级泄露数据。</p>
+<p><strong>解题应用。</strong> 某账户用 6 位数字密码，攻击者逐个尝试。密码均匀随机时，平均约需 $10^6/2=5\times10^5$ 次。</p>
+<li>若系统不限速，攻击者每秒试 1000 次，平均耗时为</li>
+$$t=\frac{5\times10^5}{1000}=500\ \text{秒}\approx 8.3\ \text{分钟}$$
+<li>若每 15 分钟只允许试 5 次，则</li>
+$$t\approx\frac{5\times10^5}{5}\times 15=1.5\times10^6\ \text{分钟}\approx 2.85\ \text{年}$$
+<p>结论：同一个密码，限速使平均破解时间延长到原来的 $3000$ 倍。但限速只对<strong>在线</strong>猜测有效。如果密码哈希数据库被盗，攻击者可以离线尝试，不受锁定规则约束。此时需要更长的密码、加盐的慢哈希函数，并启用多因素认证。</p>
+<p><strong>思考题：</strong> 若改用 8 位小写字母密码，在情形 1 下平均需要多久？（提示：密码空间为 $26^8$，答案约为 3.3 年。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

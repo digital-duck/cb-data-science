@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lstm | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="lstm">Lstm</h2>
+<p><strong>定义</strong></p>
+<p>长短期记忆网络（LSTM）是一种带有<strong>记忆单元</strong> $c_t$ 和门控机制的循环神经网络。门是取值在 $(0,1)$ 内的向量，决定信息的保留与写入。记 $z_t=[h_{t-1},x_t]$，$\sigma$ 为 Sigmoid 函数，$\odot$ 为逐元素乘法：</p>
+$$f_t=\sigma(W_f z_t+b_f),\quad i_t=\sigma(W_i z_t+b_i),\quad o_t=\sigma(W_o z_t+b_o)$$
+$$\tilde c_t=\tanh(W_c z_t+b_c),\quad c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t,\quad h_t=o_t\odot\tanh(c_t)$$
+<p>三个门分别称为遗忘门 $f_t$、输入门 $i_t$ 和输出门 $o_t$。</p>
+<p><strong>为何能缓解梯度消失</strong></p>
+<p>普通 RNN 的反向传播要连乘雅可比矩阵 $\partial h_k/\partial h_{k-1}$，其范数若持续小于 1，梯度便指数衰减；持续大于 1，则可能爆炸。LSTM 沿记忆单元的直接路径满足</p>
+$$\left.\frac{\partial c_t}{\partial c_{t-n}}\right|_{\text{直接路径}}=\prod_{k=t-n+1}^{t}\operatorname{diag}(f_k)$$
+<p>当 $f_k\approx 1$ 时，梯度几乎无损地传过多个时间步。注意：LSTM 主要缓解梯度<strong>消失</strong>；梯度爆炸仍可能发生，实践中常配合梯度裁剪。</p>
+<pre class="mermaid">flowchart LR
+    A["旧记忆"] --> B["乘以遗忘门"]
+    C["当前输入与旧隐状态"] --> B
+    C --> D["输入门与候选值"]
+    B --> E["新记忆"]
+    D --> E
+    E --> F["输出门"]
+    C --> F
+    F --> G["新隐状态"]</pre>
+<p><em>图：记忆单元先选择性遗忘，再写入新信息，最后经输出门生成隐状态。</em></p>
+<p><strong>例题</strong></p>
+<p>设标量情形下 $c_{t-1}=2$，$f_t=0.9$，$i_t=0.5$，$\tilde c_t=0.8$，$o_t=0.6$。求 $c_t$ 和 $h_t$。</p>
+$$c_t=0.9\times2+0.5\times0.8=2.2$$
+$$h_t=0.6\times\tanh(2.2)\approx0.6\times0.976=0.586$$
+<p>记忆值 $2.2$ 保存在内部，对外只暴露约 $0.586$。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题：</strong> 某信息需保留 100 步，期间不写入新内容。若要求至少保留一半，恒定的 $f$ 应为多大？</p>
+<p><strong>解：</strong> 由 $c_{100}=f^{100}c_0$，要求 $f^{100}\ge 0.5$，即</p>
+$$f\ge 0.5^{1/100}\approx0.9931$$
+<p>若 $f=0.9$，则 $0.9^{100}\approx2.7\times10^{-5}$，信息几乎完全丢失。因此，训练时常将偏置 $b_f$ 初始化为正值（如 1 或更大），使网络起初倾向于记忆。由 $\sigma(b)\ge0.9931$ 可知，要达到上述目标，净输入需约为 $b\ge4.97$。</p>
+<p><strong>练习：</strong> 输入维度为 $d$、隐藏维度为 $m$ 时，证明参数总数为 $4[m(m+d)+m]$，并计算 $d=10$、$m=20$ 的情形。（答案：2480）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

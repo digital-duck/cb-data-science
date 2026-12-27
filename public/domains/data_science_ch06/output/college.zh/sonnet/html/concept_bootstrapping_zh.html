@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrapping | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bootstrapping">Bootstrapping</h2>
+<p><strong>自助法</strong>（bootstrapping）是一种重抽样方法：从大小为 $n$ 的原始样本中<strong>有放回地</strong>抽取 $n$ 个观测值，计算所关心的统计量，并重复 $B$ 次，用这 $B$ 个结果的分布近似该统计量的抽样分布。其依据是：如果样本能代表总体，那么“从样本中再抽样”就能模拟“从总体中抽样”。</p>
+<p>设第 $b$ 次重抽样得到的估计值为 $\hat\theta^{*}_b$，则标准误估计为</p>
+$$\widehat{SE}_{\text{boot}}=\sqrt{\frac{1}{B-1}\sum_{b=1}^{B}\left(\hat\theta^{*}_b-\bar\theta^{*}\right)^2},\qquad \bar\theta^{*}=\frac1B\sum_{b=1}^{B}\hat\theta^{*}_b$$
+<p><strong>百分位数法</strong>的 95% 置信区间，则取这些估计值的第 2.5 和第 97.5 百分位数。</p>
+<h3 id="例题">例题</h3>
+<p>样本为 $\{2,4,9\}$，均值 $\bar x=5$。三次可能的重抽样如下：</p>
+<p>| 重抽样 | 均值 | |---|---| | $\{2,2,9\}$ | $4.33$ | | $\{4,9,9\}$ | $7.33$ | | $\{2,4,4\}$ | $3.33$ |</p>
+<p>均值的波动反映了估计的不确定性。对样本均值而言，$B\to\infty$ 时的自助标准误可以直接算出：</p>
+$$SE=\sqrt{\frac{1}{n^2}\sum_{i=1}^{n}(x_i-\bar x)^2}=\sqrt{\frac{9+1+16}{9}}\approx 1.70$$
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 有 50 组“学习时间与成绩”数据，回归斜率是否显著为正？</p>
+<p><strong>解法：</strong> 以“数据对”为单位重抽样，保持每个 $x$ 与其 $y$ 的对应关系。</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+# x, y 为长度 50 的 NumPy 数组
+slopes = []
+for _ in range(2000):
+    i = rng.integers(0, len(x), len(x))   # 有放回抽取下标
+    slopes.append(np.polyfit(x[i], y[i], 1)[0])
+
+low, high = np.percentile(slopes, [2.5, 97.5])</code></pre>
+<p><strong>解读：</strong> 假如结果为 $[0.42,\ 1.18]$，整个区间大于 0，说明数据支持斜率为正。但这只表明两者存在正向关联，并不证明因果关系。</p>
+<p><strong>使用前请检查：</strong></p>
+<li>样本是否有代表性？自助法无法修正抽样偏差。</li>
+<li>观测是否独立？时间序列通常需要改用“分块自助法”。</li>
+<li>样本是否太小，或目标是否为最大值等极端统计量？此时结果可能很不可靠。</li>
+<p><strong>练一练：</strong> 证明某个特定观测值未出现在一次重抽样中的概率为 $(1-1/n)^n$。当 $n$ 很大时，它趋近于多少？（答案：$e^{-1}\approx 0.368$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

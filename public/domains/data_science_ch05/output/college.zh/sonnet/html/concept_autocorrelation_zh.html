@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autocorrelation | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="自相关">自相关</h2>
+<h3 id="定义">定义</h3>
+<p><strong>自相关</strong>衡量一个时间序列与其自身平移副本之间的相关程度。对于均值 $\mu$、方差 $\sigma^2$ 不随时间变化的平稳过程 $\{X_t\}$，滞后 $k$ 的自相关函数（ACF）定义为：</p>
+$$\rho(k)=\frac{E[(X_t-\mu)(X_{t+k}-\mu)]}{\sigma^2}$$
+<p>它满足 $\rho(0)=1$、$\rho(-k)=\rho(k)$，且 $|\rho(k)|\le 1$（由柯西–施瓦茨不等式得出）。</p>
+<p>对长度为 $n$ 的实测数据 $x_1,\dots,x_n$，常用的样本估计为：</p>
+$$r_k=\frac{\sum_{t=1}^{n-k}(x_t-\bar{x})(x_{t+k}-\bar{x})}{\sum_{t=1}^{n}(x_t-\bar{x})^2}$$
+<p>$r_k>0$ 表示相隔 $k$ 步的值倾向于位于均值同侧；$r_k<0$ 表示倾向于位于两侧。</p>
+<h3 id="例题">例题</h3>
+<p>数据为 $2,4,6,4,2,4,6,4$，求 $r_2$ 与 $r_4$。</p>
+<p>均值 $\bar{x}=4$，离差序列为 $-2,0,2,0,-2,0,2,0$，离差平方和为 $16$。</p>
+<li>滞后 2：非零乘积有 3 个，每个为 $-4$，故 $r_2=-12/16=-0.75$。</li>
+<li>滞后 4：非零乘积有 2 个，每个为 $+4$，故 $r_4=8/16=0.5$。</li>
+<p>数据的周期为 4：平移半个周期呈负相关，平移一个周期呈正相关。$r_4$ 小于 1，是因为分子只有 $n-k$ 项，而分母有 $n$ 项。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：某传感器记录了 $n=100$ 个读数，算得 $r_1=0.45$，$r_2=0.18$，$r_3=0.05$。这些读数是否相互独立？</p>
+<p><strong>步骤一</strong>：若数据为白噪声（独立同分布），当 $n$ 较大时，$r_k$ 近似服从 $N(0,1/n)$。</p>
+<p><strong>步骤二</strong>：95% 置信界限为 $\pm 1.96/\sqrt{100}=\pm 0.196$。</p>
+<p><strong>步骤三</strong>：$r_1=0.45$ 明显超出界限，故拒绝独立性假设；$r_2$、$r_3$ 在界限之内。</p>
+<p><strong>步骤四</strong>：建模时注意到 $0.45^2\approx 0.20$，与 $r_2=0.18$ 接近。这符合一阶自回归模型 $X_t=c+\phi X_{t-1}+\varepsilon_t$（$|\phi|<1$）的特征 $\rho(k)=\phi^k$，可取 $\phi\approx 0.45$ 作为初步模型，再检验残差是否近似白噪声。</p>
+<p><strong>实际影响</strong>：正自相关意味着每个新读数带来的信息少于一个独立样本。在 AR(1) 模型下，估计均值时的有效样本量约为：</p>
+$$n_{\text{eff}}\approx n\,\frac{1-\phi}{1+\phi}=100\times\frac{0.55}{1.45}\approx 38$$
+<p>若仍按 100 个独立样本计算标准误，就会严重高估结果的精度。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

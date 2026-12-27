@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normal Distribution Graph | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="正态分布图">正态分布图</h2>
+<p><strong>定义</strong>　若连续随机变量 $X\sim N(\mu,\sigma^2)$，其概率密度函数为</p>
+$$f(x)=\frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}},\qquad \sigma>0$$
+<p>它的图像是一条钟形曲线，读图时抓住以下特征：</p>
+<li><strong>中心</strong>：关于 $x=\mu$ 对称，$\mu$ 同时是均值、中位数和众数。</li>
+<li><strong>峰高</strong>：最大值为 $f(\mu)=\dfrac{1}{\sigma\sqrt{2\pi}}$。</li>
+<li><strong>拐点</strong>：由 $f''(x)=\dfrac{f(x)}{\sigma^2}\left[\dfrac{(x-\mu)^2}{\sigma^2}-1\right]=0$，得拐点位于 $x=\mu\pm\sigma$。</li>
+<li><strong>面积</strong>：曲线下总面积为 1，区间上的面积就是概率。在 $\mu\pm1\sigma$、$\pm2\sigma$、$\pm3\sigma$ 内的概率约为 68.27%、95.45%、99.73%。</li>
+<p>改变 $\mu$，曲线左右平移；增大 $\sigma$，曲线变得更矮更宽。注意纵坐标是<strong>概率密度</strong>而非概率，单点概率 $P(X=a)=0$。</p>
+<p><strong>例题</strong>　某群体身高（厘米）服从 $N(170,6^2)$。画出曲线要点，并求 $P(164<X<182)$。</p>
+<p><strong>解</strong>：对称轴为 $x=170$，拐点横坐标为 164 和 176，峰高 $\dfrac{1}{6\sqrt{2\pi}}\approx0.066$。</p>
+<p>区间端点对应 $\mu-\sigma$ 和 $\mu+2\sigma$。利用对称性，把面积从中心分成两块：</p>
+$$P(164<X<182)\approx\frac{68.27\%}{2}+\frac{95.45\%}{2}=81.86\%$$
+<p><strong>解题应用：由图反推参数，再做决策</strong></p>
+<p>某灌装机的装量（毫升）服从正态分布。曲线峰值位于 $x=500$，右侧拐点位于 $x=504$。合格范围是 $500\pm8$。</p>
+<li><strong>读参数</strong>：$\mu=500$，$\sigma=504-500=4$。</li>
+<li><strong>算次品率</strong>：合格范围恰为 $\mu\pm2\sigma$，次品率约为 $1-95.45\%=4.55\%$。</li>
+<li><strong>定改进目标</strong>：若要求次品率不超过 0.27%，合格范围至少要覆盖 $\mu\pm3\sigma$，即 $3\sigma\le 8$，故 $\sigma\le\dfrac{8}{3}\approx2.67$。</li>
+<li><strong>检查图像</strong>：均值不变，曲线仍以 500 为中心；$\sigma$ 从 4 降到 2.67，峰高从约 0.100 升至约 0.150，曲线明显变得更高更窄。</li>
+<p><strong>解题要诀</strong>：先画草图，标出 $\mu$ 和 $\mu\pm\sigma$；再把所求概率涂成阴影；最后借助对称性拆分面积。若端点不是整数倍标准差，则用 $z=\dfrac{x-\mu}{\sigma}$ 标准化后查表或用计算器求解。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

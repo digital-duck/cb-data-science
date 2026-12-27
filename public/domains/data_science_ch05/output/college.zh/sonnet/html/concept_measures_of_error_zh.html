@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measures Of Error | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="measures-of-error">Measures Of Error</h2>
+<p><strong>误差度量</strong>用一个数值概括模型预测与观测数据的偏离程度。设观测值为 $y_i$，预测值为 $\hat y_i$，<strong>残差</strong>定义为 $e_i = y_i - \hat y_i$（$i=1,\dots,n$）。常用指标如下：</p>
+<p>| 指标 | 公式 | 特点 | |---|---|---| | 平均误差 ME | $\frac1n\sum e_i$ | 反映系统偏差，但正负会抵消 | | 平均绝对误差 MAE | $\frac1n\sum \lvert e_i\rvert$ | 单位与数据相同，对离群值较稳健 | | 均方误差 MSE | $\frac1n\sum e_i^2$ | 重罚大误差，便于求导 | | 均方根误差 RMSE | $\sqrt{\text{MSE}}$ | 重罚大误差，单位与数据相同 | | 决定系数 $R^2$ | $1-\dfrac{\sum e_i^2}{\sum (y_i-\bar y)^2}$ | 与“总是预测均值 $\bar y$”相比的改进程度 |</p>
+<p>恒有 $\text{RMSE}\ge\text{MAE}$，因为 $\text{MSE}-\text{MAE}^2$ 正是 $\lvert e_i\rvert$ 的方差，不可能为负。两者差距越大，说明误差大小越不均匀。</p>
+<h3 id="例题">例题</h3>
+<p>观测值为 $(3,5,7,9,11)$，预测值为 $(2,5,8,9,15)$。</p>
+<p>残差为 $(1,0,-1,0,-4)$，因此：</p>
+<li>$\text{ME}=-4/5=-0.8$，模型整体偏向高估。</li>
+<li>$\text{MAE}=6/5=1.2$</li>
+<li>$\text{MSE}=18/5=3.6$，$\text{RMSE}\approx1.90$</li>
+<li>$\bar y=7$，$\sum(y_i-\bar y)^2=40$，故 $R^2=1-18/40=0.55$</li>
+<p>仅最后一个数据点就贡献了平方误差总和的 $16/18\approx89\%$，应检查它是否为录入错误或特殊情况。</p>
+<h3 id="解题应用-选哪个模型">解题应用：选哪个模型？</h3>
+<p>两个配送时间预测模型在 5 个订单上的绝对误差（分钟）为：</p>
+<li>模型 A：$(2,2,2,2,2)$，MAE $=2$，RMSE $=2$</li>
+<li>模型 B：$(0,0,0,0,8)$，MAE $=1.6$，RMSE $\approx3.58$</li>
+<p>两个指标给出了相反的排名。如果损失与迟到分钟数成正比，按 MAE 应选 B；如果一次严重迟到会导致客户流失，按 RMSE 应选 A。<strong>先明确错误的实际代价，再选择指标。</strong></p>
+<h3 id="为什么指标会影响模型本身">为什么指标会影响模型本身</h3>
+<p>假设模型只能输出一个常数 $c$。要使 $f(c)=\frac1n\sum(y_i-c)^2$ 最小，令</p>
+$$f'(c)=-\frac{2}{n}\sum(y_i-c)=0 \;\Rightarrow\; c=\bar y .$$
+<p>又因 $f''(c)=2>0$，所以<strong>均值</strong>使 MSE 最小。类似地可以证明，<strong>中位数</strong>使 MAE 最小。例如对数据 $(1,2,12)$，按 MSE 应预测 $5$，按 MAE 应预测 $2$。</p>
+<p><strong>注意：</strong> 比较模型时应使用同一批未参与训练的测试数据；在新数据上，$R^2$ 可能为负，表示模型还不如直接预测该批数据的均值。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

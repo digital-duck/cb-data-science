@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Series Graph | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="time-series-graph">Time Series Graph</h2>
+<p><strong>时间序列图</strong>（time series graph）按时间顺序展示一个变量的变化：横轴表示时间，纵轴表示变量的值。每个观测值是一个点 $(t_i, y_i)$，相邻的点通常用线段连接。</p>
+<p>读图时主要看三点：</p>
+<li><strong>趋势</strong>：长期来看是上升、下降还是平稳。</li>
+<li><strong>周期性</strong>：是否按固定间隔重复出现相似的起伏，例如每年夏季用电量升高。</li>
+<li><strong>异常值</strong>：是否有明显偏离整体模式的点。</li>
+<p>线段的斜率就是这段时间内的<strong>平均变化率</strong>：</p>
+$$
+\text{平均变化率}=\frac{y_j-y_i}{t_j-t_i}
+$$
+<h3 id="例题">例题</h3>
+<p>某书店 1 至 6 月的销量（单位：本）如下：</p>
+<p>| 月份 $t$ | 1 | 2 | 3 | 4 | 5 | 6 | |---|---|---|---|---|---|---| | 销量 $y$ | 120 | 135 | 150 | 140 | 165 | 180 |</p>
+<p><strong>问：</strong> 整体趋势如何？哪一段增长最快？</p>
+<p><strong>解：</strong> 描点并连线后可见，除 3 月到 4 月下降外，折线总体上升。相邻月份的变化量依次为 $+15, +15, -10, +25, +15$，因此 4 月到 5 月增长最快。整个期间的平均变化率为</p>
+$$
+\frac{180-120}{6-1}=12 \text{（本/月）}
+$$
+<p>注意，一次短暂下降并不否定长期上升的趋势。</p>
+<h3 id="解题应用-不等间隔的数据">解题应用：不等间隔的数据</h3>
+<p>某网站在第 1、2、5 周的访问量分别为 200、260、440。有同学把三个点在横轴上等距排列，于是认为“后一阶段增长明显加快”。这个结论对吗？</p>
+<p><strong>分析：</strong> 分别计算两段的变化率：</p>
+$$
+\frac{260-200}{2-1}=60,\qquad \frac{440-260}{5-2}=60
+$$
+<p>两段都是每周增加 60 人次，增长<strong>并没有加快</strong>。错误在于横轴刻度没有反映真实的时间间隔。正确画法中，第 2 周到第 5 周的水平距离应是第 1 周到第 2 周的 3 倍。</p>
+<p>若要估计第 4 周的访问量，可沿线段做<strong>线性插值</strong>：</p>
+$$
+260+60\times(4-2)=380
+$$
+<p>这只是假设期间匀速变化得到的估计值，并非实际观测值。</p>
+<p><strong>解题检查清单：</strong> 先看时间间隔和坐标单位，再看纵轴是否从零开始（截断纵轴会在视觉上放大波动），然后判断趋势，最后才考虑预测。超出数据范围的外推尤其要谨慎，因为过去的趋势未必会延续。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

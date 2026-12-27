@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exponential Moving Average | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="exponential-moving-average">Exponential Moving Average</h2>
+<p><strong>定义</strong></p>
+<p>指数移动平均（EMA）是一种加权移动平均，数据越新，权重越大。给定序列 $x_1, x_2, \dots$ 和平滑系数 $\alpha \in (0,1]$，递推定义为</p>
+$$S_1 = x_1,\qquad S_t = \alpha x_t + (1-\alpha)S_{t-1}\quad (t\ge 2)$$
+<p>将递推式反复展开，得到</p>
+$$S_t = \alpha\sum_{k=0}^{t-2}(1-\alpha)^k x_{t-k} + (1-\alpha)^{t-1}x_1$$
+<p>可见 $k$ 步之前数据的权重按 $(1-\alpha)^k$ 指数衰减（初值项单独处理）。由等比数列求和可知，全部权重之和恰为 $1$，因此 EMA 是真正的加权平均。</p>
+<p>$\alpha$ 越大，响应越快，但噪声越多；$\alpha$ 越小，曲线越平滑，但滞后越明显。计算时只需保存上一个值 $S_{t-1}$，每步时间和空间复杂度均为 $O(1)$。</p>
+<pre class="mermaid">flowchart LR
+    A["新数据 x_t"] -->|"乘以 α"| C["相加"]
+    B["上一期均值 S_{t-1}"] -->|"乘以 1−α"| C
+    C --> D["当前均值 S_t"]
+    D -.->|"下一时刻复用"| E["下一步递推"]</pre>
+<p><em>图：EMA 每一步由新数据与上一期均值按比例混合而成。</em></p>
+<p><strong>例题</strong></p>
+<p>某股票连续 4 天收盘价为 $10, 12, 11, 15$，取 $\alpha = 0.5$。</p>
+<li>$S_1 = 10$</li>
+<li>$S_2 = 0.5(12) + 0.5(10) = 11$</li>
+<li>$S_3 = 0.5(11) + 0.5(11) = 11$</li>
+<li>$S_4 = 0.5(15) + 0.5(11) = 13$</li>
+<p>价格跳升至 $15$ 时，EMA 只升到 $13$：它跟随趋势，同时抑制突变。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题：</strong> 传感器读数长期稳定在 $20$，之后突然变为 $30$ 并保持不变。取 $\alpha = 0.2$，需要几步才能让 EMA 完成至少 $90\%$ 的变化（即 $S_n \ge 29$）？</p>
+<p><strong>分析：</strong> 设跳变前 $S_0 = 20$。误差 $e_n = 30 - S_n$ 满足</p>
+$$e_n = 30 - [0.2\cdot 30 + 0.8\,S_{n-1}] = 0.8\,e_{n-1}$$
+<p>所以 $e_n = 10\cdot(0.8)^n$。要求 $e_n \le 1$：</p>
+$$0.8^n \le 0.1 \;\Rightarrow\; n \ge \frac{\ln 0.1}{\ln 0.8} \approx 10.32$$
+<p>故需要 $n = 11$ 步。</p>
+<p><strong>推广：</strong> 达到阶跃变化的比例 $p$（$0<p<1$）需满足 $n \ge \dfrac{\ln(1-p)}{\ln(1-\alpha)}$。设计滤波器时，可用此式根据允许的延迟反推 $\alpha$：</p>
+$$\alpha \ge 1-(1-p)^{1/n}$$
+<p>例如，要求 $5$ 步内完成 $90\%$，则 $\alpha \ge 1 - 0.1^{0.2} \approx 0.37$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

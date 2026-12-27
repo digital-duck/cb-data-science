@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Fold Cross Validation | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-fold-cross-validation">K Fold Cross Validation</h2>
+<h3 id="定义">定义</h3>
+<p><strong>K 折交叉验证</strong>（$k$-fold cross-validation）用来估计模型在未见数据上的表现。将含 $n$ 个样本的数据集 $D$ 随机划分为 $k$ 个互不相交、大小（近似）相等的子集 $D_1,\dots,D_k$。第 $i$ 轮用 $D\setminus D_i$ 训练得到模型 $\hat f^{(-i)}$，再在 $D_i$ 上计算误差：</p>
+$$E_i=\frac{1}{|D_i|}\sum_{(x,y)\in D_i}L\big(y,\hat f^{(-i)}(x)\big),\qquad \mathrm{CV}_k=\frac{1}{k}\sum_{i=1}^{k}E_i$$
+<p>其中 $L$ 是损失函数。每个样本恰好被测试一次，被训练 $k-1$ 次。常取 $k=5$ 或 $10$；$k=n$ 时称为<strong>留一法</strong>。</p>
+<pre class="mermaid">graph TD
+    A["完整数据集"] --> B["随机分成 3 折"]
+    B --> C["第1轮：折2、3训练，折1测试"]
+    B --> D["第2轮：折1、3训练，折2测试"]
+    B --> E["第3轮：折1、2训练，折3测试"]
+    C --> F["取三次误差的平均值"]
+    D --> F
+    E --> F</pre>
+<p><em>图：以 $k=3$ 为例，每一折轮流充当测试集。</em></p>
+<h3 id="例题">例题</h3>
+<p>对 100 个样本做 5 折验证，每折 20 个样本，各折错误率为 $0.20,\ 0.15,\ 0.25,\ 0.18,\ 0.22$。</p>
+<p><strong>平均误差：</strong></p>
+$$\mathrm{CV}_5=\frac{1.00}{5}=0.20$$
+<p><strong>波动程度（样本标准差）：</strong></p>
+$$s=\sqrt{\frac{0+0.0025+0.0025+0.0004+0.0004}{4}}\approx 0.038$$
+<p>因此可报告错误率为 $0.20$，折间标准差约 $0.038$。注意各轮训练集相互重叠，$E_i$ 并不独立，不宜直接把 $s/\sqrt{k}$ 当作严格的标准误。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 有 $n=1000$ 个样本，需从 6 个正则化参数 $\lambda$ 中择优。用 5 折验证，每次在 800 个样本上训练耗时 2 秒，且训练时间与样本量成正比。总训练时间是多少？</p>
+<p><strong>解：</strong></p>
+<li>选参需训练 $6\times5=30$ 次，耗时 $30\times2=60$ 秒。</li>
+<li>选出 $\mathrm{CV}_5$ 最小的 $\lambda^*$。</li>
+<li>用<strong>全部</strong> 1000 个样本重新训练最终模型，耗时 $2\times\frac{1000}{800}=2.5$ 秒。</li>
+<p>总计 $62.5$ 秒（忽略预测时间）。</p>
+<p><strong>两个常见陷阱：</strong></p>
+<li><strong>数据泄漏：</strong> 标准化、特征选择等步骤只能在每轮的训练折上拟合，再应用到测试折。</li>
+<li><strong>乐观偏差：</strong> 用来挑选 $\lambda^*$ 的最小 $\mathrm{CV}_5$ 往往低估真实误差。需要无偏评估时，应另留测试集或使用嵌套交叉验证。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

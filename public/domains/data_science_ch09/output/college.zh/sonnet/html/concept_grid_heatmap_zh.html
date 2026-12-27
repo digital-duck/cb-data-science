@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grid Heatmap | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="grid-heatmap">Grid Heatmap</h2>
+<p><strong>定义</strong>：网格热力图（grid heatmap）是一种二维可视化方法。$x$ 轴和 $y$ 轴分别代表两个变量，平面被划分为若干单元格，每个单元格的颜色编码一个由这两个变量共同决定的量。形式上，它是函数 $z = f(x, y)$ 在离散网格上的图像。设 $x$ 分为 $n$ 段、$y$ 分为 $m$ 段，就得到矩阵 $Z \in \mathbb{R}^{m \times n}$，其中</p>
+$$
+Z_{ij} = \operatorname{agg}\{\, z_k : x_k \in I_j,\; y_k \in J_i \,\}
+$$
+<p>$I_j$、$J_i$ 是区间（或类别），$\operatorname{agg}$ 是聚合函数，如计数、求和或均值。颜色由归一化值决定：</p>
+$$
+t_{ij} = \frac{Z_{ij} - Z_{\min}}{Z_{\max} - Z_{\min}} \in [0,1] \quad (Z_{\max} > Z_{\min})
+$$
+<p>再由色图（colormap）将 $t_{ij}$ 映射为颜色。</p>
+<pre class="mermaid">flowchart LR
+    A["原始数据 (x, y, z)"] --> B["分箱：划分网格"]
+    B --> C["聚合：得到矩阵 Z"]
+    C --> D["归一化：得到 t"]
+    D --> E["色图：单元格着色"]</pre>
+<p><em>网格热力图的构建流程：从原始数据到着色单元格。</em></p>
+<p><strong>例题</strong>：某班记录了学生的睡眠时间、复习时间与平均成绩：</p>
+<p>| 复习＼睡眠 | <6 小时 | 6–8 小时 | >8 小时 | |---|---|---|---| | >3 小时 | 72 | 90 | 86 | | 1–3 小时 | 65 | 80 | 78 | | <1 小时 | 50 | 62 | 60 |</p>
+<p>此处 $Z_{\min}=50$，$Z_{\max}=90$。成绩 80 的单元格对应 $t = (80-50)/40 = 0.75$，应着较深的颜色。横向看，每一行都在“6–8 小时”处最高；纵向看，复习越久，成绩越高。</p>
+<p><strong>解题应用</strong>：某网站想找出服务器最繁忙的时段，手头有 4 周的访问日志。</p>
+<li><strong>选轴</strong>：$x$ 为小时（24 格），$y$ 为星期（7 格），共 $168$ 个单元格。</li>
+<li><strong>选聚合量</strong>：取每格的平均请求数，即该格总请求数除以 4。</li>
+<li><strong>选色图</strong>：数值只有大小之分，用单色渐变；若数据表示相对基准的正负偏差，则用以 0 为中心的双色发散色图。</li>
+<li><strong>处理异常值</strong>：若某次促销使一个格子高达 $10^6$，而其余约为 $10^3$，线性归一化会让其他格子几乎同色。可改用对数归一化（要求 $Z>0$）：</li>
+$$
+t = \frac{\log Z - \log Z_{\min}}{\log Z_{\max} - \log Z_{\min}}
+$$
+<p>例如 $Z_{\min}=10^2$、$Z_{\max}=10^6$ 时，$Z=10^3$ 的线性值约为 $0.001$，对数值则为 $0.25$，差异清晰可辨。</p>
+<p><strong>注意</strong>：颜色只显示关联模式，不能证明因果；样本很少的单元格应标注样本量，避免过度解读。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

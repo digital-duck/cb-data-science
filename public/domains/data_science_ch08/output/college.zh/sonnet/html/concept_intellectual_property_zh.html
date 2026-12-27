@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intellectual Property | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="intellectual-property">Intellectual Property</h2>
+<p><strong>定义</strong>：知识产权（Intellectual Property, IP）是法律赋予创造者对其智力成果的一组<strong>排他性权利</strong>，即在一定条件下阻止他人未经许可使用的权利。它保护的是无形的创作，而不是承载它的实物：你买到一本小说，拥有的是这本书，而不是复制出版其文字的权利。</p>
+<p>常见的四类如下（期限和细节因国家而异，以下为通行规则）：</p>
+<p>| 类型 | 保护对象 | 取得方式 | 期限 | |---|---|---|---| | 著作权（版权） | 文字、音乐、美术、软件代码等原创<strong>表达</strong> | 作品完成即自动产生 | 通常为作者终身加 50 或 70 年 | | 专利 | 新颖、有创造性且实用的<strong>技术方案</strong> | 须申请并经审查 | 发明专利一般为申请日起 20 年 | | 商标 | 区分商品或服务来源的名称、标志 | 多以注册取得 | 可无限续展 | | 商业秘密 | 有商业价值且被保密的信息 | 采取保密措施 | 保密多久，保护多久 |</p>
+<p>两条关键界线：著作权保护<strong>表达</strong>，不保护<strong>思想</strong>；专利以<strong>公开</strong>技术换取限期垄断，商业秘密则靠<strong>不公开</strong>维持价值。</p>
+<pre class="mermaid">flowchart TD
+    A["要保护什么？"] --> B{"是品牌标识吗？"}
+    B -- 是 --> C["商标"]
+    B -- 否 --> D{"是原创表达吗？"}
+    D -- 是 --> E["著作权"]
+    D -- 否 --> F{"愿意公开技术以换取限期独占吗？"}
+    F -- 是 --> G["专利（须满足授权条件）"]
+    F -- 否 --> H["商业秘密（须保密）"]</pre>
+<p><em>图：按保护对象选择知识产权类型的简化决策流程；同一产品可同时适用多种保护。</em></p>
+<p><strong>实例分析</strong>：一名学生开发了一款背单词应用，其中包含：</p>
+<li><strong>源代码与插图</strong>：自动享有著作权。</li>
+<li><strong>应用名称和图标</strong>：可申请商标注册。</li>
+<li><strong>新的复习排程算法</strong>：抽象的算法或数学公式本身通常不能获得专利；若它与具体技术手段结合、解决了技术问题，才可能获得保护。</li>
+<li><strong>未公开的调参数据</strong>：若有商业价值并采取了保密措施，可作为商业秘密。</li>
+<p><strong>解题应用</strong>：遇到案例时，依次回答四个问题：①被使用的究竟是什么？②属于哪类权利，是否仍在期限内？③谁是权利人（注意雇佣或委托合同）？④是否有许可或法定例外（如合理使用）？</p>
+<p><strong>练习</strong>：小李把网上一张照片用在社团的收费活动海报上，并注明了摄影师姓名。是否合法？</p>
+<p><strong>分析</strong>：照片属于受著作权保护的表达。署名只回应了署名权，<strong>不等于获得使用许可</strong>；用于收费活动宣传，通常也难以构成合理使用。因此，除非照片已进入公有领域，或其许可协议（如某些知识共享协议）允许此类用途，否则小李应先取得授权。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

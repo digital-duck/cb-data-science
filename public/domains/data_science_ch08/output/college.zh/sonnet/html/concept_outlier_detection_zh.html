@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outlier Detection | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="outlier-detection">Outlier Detection</h2>
+<p><strong>定义。</strong> 异常值（outlier）是与数据集其余部分显著不同的观测值。它可能来自测量错误，也可能是真实而重要的现象（如信用卡欺诈）。因此，检测只负责<strong>标记</strong>可疑点，是否删除需另行判断。常用三种判据：</p>
+<li><strong>Z 分数</strong>：$z_i=\dfrac{x_i-\bar{x}}{s}$，通常当 $|z_i|>3$ 时标记，适用于近似正态且样本量较大的数据。</li>
+<li><strong>四分位距（IQR）法</strong>：$\mathrm{IQR}=Q_3-Q_1$，落在 $[Q_1-1.5\,\mathrm{IQR},\;Q_3+1.5\,\mathrm{IQR}]$ 之外者标记。</li>
+<li><strong>修正 Z 分数</strong>：$M_i=\dfrac{0.6745\,(x_i-\tilde{x})}{\mathrm{MAD}}$，其中 $\tilde{x}$ 为中位数，$\mathrm{MAD}=\mathrm{median}\,|x_i-\tilde{x}|$。通常当 $|M_i|>3.5$ 时标记。</li>
+<p><strong>例题。</strong> 检验数据 $10,11,11,12,12,12,13,13,14,45$ 中的 $45$。</p>
+<li><strong>Z 分数</strong>：$\bar{x}=15.3$，$s\approx10.50$，故 $z\approx2.83<3$，<strong>未被标记</strong>。</li>
+<li><strong>IQR 法</strong>：$Q_1=11$，$Q_3=13$，区间为 $[8,16]$，$45$ <strong>被标记</strong>。</li>
+<li><strong>修正 Z 分数</strong>：$\tilde{x}=12$，$\mathrm{MAD}=1$，$M\approx22.3$，<strong>被标记</strong>。</li>
+<p>Z 分数为何失效？因为 $45$ 本身抬高了 $\bar{x}$ 和 $s$，从而“掩盖”了自己，这称为<strong>掩蔽效应</strong>。更进一步，萨缪尔森不等式（Samuelson's inequality）指出：</p>
+$$\max_i |z_i|\le \frac{n-1}{\sqrt{n}}$$
+<p>当 $n=10$ 时，上界约为 $2.85$。也就是说，无论异常值多么极端，“$|z|>3$”都<strong>永远不会</strong>触发。</p>
+<p><strong>解题应用。</strong> 某学生七次测量重力加速度（单位 $\mathrm{m/s^2}$）：$9.79, 9.81, 9.80, 9.82, 9.78, 9.81, 10.35$。</p>
+<li><strong>选方法</strong>：样本很小，应使用基于中位数的稳健方法。</li>
+<li><strong>计算</strong>：$\tilde{x}=9.81$，$\mathrm{MAD}=0.01$。对 $10.35$，$M\approx36.4>3.5$；对离中位数次远的 $9.78$，$|M|\approx2.0$，属于正常波动。</li>
+<li><strong>查原因</strong>：核对实验记录。若确认是计时失误，可以剔除；若找不到原因，应同时报告剔除前后的结果。</li>
+<li><strong>评估影响</strong>：均值由 $9.880$ 变为 $9.802$，可见单个异常值足以显著扭曲结论。</li>
+<p><strong>解题要点：</strong> 先画图观察分布，再选择判据。对偏态数据，IQR 法可能误标长尾上的正常点，可考虑先做对数变换。对多维数据，单个变量都正常的点，其组合仍可能异常，此时需考虑变量间的相关性，例如使用马哈拉诺比斯距离（Mahalanobis distance）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

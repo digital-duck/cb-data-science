@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Underfitting | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="underfitting">Underfitting</h2>
+<p><strong>定义</strong> 欠拟合（underfitting）指模型假设空间过于受限（或训练不充分），无法捕捉数据的本质结构，表现为<strong>高偏差</strong>：训练误差与测试误差都偏高，且两者差距很小。</p>
+<p>设 $y=f(x)+\varepsilon$，其中 $\mathbb{E}[\varepsilon]=0$，$\mathrm{Var}(\varepsilon)=\sigma^2$。在固定点 $x$ 处，对随机训练集和新噪声取期望，平方误差可分解为：</p>
+$$
+\mathbb{E}\big[(y-\hat f(x))^2\big]=\underbrace{\big(\mathbb{E}[\hat f(x)]-f(x)\big)^2}_{\text{偏差}^2}+\underbrace{\mathrm{Var}\big(\hat f(x)\big)}_{\text{方差}}+\underbrace{\sigma^2}_{\text{不可约噪声}}
+$$
+<p>欠拟合即偏差项占主导。增加数据通常只能降低方差，无法消除由模型形式造成的偏差。</p>
+<p><strong>例题</strong> 数据来自 $y=x^2$（无噪声），取 $x\in\{-2,-1,0,1,2\}$，即 $y\in\{4,1,0,1,4\}$。用直线 $\hat y=a+bx$ 做最小二乘拟合。</p>
+<p>由于 $\bar x=0$：</p>
+$$
+b=\frac{\sum x_iy_i}{\sum x_i^2}=0,\qquad a=\bar y=2
+$$
+<p>残差为 $\{2,-1,-2,-1,2\}$，故训练均方误差为</p>
+$$
+\mathrm{MSE}=\frac{4+1+4+1+4}{5}=2.8
+$$
+<p>决定系数 $R^2=0$：直线的解释力与“只猜均值”完全相同。残差呈明显的 U 形，说明数据中仍有未被提取的规律。</p>
+<p>加入特征 $x^2$，令 $\hat y=a+bx+cx^2$，解得 $a=b=0$，$c=1$，MSE 降为 $0$。</p>
+<pre class="mermaid">flowchart TD
+    A["训练误差高吗？"] -->|是| B["可能欠拟合（高偏差）"]
+    A -->|否| C["验证误差远高于训练误差吗？"]
+    C -->|是| D["过拟合（高方差）"]
+    C -->|否| E["拟合良好"]
+    B --> F["增加特征或模型复杂度"]
+    B --> G["减弱正则化"]
+    B --> H["延长训练或改进优化"]</pre>
+<p><em>图：依据训练误差与验证误差诊断欠拟合，并选择对策。</em></p>
+<p><strong>解题应用</strong> 某分类器的训练错误率为 $18\%$，验证错误率为 $19\%$，而该任务的人类错误率约为 $2\%$。应如何改进？</p>
+<li><strong>估计偏差</strong>：以人类水平近似最优错误率，可避免偏差约为 $18\%-2\%=16\%$。</li>
+<li><strong>估计方差</strong>：泛化差距约为 $19\%-18\%=1\%$。</li>
+<li><strong>结论</strong>：偏差远大于方差，属于欠拟合。</li>
+<li><strong>行动</strong>：换用更强的模型、构造更有信息量的特征、减小正则化系数 $\lambda$，或训练更久。单纯收集更多数据收效甚微。</li>
+<p><strong>练习</strong>：岭回归的目标为 $\sum_i(y_i-wx_i)^2+\lambda w^2$。证明其解为 $w=\dfrac{\sum x_iy_i}{\sum x_i^2+\lambda}$，并说明当 $\lambda\to\infty$ 时为何必然欠拟合（假设真实斜率非零）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

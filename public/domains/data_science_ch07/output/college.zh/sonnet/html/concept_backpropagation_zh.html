@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backpropagation | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="backpropagation-反向传播">Backpropagation（反向传播）</h2>
+<p><strong>定义</strong></p>
+<p>反向传播是利用链式法则，高效计算损失函数 $L$ 对网络中所有权重和偏置的梯度的算法。它先做<strong>前向传播</strong>求出各层输出，再从输出层向输入层逐层传递误差。</p>
+<p>设第 $l$ 层满足 $z^l = W^l a^{l-1} + b^l$，$a^l=\sigma(z^l)$，定义误差 $\delta^l = \partial L/\partial z^l$。记输出层为第 $N$ 层，$\odot$ 表示逐元素相乘，则：</p>
+$$\delta^N = \nabla_{a^N}L \odot \sigma'(z^N),\qquad \delta^l = \big((W^{l+1})^{\top}\delta^{l+1}\big)\odot\sigma'(z^l)$$
+$$\frac{\partial L}{\partial W^l}=\delta^l (a^{l-1})^{\top},\qquad \frac{\partial L}{\partial b^l}=\delta^l$$
+<p>这些公式由链式法则直接得出：$z^l$ 只能通过 $z^{l+1}$ 影响 $L$，因此对所有路径求和即得递推式。由于每层的 $\delta$ 只计算一次并被复用，反向传播的计算量与前向传播同阶，即 $O(\text{权重数})$。</p>
+<pre class="mermaid">flowchart LR
+    x["输入 x"] --> h["隐藏层 a1"] --> y["输出 a2"] --> L["损失 L"]
+    L -. "δ2" .-> y
+    y -. "δ1" .-> h</pre>
+<p><em>实线表示前向计算，虚线表示误差反向传递。</em></p>
+<p><strong>例题</strong></p>
+<p>单个隐藏神经元网络：$x=1$，$w_1=0.5$，$w_2=2$，偏置为 0。两层均用 Sigmoid 函数 $\sigma$，目标 $t=1$，$L=\tfrac12(a_2-t)^2$。</p>
+<p>前向传播：$a_1=\sigma(0.5)\approx0.622$，$a_2=\sigma(2\times0.622)\approx0.776$。</p>
+<p>反向传播（利用 $\sigma'(z)=a(1-a)$）：</p>
+<li>$\delta_2=(a_2-1)\,a_2(1-a_2)\approx-0.0389$</li>
+<li>$\partial L/\partial w_2=\delta_2 a_1\approx-0.0242$</li>
+<li>$\delta_1=w_2\,\delta_2\,a_1(1-a_1)\approx-0.0183$</li>
+<li>$\partial L/\partial w_1=\delta_1 x\approx-0.0183$</li>
+<p><strong>解题应用</strong></p>
+<p>取学习率 $\eta=1$，按 $w\leftarrow w-\eta\,\partial L/\partial w$ 更新：$w_2\approx2.024$，$w_1\approx0.518$。梯度为负，所以权重增大，使输出更接近目标 1。注意：应先算完<strong>所有</strong>梯度，再统一更新权重。</p>
+<p><strong>练习思路</strong>：若网络有很多层且都使用 Sigmoid，由于 $\sigma'(z)\le 0.25$，连乘后的 $\delta$ 往往迅速缩小，这就是<strong>梯度消失</strong>。常见对策是改用 ReLU、采用合适的权重初始化或加入残差连接。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

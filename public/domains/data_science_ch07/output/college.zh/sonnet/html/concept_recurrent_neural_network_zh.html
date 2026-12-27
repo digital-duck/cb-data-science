@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurrent Neural Network | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="recurrent-neural-network">Recurrent Neural Network</h2>
+<p><strong>定义</strong></p>
+<p>循环神经网络（RNN）是一种带反馈回路的神经网络，用于处理长度可变的序列。它用<strong>隐藏状态</strong> $h_t$ 概括此前读过的输入：</p>
+$$h_t=\tanh(W_h h_{t-1}+W_x x_t+b),\qquad y_t=W_y h_t+c$$
+<p>所有时间步<strong>共享同一组参数</strong>，因此参数量与序列长度无关。若 $x_t\in\mathbb{R}^m$、$h_t\in\mathbb{R}^d$，则递推部分有 $d^2+dm+d$ 个参数。处理长度为 $T$ 的序列需 $O\big(T\,d(d+m)\big)$ 时间。</p>
+<p><strong>例题</strong></p>
+<p>取标量 RNN：$w_h=0.5$，$w_x=1$，$b=0$，$h_0=0$。输入序列为 $(1,0,-1)$。</p>
+<p>| $t$ | $x_t$ | 计算 | $h_t$ | |---|---|---|---| | 1 | $1$ | $\tanh(0+1)$ | $0.762$ | | 2 | $0$ | $\tanh(0.381+0)$ | $0.363$ | | 3 | $-1$ | $\tanh(0.182-1)$ | $-0.674$ |</p>
+<p>注意 $x_2=0$ 时 $h_2$ 仍不为零，说明网络“记得”第一个输入。若把序列倒过来，输入 $(-1,0,1)$，由于 $\tanh$ 是奇函数，可得 $h_3=+0.674$。输入的元素相同而顺序不同，结果就不同。</p>
+<p><strong>解题应用：网络能记多远？</strong></p>
+<p>训练 RNN 时，要沿时间展开网络并反向传播梯度（称为 BPTT）。对上述标量情形，由链式法则得</p>
+$$\frac{\partial h_T}{\partial h_k}=\prod_{t=k+1}^{T} w_h\,(1-h_t^2)$$
+<p>因为 $0<1-h_t^2\le 1$，所以</p>
+$$\left|\frac{\partial h_T}{\partial h_k}\right|\le |w_h|^{\,T-k}$$
+<p><strong>问题：</strong> 当 $w_h=0.5$ 时，相隔多少步后，早期状态的影响梯度必定不超过 $0.01$？</p>
+<p><strong>解：</strong> 令 $n=T-k$，要求 $0.5^n\le 0.01$，即</p>
+$$n\ge \frac{\ln 0.01}{\ln 0.5}\approx 6.64$$
+<p>因此相隔 $7$ 步即可保证。这就是<strong>梯度消失</strong>：较早的输入很难影响参数更新。</p>
+<p>反之，$|w_h|>1$ 时梯度<strong>可能</strong>爆炸，但并非必然，因为因子 $(1-h_t^2)$ 会起抑制作用。</p>
+<p><strong>实践对策：</strong> 梯度爆炸常用梯度裁剪处理。长距离依赖则常改用 LSTM 或 GRU，它们通过门控机制决定保留和遗忘哪些信息，从而缓解梯度消失。</p>
+<p><strong>自测：</strong> 当 $m=100$、$d=64$ 时，递推部分有多少个参数？（答案：$4096+6400+64=10560$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

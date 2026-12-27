@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Security | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-security">Data Security</h2>
+<p><strong>数据安全</strong>（data security）是指为防止数字信息遭到未经授权的访问、泄露、篡改或销毁而采取的措施。其核心目标常概括为 <strong>CIA 三要素</strong>：</p>
+<p>| 目标 | 含义 | 常用手段 | |---|---|---| | 机密性（Confidentiality） | 只有获授权者能读取 | 加密、访问控制 | | 完整性（Integrity） | 数据未被擅自改动 | 哈希校验、数字签名 | | 可用性（Availability） | 需要时能够使用 | 备份、冗余 |</p>
+<p>分析安全问题时，先问三件事：要保护什么？威胁来自哪里？它破坏了哪一项目标？</p>
+<h3 id="例题-密码能抵挡多久">例题：密码能抵挡多久？</h3>
+<p>若密码长度为 $L$，每一位从 $N$ 个字符中随机选取，则可能的密码总数为 $N^L$。当攻击者每秒尝试 $r$ 次时，穷举全部组合的最长时间为</p>
+$$T=\frac{N^L}{r}$$
+<p>设 $r=10^{10}$ 次/秒：</p>
+<li>8 位小写字母：$T=26^8/10^{10}\approx 21$ 秒</li>
+<li>12 位混合字符（$N=94$）：$T=94^{12}/10^{10}\approx 4.8\times10^{13}$ 秒，约 150 万年</li>
+<p><strong>结论</strong>：增加长度使搜索空间呈指数增长。注意，该估算只适用于随机密码；“password123”这类常见密码会被字典攻击迅速猜中。</p>
+<h3 id="解题应用-保护学校的账户系统">解题应用：保护学校的账户系统</h3>
+<p><strong>问题</strong>：数据库一旦被盗，如何避免学生密码直接暴露？</p>
+<p><strong>分析</strong>：不应保存明文密码，而应保存“盐值 + 慢速哈希值”。哈希是单向运算；随机盐值使相同密码产生不同结果，从而让预先计算的查询表失效；慢速算法则降低攻击者的尝试速率 $r$。</p>
+<pre><code>import hashlib, hmac, os
+
+def hash_pw(password, salt):
+    return hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+
+salt = os.urandom(16)                      # 每个用户独立的盐值
+stored = hash_pw("correct-horse", salt)    # 存入 salt 和 stored
+
+def verify(attempt):
+    return hmac.compare_digest(hash_pw(attempt, salt), stored)</code></pre>
+<p>若慢速哈希把 $r$ 降到 $10^4$ 次/秒，穷举上述 8 位小写密码的时间就从约 21 秒延长到约 242 天。</p>
+<p><strong>练习思路</strong>：慢速哈希只是一层防线。请为该系统再各设计一项措施：用多因素认证防止盗号（机密性），用审计日志发现成绩被改（完整性），用异地备份应对勒索软件（可用性）。这种多层保护的思想称为<strong>纵深防御</strong>：任何单一措施失效时，仍有其他屏障。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

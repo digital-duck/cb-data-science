@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Breach | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-breach">Data Breach</h2>
+<p><strong>数据泄露</strong>（data breach）是指受保护的数据被未经授权地访问、窃取或披露的安全事件。最典型的情形是恶意第三方侵入系统并偷走数据；但员工误发文件、数据库未设密码而暴露在公网，通常也算数据泄露。</p>
+<p>判断时可对照信息安全的三要素：<strong>机密性</strong>、<strong>完整性</strong>、<strong>可用性</strong>。数据泄露破坏的首先是机密性。分析一起事件要回答四个问题：谁进来了？从哪里进来？拿走了什么？会造成什么后果？</p>
+<h3 id="例题-一次-sql-注入">例题：一次 SQL 注入</h3>
+<p>某网站用字符串拼接的方式查询订单：</p>
+<pre><code># 有漏洞：用户输入被当作 SQL 代码执行
+query = "SELECT * FROM orders WHERE user_id = '" + uid + "'"
+cursor.execute(query)</code></pre>
+<p>攻击者在 <code>uid</code> 处输入 <code>' OR '1'='1</code>，查询条件就变成：</p>
+<pre><code>WHERE user_id = '' OR '1'='1'</code></pre>
+<p>由于 <code>'1'='1'</code> 恒为真，数据库会返回<strong>所有用户</strong>的订单。修复方法是使用参数化查询，让输入只被当作数据：</p>
+<pre><code>cursor.execute("SELECT * FROM orders WHERE user_id = ?", (uid,))</code></pre>
+<p>还应检查当前登录者是否有权查看该 <code>uid</code> 的订单，否则攻击者只需换一个编号，仍能看到别人的数据。</p>
+<h3 id="解题应用-泄露发生之后">解题应用：泄露发生之后</h3>
+<p><strong>情境：</strong>你发现一个陌生 IP 在凌晨批量下载了 5 万条用户记录，内含邮箱和未加盐的 MD5 密码哈希。应该怎么办？</p>
+<li><strong>遏制</strong>：封锁该访问途径，撤销被盗的密钥和会话；保留日志，不要急于重装系统，以免毁掉证据。</li>
+<li><strong>评估</strong>：MD5 计算极快，又没有加盐，弱密码很容易被批量破解。因此不能因为“存的是哈希”就认为密码安全。</li>
+<li><strong>通知</strong>：强制重置密码，提醒用户修改在其他网站重复使用的相同密码，并警惕钓鱼邮件。若适用欧盟《通用数据保护条例》（GDPR），一般须在知悉后 72 小时内向监管机构报告，除非泄露不太可能给个人带来风险。</li>
+<li><strong>根治</strong>：修复漏洞；改用 Argon2 或 bcrypt 等加盐的慢哈希算法；实行最小权限原则，并对异常的批量下载设置警报。</li>
+<p><strong>练习：</strong>一台装有病历的笔记本电脑被盗，但硬盘已全盘加密。风险有多大？提示：考虑被盗时电脑是否已关机、密码强度如何、密钥是否一同丢失。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

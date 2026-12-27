@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binomial Distribution | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="二项分布">二项分布</h2>
+<h3 id="定义">定义</h3>
+<p>若进行 $n$ 次相互独立的试验,每次试验只有“成功”或“失败”两种结果,且成功概率恒为 $p$,则成功次数 $X$ 服从<strong>二项分布</strong>,记作 $X\sim B(n,p)$。其概率质量函数为</p>
+$$
+P(X=k)=\binom{n}{k}p^{k}(1-p)^{n-k},\qquad k=0,1,\dots,n.
+$$
+<p>其中 $\binom{n}{k}=\dfrac{n!}{k!(n-k)!}$ 表示在 $n$ 次试验中选出 $k$ 次成功位置的方法数。这个公式的来源很直接:任意一种“恰有 $k$ 次成功”的具体序列,其概率都是 $p^k(1-p)^{n-k}$(由独立性相乘),而这样的序列共有 $\binom{n}{k}$ 种,互不相交,所以相加即得上式。</p>
+<p>它的两个重要数字特征为</p>
+$$
+E(X)=np,\qquad \operatorname{Var}(X)=np(1-p).
+$$
+<p>适用二项分布需要同时满足四个条件:试验次数固定、每次只有两种结果、各次相互独立、成功概率不变。</p>
+<h3 id="例题">例题</h3>
+<p>某工厂的产品合格率为 $p=0.9$。随机抽取 $n=5$ 件,求恰有 4 件合格的概率。</p>
+$$
+P(X=4)=\binom{5}{4}(0.9)^4(0.1)^1=5\times0.6561\times0.1=0.32805.
+$$
+<p>再求“至少 4 件合格”的概率,只需加上全部合格的情形:</p>
+$$
+P(X\ge4)=0.32805+(0.9)^5=0.32805+0.59049=0.91854.
+$$
+<p>期望为 $E(X)=5\times0.9=4.5$,标准差为 $\sqrt{5\times0.9\times0.1}\approx0.671$。</p>
+<h3 id="问题求解应用-总体比例的检验">问题求解应用:总体比例的检验</h3>
+<p>某公司声称其零件次品率不超过 $p_0=0.05$。质检员抽查 $n=20$ 件,发现 $4$ 件次品。这是否足以质疑公司的说法?</p>
+<p>设原假设 $H_0:p=0.05$,备择假设 $H_1:p>0.05$。若 $H_0$ 成立,则次品数 $X\sim B(20,0.05)$。计算 $p$ 值,即在 $H_0$ 下得到“不少于 4 件次品”的概率:</p>
+$$
+P(X\ge4)=1-\sum_{k=0}^{3}\binom{20}{k}(0.05)^k(0.95)^{20-k}.
+$$
+<p>逐项计算得 $P(X=0)\approx0.3585$,$P(X=1)\approx0.3774$,$P(X=2)\approx0.1887$,$P(X=3)\approx0.0596$,和约为 $0.9841$,故</p>
+$$
+p\text{ 值}\approx1-0.9841=0.0159.
+$$
+<p>在显著性水平 $\alpha=0.05$ 下,$0.0159<0.05$,拒绝 $H_0$:有较强证据表明次品率超过 $5\%$。</p>
+<p><strong>解题步骤小结:</strong>(1)检查四个条件是否满足;(2)确定 $n$ 与 $p$;(3)写出所求事件,必要时用补集减少计算;(4)代入公式。当 $n$ 较大且 $np\ge10$、$n(1-p)\ge10$ 时,可用正态分布 $N\big(np,\,np(1-p)\big)$ 近似,这正是大样本比例检验所依据的原理。</p>
+<pre class="mermaid">flowchart LR
+    A[固定试验次数 n] --> B[每次独立 成功概率 p]
+    B --> C[成功次数 X 服从 B n p]
+    C --> D[计算 p 值]
+    D --> E{p 值小于 α?}
+    E -->|是| F[拒绝原假设]
+    E -->|否| G[不拒绝原假设]</pre>
+<p><em>图:从二项模型出发进行总体比例检验的基本流程。</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

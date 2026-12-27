@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informed Consent | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="informed-consent">Informed Consent</h2>
+<p><strong>知情同意</strong>（informed consent）是指研究者在收集数据之前，让受试者充分了解研究内容，并由其自主决定是否参与。它不只是“签个字”，而是一个持续的沟通过程。有效的知情同意需同时满足以下条件：</p>
+<li><strong>充分告知</strong>：说明研究目的、收集哪些数据、如何使用与保存、谁能访问，以及风险、收益和可能的后果。</li>
+<li><strong>真正理解</strong>：使用受试者能看懂的语言，避免堆砌术语。</li>
+<li><strong>自愿参与</strong>：没有胁迫、欺骗或不当利诱。</li>
+<li><strong>具备同意能力</strong>：未成年人通常需要监护人许可，同时也应征得本人的赞同（assent）。</li>
+<li><strong>可随时撤回</strong>：退出不应招致惩罚，并应事先说明已收集的数据将如何处理。</li>
+<h3 id="实例分析">实例分析</h3>
+<p>某大学团队开发了一款研究睡眠与手机使用关系的应用。注册页面只有一句话：“点击‘继续’即表示同意我们收集数据以改善研究。”应用实际会记录屏幕使用时间和GPS位置，数据还将分享给一家合作公司。</p>
+<p>逐项检查：</p>
+<li><strong>告知不足</strong>：没有提及GPS、第三方共享、保存期限和隐私泄露风险。</li>
+<li><strong>理解无法保证</strong>：“改善研究”含义模糊。</li>
+<li><strong>自愿性存疑</strong>：把“继续使用”与“同意”捆绑，没有清楚的拒绝选项。</li>
+<li><strong>撤回缺失</strong>：未说明如何退出或删除数据。</li>
+<p><strong>改进方案</strong>：用简明语言分项列出数据类型和用途；为位置收集、第三方共享分别设置默认不勾选的选项；注明保存期限、联系人和退出方法。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：一位老师想研究自己班上学生的学习习惯，宣布“参与问卷的同学期末加10分”。学生均为16岁。这样做有什么问题？应如何修正？</p>
+<p><strong>分析思路</strong>：依次追问“谁在请求、给了什么、谁能决定”。</p>
+<li>老师掌握成绩，学生可能担心拒绝会吃亏，存在<strong>权力不对等</strong>。</li>
+<li>10分奖励过大，构成<strong>不当利诱</strong>。</li>
+<li>16岁属于未成年人，需要<strong>监护人许可和本人赞同</strong>。</li>
+<p><strong>修正</strong>：由第三方匿名发放并回收问卷，老师在成绩评定结束前不知道谁参与；取消加分，或提供工作量相当的替代加分途径；同时取得家长许可和学生赞同；开始前向伦理审查委员会提交方案。</p>
+<p><strong>判断口诀</strong>：受试者是否<em>知道</em>自己同意了什么，并且能<em>毫无代价地说“不”</em>？只要有一项答案是否定的，这份同意就值得质疑。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

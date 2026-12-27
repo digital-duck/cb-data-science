@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias Variance Tradeoff | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bias-variance-tradeoff">Bias Variance Tradeoff</h2>
+<p><strong>偏差-方差权衡</strong>是指：低方差的模型往往偏差较高，低偏差的模型往往方差较高。设数据满足 $y=f(x)+\varepsilon$，其中 $\mathbb{E}[\varepsilon]=0$，$\mathrm{Var}(\varepsilon)=\sigma^2$。$\hat f$ 是由随机训练集学得的模型。</p>
+<li><strong>偏差</strong> $\mathbb{E}[\hat f(x)]-f(x)$：模型的平均预测偏离真值多远。</li>
+<li><strong>方差</strong> $\mathrm{Var}(\hat f(x))$：换一批训练数据，预测会波动多大。</li>
+<h3 id="分解定理">分解定理</h3>
+<p>在固定点 $x$ 处，若新噪声 $\varepsilon$ 与 $\hat f$ 独立，则</p>
+$$\mathbb{E}\big[(y-\hat f)^2\big]=\underbrace{(\mathbb{E}[\hat f]-f)^2}_{\text{偏差}^2}+\underbrace{\mathrm{Var}(\hat f)}_{\text{方差}}+\underbrace{\sigma^2}_{\text{不可约误差}}$$
+<p><strong>证明：</strong> 记 $\bar f=\mathbb{E}[\hat f]$，将误差拆为</p>
+$$y-\hat f=\varepsilon+(f-\bar f)+(\bar f-\hat f).$$
+<p>两边平方后取期望。由于 $\mathbb{E}[\varepsilon]=0$、$\mathbb{E}[\bar f-\hat f]=0$ 且二者独立，所有交叉项均为零，剩下的正是上述三项。$\blacksquare$</p>
+<p>注意：分解式恒成立，而“此消彼长”只是常见趋势，并非定理。更好的模型或更多数据可能降低其中一项而不抬高另一项。</p>
+<h3 id="例题">例题</h3>
+<p>用 4 个独立观测估计均值 $\mu=2$，单个观测的方差为 4，因此样本均值 $\bar Y$ 的方差为 1。考虑收缩估计量 $\hat\mu=c\bar Y$：</p>
+$$\text{偏差}^2=4(1-c)^2,\qquad \text{方差}=c^2$$
+<p>| $c$ | 偏差² | 方差 | 均方误差 | |---|---|---|---| | 1 | 0 | 1 | 1.00 | | 0.8 | 0.16 | 0.64 | <strong>0.80</strong> | | 0.5 | 1 | 0.25 | 1.25 |</p>
+<p>令导数 $-8(1-c)+2c=0$，得最优值 $c=0.8$。可见引入少量偏差，换来方差的大幅下降，总误差反而更小。收缩过度则得不偿失。</p>
+<h3 id="解题应用-诊断模型">解题应用：诊断模型</h3>
+<p>假设可接受的误差约为 5%：</p>
+<p>| 训练误差 | 验证误差 | 诊断 | 对策 | |---|---|---|---| | 25% | 27% | 高偏差（欠拟合） | 增加特征、提高模型复杂度、减弱正则化 | | 1% | 20% | 高方差（过拟合） | 增加数据、加强正则化、简化模型、使用装袋法 |</p>
+<p>解题步骤：</p>
+<li>先看训练误差是否远高于目标，以判断偏差。</li>
+<li>再看验证误差与训练误差的差距，以判断方差。</li>
+<li>用交叉验证选择复杂度或正则化强度。</li>
+<li>测试集只用于最终评估。</li>
+<p><strong>练习：</strong> 若例题中的样本量增至 16，最优 $c$ 是多少？此时 $\mathrm{Var}(\bar Y)=0.25$，最小化 $4(1-c)^2+0.25c^2$，得 $c=16/17\approx0.94$。数据越多，方差越小，需要引入的偏差也越少。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

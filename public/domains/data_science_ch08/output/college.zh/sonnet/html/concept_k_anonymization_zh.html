@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Anonymization | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-anonymization">K Anonymization</h2>
+<h3 id="定义">定义</h3>
+<p>删掉姓名和身份证号并不等于匿名。年龄、邮编、性别等属性组合起来，仍可能与外部数据（如选民名册）比对，从而锁定个人。这类属性称为<strong>准标识符</strong>（quasi-identifier, QI）。</p>
+<p>设数据表 $T$ 的准标识符集合为 $Q$。QI 取值完全相同的记录构成一个<strong>等价类</strong> $E$。若每个等价类都满足 $|E| \ge k$，则称 $T$ 满足 <strong>$k$-匿名</strong>。因此，表的实际匿名度为 $k=\min_E |E|$。</p>
+<p><strong>性质</strong>：假设每条记录对应不同的人，且攻击者只知道目标在表中及其 QI 值，则正确指认目标记录的概率至多为 $1/k$。 <strong>证明</strong>：目标落在某个等价类 $E$ 中，类内记录无法凭 QI 区分，故概率为 $1/|E| \le 1/k$。$\blacksquare$</p>
+<p>实现手段主要有两种：<strong>泛化</strong>（如把 23 岁改为"20–29"）和<strong>抑制</strong>（删除记录或数值）。</p>
+<h3 id="例题">例题</h3>
+<p>| 年龄 | 邮编 | 疾病（敏感属性） | → 泛化后年龄 | → 泛化后邮编 | |---|---|---|---|---| | 23 | 47677 | 流感 | 20–29 | 476** | | 27 | 47602 | 胃炎 | 20–29 | 476** | | 25 | 47678 | 流感 | 20–29 | 476** | | 41 | 47905 | 癌症 | 40–49 | 479** | | 45 | 47909 | 癌症 | 40–49 | 479** | | 48 | 47906 | 癌症 | 40–49 | 479** |</p>
+<p>发布时只保留泛化后的两列和疾病列。两个等价类的大小均为 3，所以该表满足 3-匿名。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题 1</strong>：新增记录（52，47301，哮喘），如何维持 $k=3$？</p>
+<p>按原规则，它单独成类，$k$ 降为 1。可选方案：</p>
+<li><strong>抑制该记录</strong>：损失 $1/7$ 的数据，其余记录精度不变。</li>
+<li><strong>扩大泛化</strong>：全部改为"年龄 20–59、邮编 47<em>*</em>"。记录全部保留，但年龄与地区的差异信息几乎消失。</li>
+<p>若研究目标是比较不同年龄段的发病情况，应选择抑制。一般而言，需在满足 $k$ 的前提下使信息损失最小；求最优解通常是 NP 难问题，实践中多用启发式算法。</p>
+<p><strong>问题 2</strong>：已知某人 45 岁、邮编 47909 且在原表中，能推断出什么？</p>
+<p>此人属于第二个等价类，而类内三人<strong>全部患癌症</strong>。虽然无法确定哪一行是此人，疾病却完全泄露了。这称为<strong>同质性攻击</strong>。</p>
+<p><strong>结论</strong>：$k$-匿名限制的是<em>身份</em>识别，不保证<em>敏感属性</em>保密。改进方法是要求 <strong>$l$-多样性</strong>：最简单的形式是每个等价类至少含 $l$ 个不同的敏感值。本例第二类仅有 $l=1$，应重新分组后再发布。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

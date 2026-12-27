@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documenting Strengths Weaknesses | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="documenting-strengths-weaknesses">Documenting Strengths Weaknesses</h2>
+<p><strong>记录优势与劣势</strong>，是指在报告中单独设立一节，用数据如实说明模型在哪些条件下可靠、在哪些条件下会失效。合格的每条结论都应包含四个要素：<strong>结论、证据（指标与样本量）、适用条件、实际影响</strong>。“模型效果不错”无法检验；“在80个常温日上，均方根误差（RMSE）为5份”则可以检验。</p>
+<p>常用指标为</p>
+$$\text{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}$$
+<p>其中 $y_i$ 是实际值，$\hat y_i$ 是预测值。指标还需要与<strong>基线模型</strong>（例如永远预测历史均值）比较，才能说明好坏。</p>
+<h3 id="例题">例题</h3>
+<p>某模型预测冷饮店的日销量。测试集含80个常温日（RMSE = 5）和20个高温日（RMSE = 15），基线模型的总体RMSE为20。</p>
+<p>合并时应先对<strong>均方误差</strong>加权，再开方：</p>
+$$\text{RMSE}_{\text{总}}=\sqrt{\frac{80(5^2)+20(15^2)}{100}}=\sqrt{65}\approx 8.06$$
+<p>报告可以这样写：</p>
+<li><strong>优势</strong>：总体RMSE约为8.06份，比基线降低约60%。</li>
+<li><strong>劣势</strong>：高温日的RMSE是常温日的3倍。这些日子只占样本的20%，却贡献了 $4500/6500\approx 69\%$ 的总平方误差。</li>
+<li><strong>影响与建议</strong>：高温日不宜只按预测值备货，应增加安全库存，并补充高温数据后重新验证。</li>
+<p>若残差还显示高温日的销量普遍被低估，应一并写明，因为它指出了偏差方向。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：某疾病筛查模型测试了1000人，其中50人患病。结果为：真阳性20，假阴性30，假阳性20，真阴性930。能否只报告“准确率95%”？</p>
+<p><strong>解答</strong>：</p>
+$$\text{准确率}=\frac{20+930}{1000}=95\%$$
+$$\text{召回率}=\frac{20}{20+30}=40\%,\qquad \text{精确率}=\frac{20}{20+20}=50\%$$
+<p>不能。把所有人都判为“未患病”的基线模型，准确率同样是 $950/1000=95\%$。应当写明：</p>
+<li><strong>优势</strong>：在930 + 20 = 950名健康者中，正确排除了930人（特异度约97.9%）。</li>
+<li><strong>劣势</strong>：50名患者中漏掉了30人；报出的阳性结果中有一半是误报。</li>
+<li><strong>结论</strong>：该模型目前不适合单独用于排除疾病。</li>
+<p><strong>自查清单</strong>：是否分组检查了表现？是否给出了基线和样本量？读者能否据此判断何时<strong>不该</strong>使用这个模型？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

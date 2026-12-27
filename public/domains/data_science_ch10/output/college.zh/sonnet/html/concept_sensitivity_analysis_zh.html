@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensitivity Analysis | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="敏感性分析-sensitivity-analysis">敏感性分析 (Sensitivity Analysis)</h2>
+<p><strong>定义。</strong> 敏感性分析研究模型输出 $y=f(x_1,\dots,x_n)$ 的变化或不确定性如何归因于各个输入。常用两类方法：</p>
+<li><strong>局部分析</strong>：在基准点 $\mathbf{x}_0$ 处求偏导。归一化敏感度（弹性）为</li>
+$$S_i=\frac{\partial f}{\partial x_i}\cdot\frac{x_i}{f}$$
+<p>表示 $x_i$ 变化 1% 时，$y$ 约变化 $S_i\%$。</p>
+<li><strong>全局分析</strong>：让输入在整个范围内随机变化，分解输出方差。若各输入相互独立，一阶 Sobol 指数为</li>
+$$S_i^{\text{Sob}}=\frac{\mathrm{Var}\big(\mathbb{E}[y\mid x_i]\big)}{\mathrm{Var}(y)}$$
+<p>对独立且不确定性较小的输入，一阶泰勒展开给出误差传播公式：</p>
+$$\sigma_y^2\approx\sum_{i=1}^n\left(\frac{\partial f}{\partial x_i}\right)^2\sigma_i^2$$
+<pre class="mermaid">flowchart LR
+    A["输入的不确定性"] --> B["模型 f"]
+    B --> C["输出的不确定性"]
+    C --> D["按来源分解贡献"]
+    D --> E["优先改进最重要的输入"]</pre>
+<p><em>图：敏感性分析将输出的不确定性追溯到各个输入。</em></p>
+<p><strong>例题。</strong> 用单摆测重力加速度：$g=4\pi^2L/T^2$。已知 $L=1.000\pm0.005\ \text{m}$，$T=2.006\pm0.010\ \text{s}$。哪个测量更需要改进？</p>
+<li>弹性：$S_L=1$，$S_T=-2$。</li>
+<li>相对不确定度的贡献：</li>
+<p>   - 长度：$|S_L|\,\sigma_L/L=0.50\%$    - 周期：$|S_T|\,\sigma_T/T\approx1.00\%$</p>
+<li>合成：$\sigma_g/g\approx\sqrt{0.50^2+1.00^2}\,\%\approx1.12\%$。</li>
+<li>周期占方差的 $1.00^2/(0.50^2+1.00^2)\approx80\%$，因此应优先改进计时，例如连续测量 20 个周期再取平均。</li>
+<p><strong>解题应用。</strong> 某产品利润 $\Pi=(p-c)q-F$，其中 $p=50$，$c=30$，$q=1000$，$F=15000$，故 $\Pi=5000$。哪个因素风险最大？</p>
+<p>逐一计算弹性：</p>
+<p>| 输入 | $S_i$ 表达式 | 数值 | |---|---|---| | 价格 $p$ | $pq/\Pi$ | $10$ | | 单位成本 $c$ | $-cq/\Pi$ | $-6$ | | 销量 $q$ | $(p-c)q/\Pi$ | $4$ | | 固定成本 $F$ | $-F/\Pi$ | $-3$ |</p>
+<p>价格下降 5%，利润约下降 50%。但敏感度高不等于风险贡献大，还要考虑波动幅度。假设各输入独立，相对标准差依次为 1%、2%、15%、1%，则贡献 $|S_i|\sigma_i/x_i$ 分别为 10%、12%、60%、3%。<strong>销量</strong>才是主要风险来源，应优先做市场调研。</p>
+<p><strong>注意。</strong> 局部方法只反映基准点附近的行为。若模型高度非线性或输入之间存在交互作用，应改用 Sobol 指数等全局方法。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

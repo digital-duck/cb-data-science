@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayes Theorem | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bayes-theorem">Bayes Theorem</h2>
+<h3 id="定义">定义</h3>
+<p>设 $A$、$B$ 为两个事件，且 $P(B)>0$。由条件概率定义，$P(A\cap B)=P(A\mid B)P(B)=P(B\mid A)P(A)$，整理即得<strong>贝叶斯定理</strong>：</p>
+$$P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}$$
+<p>其中 $P(A)$ 是<strong>先验概率</strong>（看到证据前的判断），$P(B\mid A)$ 是<strong>似然</strong>（假设成立时出现该证据的概率），$P(A\mid B)$ 是<strong>后验概率</strong>（看到证据后的判断）。分母由全概率公式给出：</p>
+$$P(B)=P(B\mid A)P(A)+P(B\mid \neg A)P(\neg A)$$
+<p>它的核心作用是“反转条件”：由容易测得的 $P(\text{证据}\mid\text{假设})$ 推出真正关心的 $P(\text{假设}\mid\text{证据})$。</p>
+<pre class="mermaid">flowchart LR
+    A["先验概率 P(A)"] --> C["联合概率 P(B|A)P(A)"]
+    B["似然 P(B|A)"] --> C
+    C --> E["后验概率 P(A|B)"]
+    D["证据总概率 P(B)"] --> E</pre>
+<p><em>图示：先验与似然相乘，再除以证据总概率，得到后验概率。</em></p>
+<h3 id="例题">例题</h3>
+<p>某病患病率为 $1\%$。检测的灵敏度为 $99\%$（患者呈阳性），假阳性率为 $5\%$。某人检测呈阳性，患病概率是多少？</p>
+<p>设 $D$ 为患病，$+$ 为阳性：</p>
+$$P(D\mid +)=\frac{0.99\times0.01}{0.99\times0.01+0.05\times0.99}=\frac{0.0099}{0.0594}\approx 16.7\%$$
+<p>直观验证：$10000$ 人中有 $100$ 名患者，其中 $99$ 人呈阳性；$9900$ 名健康人中有 $495$ 人呈假阳性。因此阳性者中真正患病的仅占 $99/594$。忽略先验概率的错误称为<strong>基率谬误</strong>。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 上例中的人独立复检，结果仍为阳性，患病概率变为多少？（假设在患病与否给定时，两次结果条件独立。）</p>
+<p><strong>思路：</strong> 把第一次的后验 $1/6$ 当作新的先验：</p>
+$$P(D\mid ++)=\frac{0.99\times\frac16}{0.99\times\frac16+0.05\times\frac56}=\frac{0.99}{1.24}\approx 79.8\%$$
+<p><strong>解题步骤：</strong></p>
+<li>明确假设与证据；</li>
+<li>写出先验和两种似然；</li>
+<li>用全概率公式求分母；</li>
+<li>代入公式，并检查结果是否合理；</li>
+<li>若有新证据，以后验作先验继续更新。</li>
+<p><strong>练习：</strong> 工厂的甲、乙两条生产线分别生产 $60\%$ 和 $40\%$ 的零件，次品率分别为 $2\%$ 和 $5\%$。随机抽到一个次品，它来自乙线的概率是多少？（答案：$0.020/0.032=62.5\%$）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

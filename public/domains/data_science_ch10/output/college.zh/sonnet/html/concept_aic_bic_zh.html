@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aic Bic | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="aic-bic">Aic Bic</h2>
+<p><strong>定义。</strong> 参数越多，模型对训练数据的拟合通常越好，但也越容易过拟合。赤池信息准则（AIC）与贝叶斯信息准则（BIC）通过惩罚复杂度来权衡二者：</p>
+$$\mathrm{AIC}=2k-2\ln\hat L,\qquad \mathrm{BIC}=k\ln n-2\ln\hat L$$
+<p>其中 $\hat L$ 是最大似然值，$k$ 是估计参数的个数，$n$ 是样本量。两者都是<strong>越小越好</strong>。</p>
+<p>二者的理论目标不同：</p>
+<li><strong>AIC</strong> 估计模型在新数据上的相对预测损失（基于 Kullback–Leibler 散度）。</li>
+<li><strong>BIC</strong> 来自对边际似然的拉普拉斯近似：$\ln p(D\mid M)\approx \ln\hat L-\frac{k}{2}\ln n$，两边乘以 $-2$ 即得 BIC。</li>
+<p>当 $n\ge 8$ 时 $\ln n>2$，因此 BIC 的惩罚更重，更偏好简单模型。</p>
+<p>对误差服从正态分布的回归模型，略去各模型共有的常数后，$-2\ln\hat L=n\ln(\mathrm{RSS}/n)$，其中 RSS 为残差平方和。</p>
+<p><strong>例题。</strong> 用 $n=100$ 个数据点拟合三个多项式模型（$k$ 包含截距和误差方差）：</p>
+<p>| 模型 | $k$ | RSS | AIC | BIC | |---|---|---|---|---| | 线性 | 3 | 250 | 97.63 | 105.44 | | 二次 | 4 | 230 | 91.29 | <strong>101.71</strong> | | 三次 | 5 | 224 | <strong>90.65</strong> | 103.67 |</p>
+<p>以二次模型为例：$100\ln 2.30\approx 83.29$，所以 $\mathrm{AIC}=83.29+8=91.29$，$\mathrm{BIC}=83.29+4\ln 100\approx 101.71$。</p>
+<p>结果出现分歧：AIC 选三次模型，BIC 选二次模型。</p>
+<p><strong>解题应用。</strong> 增加一个参数时，RSS 至少要下降多少才值得？令准则值减小，可得：</p>
+$$\text{AIC：}\ \frac{\mathrm{RSS}_{新}}{\mathrm{RSS}_{旧}}<e^{-2/n},\qquad \text{BIC：}\ \frac{\mathrm{RSS}_{新}}{\mathrm{RSS}_{旧}}<n^{-1/n}$$
+<p>当 $n=100$ 时，门槛分别约为下降 $2.0\%$ 和 $4.5\%$。从二次到三次，RSS 下降 $2.6\%$，恰好介于两者之间，这就解释了上述分歧。</p>
+<p>还可以用<strong>赤池权重</strong>衡量证据强弱。记 $\Delta_i=\mathrm{AIC}_i-\mathrm{AIC}_{\min}$，则</p>
+$$w_i=\frac{e^{-\Delta_i/2}}{\sum_j e^{-\Delta_j/2}}$$
+<p>本例中三个模型的权重约为 $0.02$、$0.41$、$0.57$。可见三次模型并无压倒性优势，二次模型仍然很有竞争力。</p>
+<p><strong>使用要点：</strong></p>
+<li>只能比较基于同一数据、同一响应变量的模型。</li>
+<li>准则值的绝对大小没有意义，只看差值。</li>
+<li>侧重预测时常用 AIC；若真实模型在候选集中且希望识别它，BIC 具有一致性。</li>
+<li>小样本（如 $n/k<40$）应改用修正版 $\mathrm{AICc}=\mathrm{AIC}+\dfrac{2k(k+1)}{n-k-1}$。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

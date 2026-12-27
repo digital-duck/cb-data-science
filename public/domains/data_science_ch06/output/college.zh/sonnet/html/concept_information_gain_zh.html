@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gain | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="information-gain">Information Gain</h2>
+<h3 id="定义">定义</h3>
+<p><strong>信息增益</strong>（information gain）是把父节点按某个特征划分为若干子节点后，熵的减少量。它衡量"知道这个特征的取值后，对类别的不确定性降低了多少"。</p>
+<p>设数据集 $S$ 中第 $k$ 类样本的比例为 $p_k$，则<strong>熵</strong>为</p>
+$$H(S) = -\sum_{k} p_k \log_2 p_k$$
+<p>约定 $0\log_2 0 = 0$。若特征 $A$ 把 $S$ 划分为子集 $S_v$，则</p>
+$$IG(S, A) = H(S) - \sum_{v} \frac{|S_v|}{|S|}\, H(S_v)$$
+<p>第二项是子节点熵的<strong>加权平均</strong>，权重为各子节点的样本占比。由于熵是凹函数，$IG \ge 0$。构建决策树（如 ID3 算法）时，每个节点都选择 $IG$ 最大的特征。</p>
+<h3 id="例题">例题</h3>
+<p>14 天的记录中，有 9 天打球、5 天不打：</p>
+$$H(S) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} \approx 0.940$$
+<p>按"天气"划分（括号内为 打 / 不打）：</p>
+<p>| 天气 | 样本 | 熵 | |---|---|---| | 晴 | 5（2 / 3） | 0.971 | | 阴 | 4（4 / 0） | 0 | | 雨 | 5（3 / 2） | 0.971 |</p>
+$$IG(S,\text{天气}) = 0.940 - \left(\tfrac{5}{14}(0.971) + \tfrac{4}{14}(0) + \tfrac{5}{14}(0.971)\right) \approx 0.247$$
+<p>若按"风力"划分，弱风为（6 / 2），强风为（3 / 3）：</p>
+$$IG(S,\text{风力}) = 0.940 - \left(\tfrac{8}{14}(0.811) + \tfrac{6}{14}(1)\right) \approx 0.048$$
+<p>因为 $0.247 > 0.048$，应优先按"天气"划分。其中"阴"分支已经完全纯净，可直接作为叶节点。</p>
+<h3 id="解题应用-高基数陷阱">解题应用：高基数陷阱</h3>
+<p><strong>问题：</strong> 如果把"日期编号"（14 个不同取值）也当作特征，会发生什么？</p>
+<p><strong>分析：</strong> 每个子节点只有 1 个样本，熵全为 0，所以 $IG = 0.940$，高于所有其他特征。但新日期的编号从未出现过，这棵树毫无泛化能力。</p>
+<p><strong>改进：</strong> C4.5 算法使用<strong>增益率</strong>，惩罚分得过细的划分：</p>
+$$GR(S,A) = \frac{IG(S,A)}{-\sum_v \frac{|S_v|}{|S|}\log_2 \frac{|S_v|}{|S|}}$$
+<p>日期编号的增益率为 $0.940/\log_2 14 \approx 0.247$，"天气"为 $0.247/1.577 \approx 0.156$。可见惩罚大幅缩小了编号的优势，却仍未消除它。因此解题和建模时，应先剔除编号类特征，再比较增益。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

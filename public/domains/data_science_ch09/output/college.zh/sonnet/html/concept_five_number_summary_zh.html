@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five Number Summary | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="five-number-summary">Five Number Summary</h2>
+<p><strong>五数概括</strong>用五个数描述一组数据的分布：</p>
+$$\bigl(\min,\ Q_1,\ \text{中位数},\ Q_3,\ \max\bigr)$$
+<p>其中中位数是排序后位于正中间的值（数据个数为偶数时，取中间两数的平均值）。$Q_1$（第一四分位数）与 $Q_3$（第三四分位数）分别是下半部分和上半部分数据的中位数。本节约定：当数据个数 $n$ 为奇数时，两半部分都<strong>不包含</strong>中位数。不同教材和软件的四分位数算法可能不同，结果会略有差异。</p>
+<p>这五个数把数据大致分成四段，每段约占 $25\%$。由此可得<strong>四分位距</strong> $\text{IQR}=Q_3-Q_1$，它衡量中间约一半数据的分散程度。常用的 $1.5\times\text{IQR}$ 准则规定：落在区间 $[\,Q_1-1.5\,\text{IQR},\ Q_3+1.5\,\text{IQR}\,]$ 之外的值视为可疑离群值。</p>
+<h3 id="例题">例题</h3>
+<p>11 名学生每周的自习时间（小时）为：</p>
+$$7,\ 15,\ 12,\ 9,\ 20,\ 11,\ 8,\ 14,\ 10,\ 13,\ 35$$
+<p><strong>第一步：排序。</strong></p>
+$$7,\ 8,\ 9,\ 10,\ 11,\ \mathbf{12},\ 13,\ 14,\ 15,\ 20,\ 35$$
+<p><strong>第二步：找中位数。</strong> 第 6 个数是 $12$。</p>
+<p><strong>第三步：找四分位数。</strong> 下半部分 $7,8,9,10,11$ 的中位数为 $Q_1=9$；上半部分 $13,14,15,20,35$ 的中位数为 $Q_3=15$。</p>
+<p>因此五数概括为 $(7,\ 9,\ 12,\ 15,\ 35)$。</p>
+<p><strong>第四步：检查离群值。</strong> $\text{IQR}=6$，正常范围是 $[0,\ 24]$，所以 $35$ 是可疑离群值。画箱线图时，右侧须线应止于 $20$，$35$ 单独标点。</p>
+<h3 id="解题应用-选哪条公交线路">解题应用：选哪条公交线路？</h3>
+<p>你必须在 40 分钟内到校。两条线路的历史用时（分钟）概括如下：</p>
+<p>| 线路 | $\min$ | $Q_1$ | 中位数 | $Q_3$ | $\max$ | |---|---|---|---|---|---| | 甲 | 22 | 26 | 30 | 34 | 48 | | 乙 | 28 | 30 | 32 | 34 | 37 |</p>
+<p><strong>分析：</strong> 甲的中位数较小，通常更快；但它的 $\text{IQR}=8$，是乙（$\text{IQR}=4$）的两倍，波动更大。甲的最大值 $48$ 超过了上界 $34+1.5\times 8=46$，说明出现过异常严重的延误。乙的最大值为 $37$，历史记录中从未超时。</p>
+<p><strong>结论：</strong> 若目标是“不迟到”，应选乙；若目标是“通常更快”，可选甲。</p>
+<p><strong>注意：</strong> 由甲的数据只能推断超过 40 分钟的比例大约不超过 $25\%$，无法得知确切数值。五数概括简洁实用，但会丢失分布内部的细节，例如数据是否有两个峰。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

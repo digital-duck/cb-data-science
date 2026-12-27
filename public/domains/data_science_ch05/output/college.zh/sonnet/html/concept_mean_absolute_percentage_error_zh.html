@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mean Absolute Percentage Error | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mean-absolute-percentage-error">Mean Absolute Percentage Error</h2>
+<p><strong>定义</strong></p>
+<p>平均绝对百分比误差（MAPE）衡量预测值与实际值之间的平均相对偏差。设有 $n$ 个观测，实际值为 $A_t$，预测值为 $F_t$，且所有 $A_t \neq 0$，则</p>
+$$
+\mathrm{MAPE} = \frac{100\%}{n}\sum_{t=1}^{n}\left|\frac{A_t - F_t}{A_t}\right|
+$$
+<p>每一项都除以实际值，单位相互抵消，因此 MAPE 与量纲无关，可以比较"预测销量（件）"和"预测用电量（千瓦时）"哪个模型更准。</p>
+<p><strong>例题</strong></p>
+<p>某商店三天的实际销量与预测销量如下：</p>
+<p>| 天 $t$ | $A_t$ | $F_t$ | $\lvert A_t-F_t\rvert / A_t$ | |---|---|---|---| | 1 | 100 | 90 | 0.10 | | 2 | 200 | 230 | 0.15 | | 3 | 50 | 45 | 0.10 |</p>
+$$
+\mathrm{MAPE} = \frac{100\%}{3}(0.10+0.15+0.10) \approx 11.67\%
+$$
+<p>即预测平均偏离实际值约 $11.67\%$。</p>
+<p><strong>性质：不对称性</strong></p>
+<p>若 $A_t>0$ 且 $F_t \ge 0$：</p>
+<li>当预测偏低（$F_t < A_t$）时，单项误差 $1 - F_t/A_t \le 1$，最大为 $100\%$；</li>
+<li>当预测偏高（$F_t > A_t$）时，单项误差 $F_t/A_t - 1$ 没有上界。</li>
+<p>因此，以最小化 MAPE 为目标会倾向于<strong>系统性低估</strong>。</p>
+<p><strong>解题应用</strong></p>
+<p>假设明天的需求等可能地为 $50$ 或 $150$，应预测多少，才能使期望百分比误差最小？</p>
+$$
+E(F) = \frac{1}{2}\cdot\frac{|50-F|}{50} + \frac{1}{2}\cdot\frac{|150-F|}{150}
+$$
+<p>在区间 $50 \le F \le 150$ 上：</p>
+$$
+E(F) = \frac{F-50}{100} + \frac{150-F}{300} = \frac{F}{150}
+$$
+<p>$E(F)$ 随 $F$ 递增；而当 $F<50$ 时，$E(F)$ 随 $F$ 递减。所以最优预测为 $F=50$，此时 $E = 1/3 \approx 33.3\%$。若预测均值 $100$，则 $E = 2/3 \approx 66.7\%$，反而大一倍。</p>
+<p><strong>使用建议</strong></p>
+<li>实际值含零时，MAPE 无定义；接近零时，单项误差会急剧放大。</li>
+<li>此时可改用加权版本 $\mathrm{WAPE} = \dfrac{\sum_t |A_t-F_t|}{\sum_t |A_t|}\times 100\%$。</li>
+<li>如果高估与低估的代价相同，或需要无偏的均值预测，应考虑 MAE 或 RMSE 等指标，并注意 MAE 对应中位数预测，RMSE 对应均值预测。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

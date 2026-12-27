@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speech Recognition Tts | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="speech-recognition-tts">Speech Recognition Tts</h2>
+<p><strong>定义。</strong> <strong>自动语音识别</strong>(ASR)把语音信号转换为文字;<strong>语音合成</strong>(TTS)则把文字转换为语音。两者方向相反,常组合成语音助手。</p>
+<p>ASR 的经典表述是:给定声学特征 $X$,寻找最可能的词序列 $W$。由贝叶斯定理,</p>
+$$W^*=\arg\max_W P(W\mid X)=\arg\max_W \underbrace{P(X\mid W)}_{\text{声学模型}}\,\underbrace{P(W)}_{\text{语言模型}}$$
+<p>分母 $P(X)$ 与 $W$ 无关,故可省略。现代端到端神经网络常直接学习从语音到文字的映射,但上式仍有助于理解"听起来像"与"说得通"如何共同决定结果。</p>
+<p>典型的神经 TTS 流程为:文本规范化(如"3元"读作"三元")→ 注音 → 声学模型生成梅尔频谱 → 声码器输出波形。</p>
+<p><strong>例题一:同音词消歧。</strong> "期中考试"与"期终考试"读音相同。设某段语音的两个候选分数如下:</p>
+<p>| 候选 | $P(X\mid W)$ | $P(W)$ | 乘积 | |---|---|---|---| | 期中考试 | 0.40 | 0.003 | 0.00120 | | 期终考试 | 0.42 | 0.001 | 0.00042 |</p>
+<p>虽然第二项的声学分数略高,系统仍选择"期中考试",因为它在语言中更常见。</p>
+<p><strong>例题二:评价识别质量。</strong> 常用指标是<strong>词错误率</strong>:</p>
+$$\text{WER}=\frac{S+D+I}{N}$$
+<p>其中 $S,D,I$ 是最小编辑对齐中的替换、删除、插入次数,$N$ 是参考文本的词数。</p>
+<li>参考:请 / 打开 / 客厅 / 的 / 灯</li>
+<li>识别:请 / 打开 / 餐厅 / 灯 / 吧</li>
+<p>"客厅→餐厅"为替换,"的"被删除,"吧"为插入,所以 $\text{WER}=3/5=60\%$。注意:插入过多时,WER 可以超过 100%。另外,各类错误后果不同:这里只错一个"餐厅",就足以开错灯。</p>
+<p><strong>应用:估算响应延迟。</strong> <strong>实时率</strong> $\text{RTF}=\dfrac{\text{处理时间}}{\text{音频时长}}$。</p>
+<p>某助手中,用户说话 3 秒,ASR 的 RTF 为 0.2;文字回复生成需 0.5 秒;回复语音长 4 秒,TTS 的 RTF 为 0.1。若三个阶段依次执行,且都在用户说完后开始,则播放前需等待:</p>
+$$3(0.2)+0.5+4(0.1)=1.5\text{ 秒}$$
+<p>如何缩短?可采用<strong>流式处理</strong>:用户说话时同步识别,TTS 合成出第一小段便开始播放。由于 $\text{RTF}<1$ 只说明总体处理快于音频播放,交互系统还必须单独测量<strong>首段输出延迟</strong>。</p>
+<p><strong>练习:</strong> 若上例改为流式 ASR,说完后只剩 0.1 秒识别时间;TTS 每次合成 0.5 秒音频即可播放。假设其他条件不变,等待时间是多少?(答案:$0.1+0.5+0.5(0.1)=0.65$ 秒。)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boxplot | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="boxplot">Boxplot</h2>
+<h3 id="定义">定义</h3>
+<p><strong>箱线图</strong>（boxplot）用图形展示数据的<strong>五数概括</strong>：</p>
+$$\min,\quad Q_1,\quad M,\quad Q_3,\quad \max$$
+<p>其中 $M$ 是中位数，$Q_1$、$Q_3$ 分别是下、上四分位数。箱体从 $Q_1$ 延伸到 $Q_3$，覆盖中间约 50% 的数据，箱内的线表示 $M$。箱体长度称为<strong>四分位距</strong>：</p>
+$$\mathrm{IQR}=Q_3-Q_1$$
+<p>常用的 $1.5\times\mathrm{IQR}$ 准则规定，落在以下区间之外的数据点为<strong>离群值</strong>：</p>
+$$\left[\,Q_1-1.5\,\mathrm{IQR},\;\; Q_3+1.5\,\mathrm{IQR}\,\right]$$
+<p>绘图时，须线只延伸到区间内最远的实际数据点，离群值单独标出。</p>
+<h3 id="例题">例题</h3>
+<p>数据（已排序，$n=11$）：$2,5,6,7,8,9,10,11,12,13,25$</p>
+<li><strong>中位数</strong>：第 6 个数，$M=9$。</li>
+<li><strong>四分位数</strong>：本例采用“两半中位数法”（不含 $M$）。下半部分给出 $Q_1=6$，上半部分给出 $Q_3=12$。</li>
+<li><strong>离群值界限</strong>：$\mathrm{IQR}=6$，下界为 $6-9=-3$，上界为 $12+9=21$。</li>
+<li><strong>作图</strong>：箱体从 6 到 12，须线两端为 2 和 13，数值 25 单独标为离群值。</li>
+<p>注意：五数概括中的最大值仍是 25，但上须线止于 13。不同软件计算四分位数的方法可能不同，结果会略有差异。</p>
+<h3 id="解题应用">解题应用</h3>
+<p>比较两个班的考试成绩：</p>
+<p>| 班级 | $\min$ | $Q_1$ | $M$ | $Q_3$ | $\max$ | |---|---|---|---|---|---| | 甲 | 55 | 68 | 75 | 82 | 95 | | 乙 | 40 | 70 | 80 | 85 | 90 |</p>
+<p><strong>问：哪个班整体表现更好？分布形状如何？</strong></p>
+<li><strong>中心</strong>：乙班中位数更高（$80>75$）。</li>
+<li><strong>离散程度</strong>：甲班 $\mathrm{IQR}=14$，乙班为 $15$，中间一半学生的波动相近；但乙班全距更大（$50>40$）。</li>
+<li><strong>偏态</strong>：甲班中位数两侧等距，两条须线也等长（均为 13），大致对称。乙班 $M-Q_1=10>Q_3-M=5$，且低分端拖得更长，呈<strong>左偏</strong>。</li>
+<li><strong>离群值</strong>：乙班下界为 $70-1.5(15)=47.5$，因此最低分 40 是离群值。甲班区间为 $[47,103]$，没有离群值。</li>
+<p><strong>结论</strong>：乙班典型成绩更高，但存在明显落后的学生，教学上应予以关注。</p>
+<p><strong>易错提醒</strong>：箱体某一段较长，表示该段数据更<em>分散</em>，而不是数据个数更多。箱线图也无法显示样本量或双峰结构，必要时应配合直方图使用。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

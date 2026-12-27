@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hashing | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="hashing">Hashing</h2>
+<h3 id="定义">定义</h3>
+<p><strong>哈希函数</strong>（散列函数）把任意长度的输入映射为固定长度的输出（哈希值）：</p>
+$$h:\{0,1\}^* \to \{0,1\}^n$$
+<p>相同输入总得到相同输出。但输出<strong>并非唯一</strong>：输入有无限多种，输出只有 $2^n$ 种，由鸽巢原理，必然存在<strong>碰撞</strong>，即 $x\neq y$ 而 $h(x)=h(y)$。</p>
+<p>用于安全场景的<strong>密码学哈希函数</strong>（如 SHA-256）还要求以下性质在计算上成立：</p>
+<li><strong>抗原像</strong>：给定 $z$，很难找到 $x$ 使 $h(x)=z$（即"不可逆"）。</li>
+<li><strong>抗第二原像</strong>：给定 $x$，很难找到另一个 $y$ 与之碰撞。</li>
+<li><strong>抗碰撞</strong>：很难找到任意一对碰撞。</li>
+<p>普通哈希表使用的函数（如取模）只要求计算快、分布均匀，并不具备不可逆性。</p>
+<h3 id="例题">例题</h3>
+<p>用 $h(k)=k \bmod 7$ 将键 $50, 700, 76, 85, 92, 73, 101$ 依次插入哈希表，用<strong>链地址法</strong>处理碰撞（新键接在链尾）。</p>
+<p>| 槽位 | 链表 | |---|---| | 0 | 700 | | 1 | 50 → 85 → 92 | | 3 | 73 → 101 | | 6 | 76 |</p>
+<p>其余槽位为空。查找一个键时，比较次数等于它在链中的位置，因此成功查找的平均比较次数为</p>
+$$\frac{1+(1+2+3)+(1+2)+1}{7}=\frac{11}{7}\approx 1.57$$
+<p>一般地，设有 $N$ 个键、$m$ 个槽，<strong>装载因子</strong> $\alpha=N/m$。若哈希均匀且独立，链地址法的期望查找时间为 $\Theta(1+\alpha)$。保持 $\alpha$ 有界（必要时扩容并重新哈希），平均查找即为 $O(1)$；最坏情况（所有键落入同一槽）仍为 $O(N)$。</p>
+<h3 id="解题应用-生日界">解题应用：生日界</h3>
+<p><strong>问题</strong>：用 32 位哈希值标识文件，存多少个文件时，出现碰撞的概率约为 50%？</p>
+<p>设输出共 $M=2^n$ 种且均匀分布，$k$ 个输入互不碰撞的概率为</p>
+$$P=\prod_{i=0}^{k-1}\left(1-\frac{i}{M}\right)\approx e^{-k(k-1)/(2M)}$$
+<p>令 $P=\tfrac12$，得 $k\approx\sqrt{2M\ln 2}\approx 1.18\sqrt{M}$。代入 $M=2^{32}$：</p>
+$$k\approx 1.18\times 2^{16}\approx 77{,}000$$
+<p>仅约 7.7 万个文件，远少于 43 亿。因此 $n$ 位哈希的抗碰撞强度只有约 $n/2$ 位，SHA-256 对应约 128 位。</p>
+<p><strong>练习思路</strong>：存储密码时，不应直接保存 $h(\text{密码})$。应为每个用户生成随机<strong>盐值</strong> $s$，并使用专门的慢哈希算法（如 Argon2、bcrypt）。盐值使攻击者无法用一张预计算表同时破解多个账户，慢速计算则提高了每次猜测的成本。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

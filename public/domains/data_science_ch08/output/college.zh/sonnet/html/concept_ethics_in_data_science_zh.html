@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ethics In Data Science | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ethics-in-data-science">Ethics In Data Science</h2>
+<p><strong>数据科学伦理</strong>是指在数据的<strong>收集、分析、使用与传播</strong>全过程中，对个人与社会负责的一套原则与实践。“合法”不等于“合乎伦理”，代码“能运行”也不代表结论“可以用”。常用的检查框架包括四点：</p>
+<li><strong>知情同意</strong>：数据主体知道数据将被如何使用，并表示同意。</li>
+<li><strong>隐私保护</strong>：只收集必要的数据，并防止个人被重新识别。</li>
+<li><strong>公平性</strong>：结果不应系统性地损害某一群体。</li>
+<li><strong>透明与问责</strong>：方法和局限可被审查，且有人对后果负责。</li>
+<pre class="mermaid">flowchart LR
+    A[收集：知情同意] --> B[分析：公平性检验]
+    B --> C[使用：人工复核与问责]
+    C --> D[传播：隐私与局限说明]
+    D -->|反馈与改进| A</pre>
+<p><em>图：伦理检查贯穿数据的整个生命周期，并通过反馈持续改进。</em></p>
+<h3 id="实例分析-贷款审批模型公平吗">实例分析：贷款审批模型公平吗？</h3>
+<p>某银行用模型筛选贷款申请，测试集结果如下（“合格”指实际有能力还款）：</p>
+<p>| 群体 | 申请人数 | 获批人数 | 合格人数 | 合格且获批 | |---|---|---|---|---| | 甲 | 200 | 120 | 100 | 90 | | 乙 | 100 | 30 | 50 | 30 |</p>
+<p><strong>第一步：比较获批率。</strong> 甲组为 $120/200=60\%$，乙组为 $30/100=30\%$，比值为 $0.30/0.60=0.5$。美国就业选拔中常用的“五分之四规则”以 $0.8$ 为警戒线；借用到此处，说明差异值得深入调查。</p>
+<p><strong>第二步：比较合格者的获批率</strong>（真阳性率）。甲组为 $90/100=90\%$，乙组为 $30/50=60\%$。即使都有还款能力，乙组申请人被拒的概率也高达 $40\%$，而甲组仅为 $10\%$。</p>
+<p><strong>结论：</strong> 两组合格比例同为 $50\%$，因此获批率的差距无法用还款能力解释。</p>
+<h3 id="解题应用-如何改进">解题应用：如何改进？</h3>
+<p>有人提议：“从输入中删除群体标签即可。”这通常<strong>不够</strong>，因为邮政编码等<strong>代理变量</strong>仍可能间接携带群体信息。更可靠的步骤是：</p>
+<li><strong>诊断</strong>：按群体分别计算各项指标，检查训练数据是否存在历史偏见或样本不足。</li>
+<li><strong>干预</strong>：补充代表性数据、审查代理变量，或在法律允许的范围内调整决策规则。</li>
+<li><strong>复测</strong>：同时检查真阳性率与假阳性率，避免为缩小一种差距而扩大另一种。</li>
+<li><strong>问责</strong>：向被拒者说明理由，提供申诉和人工复核渠道。</li>
+<p><strong>练习：</strong> 若乙组合格者的真阳性率要提高到 $90\%$，还需多批准几位合格申请人？（答案：$0.9\times 50-30=15$ 人。）再思考：如果这同时使不合格者获批增多，银行和申请人各承担什么风险？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

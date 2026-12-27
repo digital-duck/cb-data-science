@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gis Mapping | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="gis-mapping">Gis Mapping</h2>
+<p><strong>定义。</strong> 地理信息系统（Geographic Information System, GIS）制图，是把带有位置的数据组织、叠加并分析，用地图回答空间问题的方法。它的核心有三点：</p>
+<li><strong>数据模型</strong>：<em>矢量数据</em>用点、线、面表示离散对象，如医院、道路、行政区；<em>栅格数据</em>用网格表示连续变化的量，如卫星影像、高程。</li>
+<li><strong>图层</strong>：每类数据单独成层，按坐标对齐后叠加。</li>
+<li><strong>坐标系与投影</strong>：经纬度是角度，不是长度。计算距离或面积前，必须换算或投影到合适的平面坐标系。任何平面投影都会带来某种变形。</li>
+<p><strong>例题：计算两点距离。</strong> 点 $P$ 位于 $(39.90^\circ\text{N},116.40^\circ\text{E})$，点 $Q$ 位于 $(39.95^\circ\text{N},116.46^\circ\text{E})$。小范围内可用局部平面近似，纬度每度约为 $111.2$ km：</p>
+$$\Delta y = 111.2 \times 0.05 \approx 5.56\ \text{km}$$
+$$\Delta x = 111.2 \times 0.06 \times \cos 39.925^\circ \approx 5.12\ \text{km}$$
+$$d=\sqrt{\Delta x^2+\Delta y^2}\approx 7.56\ \text{km}$$
+<p>经度差要乘以 $\cos\varphi$（$\varphi$ 为纬度），因为经线向两极汇聚。跨越大范围时，应改用球面或椭球面距离公式。</p>
+<p><strong>解决问题：社区诊所选址。</strong> 要求诊所距居民中心 $R$ 不超过 $2$ km，避开洪水区，且位于公共用地。用 GIS 语言表达就是：对 $R$ 做<strong>缓冲区</strong> $B$，再与洪水区 $F$、公共用地 $L$ 做<strong>叠加分析</strong>：</p>
+$$S = B \cap F^{c} \cap L$$
+<p>设平面坐标单位为 km，$R=(0,0)$，洪水区为 $x>1$，三个候选点均需逐一检验：</p>
+<p>| 候选点 | 坐标 | 到 $R$ 的距离 | 洪水区 | 公共用地 | 结论 | |---|---|---|---|---|---| | A | $(1.5,\ 0.5)$ | $1.58$ | 是 | 是 | 淘汰 | | B | $(-1.2,\ 1.4)$ | $1.84$ | 否 | 是 | <strong>可选</strong> | | C | $(-2,\ -1)$ | $2.24$ | 否 | 是 | 淘汰 |</p>
+<p>因此应选 B。</p>
+<p><strong>检查你的结论。</strong> 缓冲区量的是直线距离。如果河流或铁路阻隔了道路，B 的实际步行路程可能远超 $2$ km，此时应改做<strong>网络分析</strong>，沿路网计算可达范围。解决 GIS 问题时，依次确认：问题是什么、需要哪些图层、坐标系是否一致、距离的定义是否符合现实、数据是否足够新且精确。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

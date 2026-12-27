@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsible Ai | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="responsible-ai">Responsible Ai</h2>
+<p><strong>定义</strong></p>
+<p>负责任的人工智能（Responsible AI）是指在设计、开发和部署 AI 系统的全过程中，系统地保障<strong>公平性</strong>、<strong>透明性</strong>与<strong>问责性</strong>，并兼顾隐私与安全。它不是模型训练完后附加的“道德声明”，而是一套可度量、可检查、可追责的工程实践。</p>
+<p>其中公平性可以量化。设 $\hat{Y}=1$ 表示模型给出有利决定（如批准贷款），$A$ 表示群体属性。两种常用标准是：</p>
+<li><strong>人口统计均等</strong>：$P(\hat{Y}=1\mid A=a)=P(\hat{Y}=1\mid A=b)$</li>
+<li><strong>机会均等</strong>：$P(\hat{Y}=1\mid Y=1, A=a)=P(\hat{Y}=1\mid Y=1, A=b)$，其中 $Y=1$ 表示申请人实际合格。</li>
+<p><strong>示例</strong></p>
+<p>某贷款模型的测试结果如下：</p>
+<p>| 群体 | 申请人数 | 合格人数 | 获批人数 | 合格且获批 | |---|---|---|---|---| | 甲 | 100 | 60 | 50 | 48 | | 乙 | 100 | 40 | 25 | 24 |</p>
+<p>获批率：甲为 $50/100=0.50$，乙为 $25/100=0.25$，比值为 $0.25/0.50=0.5$。美国就业领域常用“五分之四规则”作为筛查线：比值低于 $0.8$ 提示可能存在不利影响。</p>
+<p>真阳性率：甲为 $48/60=0.80$，乙为 $24/40=0.60$。这说明<strong>同样合格</strong>的乙群体申请人更容易被拒。</p>
+<p><strong>解题应用</strong></p>
+<p>问题：若要在本测试集上实现机会均等，乙群体还需批准多少名合格申请人？</p>
+<p>令新增人数为 $x$：$(24+x)/40=0.80$，解得 $x=8$。此时乙的获批率为 $33/100=0.33$，与甲的比值为 $0.66$，仍低于 $0.8$。原因是两组的合格比例不同（$0.6$ 与 $0.4$）。可见公平指标之间可能冲突，选择哪一个是需要公开说明理由的价值判断。</p>
+<p>实践中应依次完成以下步骤：</p>
+<pre class="mermaid">flowchart LR
+    A[明确用途与受影响者] --> B[检查数据偏差]
+    B --> C[分群体评估指标]
+    C --> D{是否达标}
+    D -- 否 --> E[调整数据、模型或阈值]
+    E --> C
+    D -- 是 --> F[公开说明并部署]
+    F --> G[持续监控与问责]</pre>
+<p><em>负责任 AI 的评估闭环：分群体检验，不达标则修正，部署后持续监控。</em></p>
+<p><strong>练习</strong>：仅从模型输入中删除群体属性 $A$，能否保证公平？不能。邮政编码、收入记录等变量可能与 $A$ 相关，成为“代理变量”。因此仍须按群体审计结果，并指定负责人、提供申诉渠道。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

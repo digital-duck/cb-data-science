@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Sovereignty | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-sovereignty">Data Sovereignty</h2>
+<p><strong>数据主权</strong>（data sovereignty）指数据受其收集地或存储地所在国家法律的管辖。其中最严格的一类要求是<strong>数据本地化</strong>（data localization）：法律规定，在本国收集的公民数据必须在境内存储和处理。</p>
+<p>两者容易混淆，需要区分三个层次：</p>
+<p>| 要求类型 | 核心问题 | 例子 | |---|---|---| | 本地化 | 数据必须放在境内吗？ | 中国《个人信息保护法》第40条要求关键信息基础设施运营者及处理量达到规定标准的处理者境内存储；确需出境须通过安全评估 | | 跨境传输限制 | 满足什么条件才能出境？ | 欧盟 GDPR 不强制本地化，但要求充分性认定、标准合同条款等保障措施 | | 域外管辖 | 数据在境外，谁还能调取？ | 美国 CLOUD 法案可要求受美国管辖的服务商提交其控制的境外数据 |</p>
+<p>因此，<strong>“服务器在哪里”并不能单独决定“适用谁的法律”</strong>。</p>
+<h3 id="实例分析">实例分析</h3>
+<p>一家网店的总部在新加坡，向甲国和乙国用户销售商品。甲国要求本地化，乙国没有此要求。工程师可以按用户所属地区决定存储位置：</p>
+<pre><code>REGION = {"甲": "db-甲国境内", "乙": "db-新加坡"}
+
+def route(user):
+    # 未知地区直接报错，避免数据被默认写到境外
+    return REGION[user["country"]]</code></pre>
+<p>但只管好主数据库并不够。还需沿着数据的完整路径逐一检查：</p>
+<li><strong>备份</strong>：灾备副本是否复制到了境外？</li>
+<li><strong>日志</strong>：错误日志里是否含有姓名、手机号？</li>
+<li><strong>第三方服务</strong>：客服或分析工具在哪里处理数据？</li>
+<li><strong>远程访问</strong>：总部员工能否从境外查看甲国数据？在某些法域，这本身就构成数据出境。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：总部需要统计甲国的月度销售额，如何设计才能降低合规风险？</p>
+<p><strong>思路</strong>：先问“分析目的最少需要什么数据”。总部需要的是总额，而不是每位顾客的记录。因此可以在甲国境内完成聚合，只输出类似“某月、某品类、销售额”的汇总结果。</p>
+<p><strong>检查</strong>：汇总并不自动等于匿名。如果某个分组只有一位顾客，总部仍可能推断出其消费情况。可以设定最小分组人数（例如少于10人则合并或隐藏），并确认汇总结果不属于当地法律限制出境的“重要数据”。</p>
+<p><strong>练习</strong>：某团队把甲国数据库设在甲国境内，但每晚将完整备份上传到境外。这符合本地化要求吗？</p>
+<p><strong>解答</strong>：本地化法律通常允许的范围需看具体条文，但完整备份包含全部个人数据，上传即构成出境。若没有法定豁免或已完成必要程序，很可能违规。改进办法是把备份放在甲国境内的另一个机房。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

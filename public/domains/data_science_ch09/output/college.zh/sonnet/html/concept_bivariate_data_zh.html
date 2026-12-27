@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bivariate Data | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bivariate-data">Bivariate Data</h2>
+<p><strong>定义。</strong> 双变量数据（bivariate data）是对同一个体同时记录两个变量所得的成对观测值：</p>
+$$(x_1,y_1),\ (x_2,y_2),\ \dots,\ (x_n,y_n)$$
+<p>关键在于“配对”：$x_i$ 与 $y_i$ 来自同一对象，若将两列分别排序，它们之间的关系信息就会被破坏。通常称 $x$ 为解释变量，$y$ 为响应变量。</p>
+<p>分析时先画<strong>散点图</strong>，观察方向、形状、强度和异常点。若趋势大致呈直线，可用相关系数衡量线性关联的方向与强弱：</p>
+$$r=\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}},\qquad -1\le r\le 1$$
+<p>其中 $S_{xy}=\sum(x_i-\bar x)(y_i-\bar y)$，$S_{xx}=\sum(x_i-\bar x)^2$，$S_{yy}=\sum(y_i-\bar y)^2$。最小二乘回归直线 $\hat y=a+bx$ 使残差平方和 $\sum(y_i-\hat y_i)^2$ 最小，其系数为 $b=S_{xy}/S_{xx}$，$a=\bar y-b\bar x$。</p>
+<p><strong>例题。</strong> 五名学生的学习时间 $x$（小时）与测验分数 $y$ 如下：</p>
+<p>| $x$ | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | $y$ | 55 | 60 | 70 | 75 | 85 |</p>
+<p>先求均值：$\bar x=3$，$\bar y=69$。再求离差和：$S_{xy}=75$，$S_{xx}=10$，$S_{yy}=570$。因此</p>
+$$r=\frac{75}{\sqrt{10\times 570}}\approx 0.993,\quad b=7.5,\quad a=46.5$$
+<p>可见两者呈很强的正线性关联，回归方程为 $\hat y=46.5+7.5x$。</p>
+<pre class="mermaid">flowchart LR
+    A["收集成对数据"] --> B["绘制散点图"]
+    B --> C{"是否近似线性？"}
+    C -->|是| D["计算相关系数与回归直线"]
+    C -->|否| E["考虑非线性模型"]
+    D --> F["检查残差并解释结果"]
+    E --> F</pre>
+<p><em>双变量数据的分析流程：先看图形，再选模型。</em></p>
+<p><strong>解题应用。</strong></p>
+<li><strong>预测：</strong> 学习 $3.5$ 小时，预测分数为 $46.5+7.5(3.5)=72.75$。</li>
+<li><strong>解释斜率：</strong> 学习时间每增加 1 小时，预测分数平均增加 $7.5$ 分。</li>
+<li><strong>计算残差：</strong> $x=4$ 时 $\hat y=76.5$，残差为 $75-76.5=-1.5$，说明实际分数低于预测值。</li>
+<li><strong>警惕外推：</strong> 代入 $x=10$ 得 $121.5$ 分。若满分为 100，这显然不合理，因为模型只在观测范围附近有依据。</li>
+<p><strong>两个常见陷阱。</strong> 第一，相关不等于因果：先前基础等混杂变量可能同时影响学习时间与分数。第二，$r=0$ 不代表没有关系。例如 $x=-2,-1,0,1,2$ 且 $y=x^2$ 时，$r=0$，但 $y$ 完全由 $x$ 决定。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

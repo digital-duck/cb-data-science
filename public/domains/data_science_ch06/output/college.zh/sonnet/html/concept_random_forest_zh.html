@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Forest | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="random-forest">Random Forest</h2>
+<h3 id="定义">定义</h3>
+<p><strong>随机森林</strong>（Random Forest）是由 $B$ 棵决策树组成的集成分类器。单棵深决策树容易过拟合，对训练数据的微小变化很敏感。随机森林通过两层随机性让各棵树彼此不同：</p>
+<li><strong>自助采样</strong>（bootstrap）：每棵树从 $n$ 个训练样本中<strong>有放回地</strong>抽取 $n$ 个。</li>
+<li><strong>随机特征子集</strong>：每次节点分裂时，只从 $p$ 个特征中随机挑选 $m$ 个作为候选，分类问题常取 $m\approx\sqrt{p}$。</li>
+<p>预测时采用多数投票。设第 $b$ 棵树的输出为 $T_b(x)$，则</p>
+$$\hat{y}=\arg\max_{c}\sum_{b=1}^{B}\mathbf{1}[T_b(x)=c]$$
+<h3 id="为什么有效">为什么有效</h3>
+<p>设每棵树输出（如类别概率）的方差为 $\sigma^2$，任意两棵树的相关系数为 $\rho\ge 0$。对 $B$ 棵树取平均：</p>
+$$\mathrm{Var}\left(\frac1B\sum_{b=1}^B T_b\right)=\frac{B\sigma^2+B(B-1)\rho\sigma^2}{B^2}=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2$$
+<p>增加树的数量只能消除第二项；要降低第一项，必须降低树之间的相关性，这正是随机特征子集的作用。</p>
+<pre class="mermaid">flowchart TD
+    D["训练数据"] --> S1["自助样本 1"]
+    D --> S2["自助样本 2"]
+    D --> S3["自助样本 B"]
+    S1 --> T1["决策树 1"]
+    S2 --> T2["决策树 2"]
+    S3 --> T3["决策树 B"]
+    T1 --> V["多数投票"]
+    T2 --> V
+    T3 --> V
+    V --> Y["预测类别"]</pre>
+<p><em>图：随机森林先独立训练多棵树，再汇总投票。</em></p>
+<h3 id="例题">例题</h3>
+<p>判断一封邮件是否为垃圾邮件。共有 $p=16$ 个特征，故每次分裂考虑 $m=4$ 个。5 棵树的预测为：垃圾、正常、垃圾、垃圾、正常。票数为 $3:2$，判定为<strong>垃圾邮件</strong>。</p>
+<p>某个样本未被某棵树抽中的概率为 $(1-1/n)^n\approx e^{-1}\approx 0.368$。因此每棵树约有 37% 的“袋外”（OOB）样本。对每个样本，只让没见过它的树投票，即可估计泛化误差。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 当前 $\sigma^2=0.20$，$\rho=0.6$，$B=100$。以下哪种方案更能降低方差？</p>
+<li>甲：将 $B$ 增至 1000。</li>
+<li>乙：减小 $m$，使 $\rho=0.3$，但 $\sigma^2$ 升至 $0.22$（$B$ 仍为 100）。</li>
+<p><strong>解：</strong> 当前方差为 $0.12+0.0008=0.1208$。</p>
+<li>甲：$0.12+0.00008=0.12008$，几乎没有改善。</li>
+<li>乙：$0.066+0.00154=0.06754$，下降约 44%。</li>
+<p>应优先考虑乙。但 $m$ 过小可能使偏差增大，所以实践中应比较不同 $m$ 下的 OOB 误差，而不能只看方差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

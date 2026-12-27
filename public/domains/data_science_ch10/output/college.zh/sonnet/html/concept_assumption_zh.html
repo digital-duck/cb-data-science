@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assumption | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="assumption">Assumption</h2>
+<p><strong>假设</strong>（assumption）是在未经验证或证明的情况下，暂且当作成立的陈述。它是分析问题的起点，决定了我们忽略哪些因素、采用什么方法、选择哪个模型。结论只在假设近似成立的范围内可靠。因此，好的解题者不仅要<strong>写明</strong>假设，还要<strong>检验</strong>它。</p>
+<h3 id="例题-小球下落需要多久">例题：小球下落需要多久？</h3>
+<p>小球从 $h=20\ \text{m}$ 高处由静止释放，取 $g=9.8\ \text{m/s}^2$。</p>
+<p><strong>假设：空气阻力可忽略。</strong> 于是</p>
+$$h=\tfrac12 gt^2 \;\Rightarrow\; t=\sqrt{2h/g}\approx 2.02\ \text{s},\qquad v=gt\approx 19.8\ \text{m/s}$$
+<p><strong>检验假设：</strong> 用落地速度估算最大阻力 $F_d=\tfrac12\rho C_d A v^2$，并与重力比较。取空气密度 $\rho=1.2\ \text{kg/m}^3$，阻力系数 $C_d=0.47$，两球半径均为 $2\ \text{cm}$。</p>
+<p>| 物体 | 质量 | $F_d/mg$ | 判断 | |---|---|---|---| | 钢球 | $261\ \text{g}$ | 约 $0.05$ | 假设基本合理 | | 乒乓球 | $2.7\ \text{g}$ | 约 $5$ | 假设完全失效 |</p>
+<p>公式本身没有算错，但对乒乓球而言，它描述的并不是实际情形。此时必须改用含阻力的模型：</p>
+$$m\frac{dv}{dt}=mg-\tfrac12\rho C_d A v^2$$
+<h3 id="解题应用-假设决定模型">解题应用：假设决定模型</h3>
+<p><strong>问题：</strong> 培养皿中有 $100$ 个细菌，每小时数量翻倍。$30$ 小时后有多少？</p>
+<p><strong>假设一：资源无限。</strong> 采用指数模型：</p>
+$$N(30)=100\times 2^{30}\approx 1.1\times10^{11}$$
+<p><strong>假设二：培养皿最多容纳 $K=10^9$ 个细菌。</strong> 改用逻辑斯蒂模型：</p>
+$$\frac{dN}{dt}=rN\left(1-\frac{N}{K}\right),\qquad N(t)=\frac{K}{1+\left(\frac{K}{N_0}-1\right)e^{-rt}}$$
+<p>其中 $N_0=100$。取 $r=\ln 2$（早期近似每小时翻倍），得 $N(30)\approx 9.9\times10^8$。两种假设给出的结果相差约一百倍。</p>
+<p><strong>解题时请依次自问：</strong></p>
+<li>我默认了什么？请明确写出来。</li>
+<li>这个假设在题目条件下合理吗？可做数量级估算。</li>
+<li>如果它不成立，结果会偏大还是偏小？</li>
+<li>是否需要换用更精细的模型？</li>
+<p>假设并非越少越好。恰当的简化能让问题可解，关键是清楚它在何处失效。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

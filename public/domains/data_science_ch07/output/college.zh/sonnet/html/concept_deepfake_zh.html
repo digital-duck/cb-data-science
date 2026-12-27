@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepfake | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="deepfake">Deepfake</h2>
+<p><strong>定义。</strong> Deepfake（深度伪造）是由 AI 系统（通常是深度神经网络）生成或篡改的图像、音频或视频，它看起来真实，却带有<strong>误导他人的恶意意图</strong>。判定时看三个要素：AI 生成或篡改、高度逼真、意在欺骗。因此，明确标注的电影特效不算；用剪辑软件手工拼接的假照片，虽然骗人，也不算 deepfake。</p>
+<p>常见的生成方法之一是<strong>生成对抗网络（GAN）</strong>：生成器 $G$ 负责造假，判别器 $D$ 负责辨别真假，两者相互博弈：</p>
+$$\min_G \max_D \; \mathbb{E}_{x\sim p_{\text{data}}}[\log D(x)] + \mathbb{E}_{z\sim p_z}[\log(1-D(G(z)))]$$
+<p>理论上，当 $G$ 的输出分布与真实数据分布一致时，最优判别器对任何样本都只能给出 $D(x)=\tfrac12$，即无法分辨。扩散模型与语音克隆模型也常被使用。</p>
+<p><strong>例题。</strong> 某公司财务收到“总经理”的视频来电，要求立即向一个新账户转账。画面和声音都很像本人。这是 deepfake 诈骗吗？应如何处理？</p>
+<li><strong>看逼真度</strong>：像本人，但这不能证明身份。</li>
+<li><strong>看意图信号</strong>：紧急、保密、新账户，是典型的欺骗特征。</li>
+<li><strong>独立核实</strong>：挂断后，用通讯录中原有的号码回拨，并要求第二人审批。</li>
+<p>结论：在核实之前一律视为可疑。防御的关键是换一条<strong>独立渠道</strong>验证，而不是靠肉眼找破绽。</p>
+<pre class="mermaid">flowchart LR
+    A["收到可疑音视频"] --> B["核查原始来源"]
+    B --> C{"独立渠道能否证实？"}
+    C -->|能| D["按正常流程处理"]
+    C -->|不能| E["暂停行动、不转发并上报"]</pre>
+<p><em>图：应对疑似深度伪造内容的核实流程。</em></p>
+<p><strong>解题应用。</strong> 假设某检测器对伪造视频的检出率为 $99\%$，对真实视频的误报率为 $2\%$，而平台上只有 $0.1\%$ 的视频是伪造的。一段视频被标记为伪造，它确实是假的概率有多大？设 $F$ 为“伪造”，$+$ 为“被标记”，由贝叶斯定理：</p>
+$$P(F\mid +)=\frac{0.99\times 0.001}{0.99\times 0.001+0.02\times 0.999}\approx 4.7\%$$
+<p>尽管检测器看似很准，被标记的视频中约 $95\%$ 其实是真的。原因在于伪造视频的<strong>基础比率</strong>很低。所以检测结果只能作为线索，还需结合来源追查与人工复核。</p>
+<p><strong>练习：</strong> 若伪造比例升至 $10\%$，$P(F\mid +)$ 是多少？（答案：约 $85\%$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

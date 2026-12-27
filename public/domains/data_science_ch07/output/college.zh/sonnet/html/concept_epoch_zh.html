@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epoch | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="epoch">Epoch</h2>
+<h3 id="定义">定义</h3>
+<p><strong>Epoch（轮次）</strong>是指模型将<strong>整个训练集</strong>完整使用一遍的过程。训练集通常被分成若干<strong>小批量（mini-batch）</strong>，每处理一个批量，就根据损失函数 $L$ 的梯度更新一次权重和偏置，这称为一次<strong>迭代（iteration）</strong>：</p>
+$$w \leftarrow w - \eta \frac{\partial L}{\partial w}, \qquad b \leftarrow b - \eta \frac{\partial L}{\partial b}$$
+<p>其中 $\eta$ 为学习率。若训练集有 $N$ 个样本，批量大小为 $B$，且保留最后的不完整批量，则每个 epoch 的迭代次数为</p>
+$$I = \left\lceil \frac{N}{B} \right\rceil$$
+<p>训练 $E$ 个 epoch，参数共更新 $E \times I$ 次。可见一个 epoch 通常包含<strong>许多次</strong>参数更新，而非只更新一次。</p>
+<pre class="mermaid">flowchart TD
+    A["开始一个轮次"] --> B["打乱训练数据"]
+    B --> C["取出一个小批量"]
+    C --> D["前向传播并计算损失"]
+    D --> E["反向传播并更新参数"]
+    E --> F{"数据是否用完"}
+    F -- "否" --> C
+    F -- "是" --> G["在验证集上评估"]</pre>
+<p><em>图示：一个 epoch 内部的小批量循环，以及轮次结束后的验证评估。</em></p>
+<h3 id="例题">例题</h3>
+<p>设 $N = 10000$，$B = 32$，训练 $20$ 个 epoch。求总更新次数。</p>
+<p><strong>解：</strong> 每轮迭代次数为 $I = \lceil 10000/32 \rceil = \lceil 312.5 \rceil = 313$。前 $312$ 个批量各含 $32$ 个样本，最后一个只含 $10000 - 312 \times 32 = 16$ 个。总更新次数为 $20 \times 313 = 6260$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：规划训练量。</strong> $N = 50000$，$B = 128$，要求至少更新 $10000$ 次，需要几个 epoch？</p>
+<p>$I = \lceil 50000/128 \rceil = 391$，因此 $E = \lceil 10000/391 \rceil = 26$。</p>
+<p><strong>问题二：何时停止？</strong> epoch 太少会导致<strong>欠拟合</strong>，太多则可能<strong>过拟合</strong>。某模型的记录如下：</p>
+<p>| Epoch | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | 训练损失 | 0.60 | 0.45 | 0.33 | 0.25 | 0.18 | | 验证损失 | 0.52 | 0.41 | 0.36 | 0.38 | 0.40 |</p>
+<p>采用<strong>早停法</strong>，设耐心值为 $2$，即验证损失连续 $2$ 轮未创新低就停止。第 3 轮达到最低值 $0.36$，第 4、5 轮均未改善，所以在第 5 轮后停止，并<strong>恢复第 3 轮的参数</strong>。此后训练损失仍在下降而验证损失上升，正是过拟合的典型信号。</p>
+<p><strong>自测：</strong> 若将问题一中的 $B$ 加倍为 $256$，仍训练 $26$ 个 epoch，更新次数是多少？（答：$26 \times 196 = 5096$，约减少一半。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

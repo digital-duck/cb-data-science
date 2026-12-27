@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confusion Matrix | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confusion-matrix">Confusion Matrix</h2>
+<p><strong>混淆矩阵</strong>是评估分类模型的表格。设共有 $K$ 个类别，矩阵 $M$ 是 $K\times K$ 的，元素 $M_{ij}$ 表示<strong>真实类别为 $i$、被模型预测为 $j$</strong> 的样本数。对角线元素是分类正确的数量，非对角线元素则显示模型把哪一类错认成了哪一类。</p>
+<p>对类别 $k$，常用指标为：</p>
+$$\text{准确率}=\frac{\sum_i M_{ii}}{\sum_{i,j}M_{ij}},\quad \text{精确率}_k=\frac{M_{kk}}{\sum_i M_{ik}},\quad \text{召回率}_k=\frac{M_{kk}}{\sum_j M_{kj}}$$
+<p>精确率的分母是<strong>列和</strong>：预测为 $k$ 的样本中有多少是对的。召回率的分母是<strong>行和</strong>：真正的 $k$ 类样本中有多少被找出来了。二者的调和平均为 $F_1=\dfrac{2PR}{P+R}$，其中 $P$ 为精确率，$R$ 为召回率。</p>
+<h3 id="例题">例题</h3>
+<p>一个图像分类器识别 120 张动物照片：</p>
+<p>| 真实＼预测 | 猫 | 狗 | 兔 | 行和 | |---|---|---|---|---| | 猫 | 40 | 8 | 2 | 50 | | 狗 | 5 | 42 | 3 | 50 | | 兔 | 1 | 4 | 15 | 20 | | 列和 | 46 | 54 | 20 | 120 |</p>
+<li>准确率：$(40+42+15)/120=97/120\approx 80.8\%$</li>
+<li>猫的精确率：$40/46\approx 87.0\%$</li>
+<li>猫的召回率：$40/50=80.0\%$</li>
+<li>猫的 $F_1$：$2\times 40/(46+50)\approx 0.833$</li>
+<p>最大的非对角元素是 $M_{\text{猫,狗}}=8$，说明改进重点应是区分猫和狗。</p>
+<h3 id="解题应用-如何选择模型">解题应用：如何选择模型？</h3>
+<p>在 1000 人中筛查疾病，其中 10 人患病。模型 A 把所有人都判为健康；模型 B 的结果为：查出患者 9 人，漏诊 1 人，误报 50 人，正确排除 940 人。</p>
+<p>| 模型 | 准确率 | 召回率 | 精确率 | |---|---|---|---| | A | $99.0\%$ | $0\%$ | 无定义（分母为 0） | | B | $94.9\%$ | $90\%$ | $9/59\approx 15.3\%$ |</p>
+<p>A 的准确率更高，却一个患者也没查出。可见<strong>类别不平衡</strong>时，只看准确率会产生误导。</p>
+<p>进一步引入代价矩阵 $C$，总代价为 $\sum_{i,j}C_{ij}M_{ij}$。设正确判断代价为 0，每次漏诊代价为 100，每次误报代价为 1：</p>
+<li>A：$10\times 100=1000$</li>
+<li>B：$1\times 100+50\times 1=150$</li>
+<p>因此应选 B。</p>
+<p><strong>解题步骤</strong>：先确认行、列分别代表什么（有些软件或教材的约定相反），再明确哪种错误代价更高，最后选择相应的指标。</p>
+<p><strong>练习</strong>：若漏诊代价改为 $c$，误报代价仍为 1，$c$ 取何值时 B 优于 A？（提示：解 $c+50<10c$，得 $c>50/9\approx 5.6$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

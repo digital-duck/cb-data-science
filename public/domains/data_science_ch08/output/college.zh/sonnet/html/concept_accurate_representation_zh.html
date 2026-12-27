@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accurate Representation | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="accurate-representation">Accurate Representation</h2>
+<p><strong>定义</strong></p>
+<p><strong>准确呈现</strong>（accurate representation）是指：图表或统计摘要给读者的视觉与数值印象，应当与数据本身的实际大小、比例和不确定性一致。常见的失真手法包括截断纵轴、只挑选有利的时间段、用面积或体积夸大差异，以及混淆绝对变化与相对变化。</p>
+<p>衡量图形失真，可使用塔夫特（Tufte）提出的<strong>失真因子</strong>：</p>
+$$
+L=\frac{\text{图形中显示的相对变化}}{\text{数据中的相对变化}},\qquad \text{相对变化}=\frac{v_2-v_1}{v_1}
+$$
+<p>其中 $v_1\neq 0$。$L\approx 1$ 表示忠实呈现；$L>1$ 表示夸大；$0<L<1$ 表示淡化。</p>
+<p><strong>例题</strong></p>
+<p>某公司销售额从 $100$ 万元增至 $110$ 万元。柱状图的纵轴却从 $90$ 万元开始。</p>
+<li>数据中的相对变化：$(110-100)/100 = 0.10$</li>
+<li>两根柱子的可见高度：$100-90=10$，$110-90=20$</li>
+<li>图形中的相对变化：$(20-10)/10 = 1.00$</li>
+<li>失真因子：$L = 1.00/0.10 = 10$</li>
+<p>读者看到第二根柱子是第一根的两倍，实际增长却只有 $10\%$，视觉效果夸大了 $10$ 倍。</p>
+<p>一般地，若柱状图基线为 $b$（$b<v_1$），则</p>
+$$
+L=\frac{(v_2-v_1)/(v_1-b)}{(v_2-v_1)/v_1}=\frac{v_1}{v_1-b}
+$$
+<p>可见当 $v_1>0$ 时，只有 $b=0$ 才能使 $L=1$；$b$ 越接近 $v_1$，夸大越严重。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题</strong>：某宣传图用圆形表示用户数，用户数从 $1$ 万增至 $3$ 万，设计者把圆的<strong>半径</strong>放大为 $3$ 倍。失真因子是多少？应如何修正？</p>
+<p><strong>解</strong>：读者通常依据面积判断大小，而 $A=\pi r^2$，因此面积变为 $9$ 倍。</p>
+$$
+L=\frac{(9-1)/1}{(3-1)/1}=4
+$$
+<p>修正方法是让<strong>面积</strong>与数据成正比，即 $r\propto\sqrt{v}$，新半径应为原来的 $\sqrt{3}\approx 1.73$ 倍。改用零基线柱状图通常更清楚，因为比较长度比比较面积更容易。</p>
+<p><strong>检查清单</strong></p>
+<pre class="mermaid">flowchart TD
+    A["拿到一张图表"] --> B{"长度或面积与数值成正比吗？"}
+    B -- 否 --> F["修正基线或尺寸"]
+    B -- 是 --> C{"时间范围与样本完整吗？"}
+    C -- 否 --> G["补全数据或说明筛选理由"]
+    C -- 是 --> D{"单位与不确定性已标明吗？"}
+    D -- 否 --> H["添加标注与误差范围"]
+    D -- 是 --> E["呈现基本可信"]</pre>
+<p><em>图示：依次检查比例、数据完整性和标注，判断图表是否忠实呈现数据。</em></p>
+<p>注意：折线图主要用位置表示数值，纵轴不一定要从零开始，但必须清楚标出刻度范围，避免读者把微小波动误认为剧烈变化。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

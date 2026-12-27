@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ferpa | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ferpa">Ferpa</h2>
+<p><strong>定义</strong></p>
+<p>《家庭教育权利和隐私法》（FERPA，1974年）是美国保护学生教育记录的联邦法律，适用于接受美国教育部项目资金的学校。<strong>教育记录</strong>指与学生直接相关、由学校或其代理方保存的记录，如成绩单、纪律处分和选课信息。教师仅供自己备忘、不给他人查看的私人笔记不在此列。</p>
+<p>该法赋予的核心权利有：</p>
+<li><strong>查阅权</strong>：学校须在收到请求后45天内提供查阅机会。</li>
+<li><strong>更正请求权</strong>：可要求修改不准确、误导性或侵犯隐私的内容。学校拒绝时，可申请听证。</li>
+<li><strong>披露同意权</strong>：披露记录中的个人身份信息，一般须事先取得书面同意。</li>
+<li><strong>投诉权</strong>：可向教育部投诉。</li>
+<p>这些权利最初属于<strong>家长</strong>。学生年满18岁<strong>或</strong>进入高等院校后，权利即转移给学生本人。</p>
+<p>常见的无需同意即可披露的例外包括：有正当教育利益的校内人员、学生拟转入的学校、健康或安全紧急情况，以及合法传票或法院命令。姓名等“目录信息”也可公开，但学校须事先告知，并允许拒绝公开。</p>
+<p><strong>示例解析</strong></p>
+<p><em>情境</em>：大一学生小李19岁，母亲致电学校询问期末成绩，理由是“学费是我付的”。</p>
+<li><strong>是否为教育记录？</strong> 成绩与学生直接相关并由学校保存，所以是。</li>
+<li><strong>权利属于谁？</strong> 小李已满18岁且在读大学，权利属于本人。</li>
+<li><strong>有无同意或例外？</strong> 仅仅支付学费并不自动产生知情权。但若小李在税法上是父母的受抚养人，学校<strong>可以</strong>（并非必须）向其披露。</li>
+<p><em>结论</em>：学校应先核实是否有小李的书面同意或受抚养人证明；两者都没有，就不能透露成绩。</p>
+<p><strong>问题解决应用</strong></p>
+<p>遇到相关问题，可依次追问：<strong>是什么记录 → 权利人是谁 → 是否有同意 → 是否符合例外</strong>。</p>
+<p><em>练习</em>：老师为了“匿名”，将全班成绩按姓氏顺序张贴，并用学号后四位代替姓名。这样做合规吗？</p>
+<p><em>分析</em>：不合规。部分学号仍可能识别个人，按姓氏排序更让同学容易推断对应关系。成绩不属于目录信息。改进办法是通过需个人登录的学习平台发布成绩，使每名学生只能看到自己的结果。</p>
+<p><em>再想一步</em>：学生认为某门课的分数打低了，能否依据该法要求改分？一般不能。该法可用于纠正<strong>记录错误</strong>（如把A误录为C），但不用于重新评判教师的学术判断；后者应走学校的成绩申诉程序。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

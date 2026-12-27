@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odds | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="odds">Odds</h2>
+<p><strong>定义</strong></p>
+<p>设事件 $A$ 发生的概率为 $p=P(A)$，且 $p<1$。$A$ 的<strong>几率</strong>（odds，也称胜算）是它发生与不发生的概率之比：</p>
+$$O(A)=\frac{p}{1-p}$$
+<p>反过来，由几率可以求出概率：</p>
+$$p=\frac{O}{1+O}$$
+<p>概率的取值范围是 $[0,1]$，几率的取值范围则是 $[0,\infty)$。$O=1$ 表示发生与不发生的可能性相等；$O>1$ 表示发生的可能性更大。几率常写成比的形式，例如 $3:2$ 表示 $O=1.5$，对应 $p=\dfrac{3}{5}=0.6$。</p>
+<p>注意，博彩中的“赔率”通常指赔付比例，并不等同于这里的几率。</p>
+<p><strong>例题</strong></p>
+<p>掷一枚均匀的六面骰子，求“掷出 6 点”的几率。</p>
+<p>解：$p=\dfrac16$，因此</p>
+$$O=\frac{1/6}{5/6}=\frac15$$
+<p>即 $1:5$：平均而言，每出现 1 次 6 点，对应约 5 次其他结果。注意几率是 $\dfrac15$，而概率是 $\dfrac16$，两者不可混淆。</p>
+<p><strong>解题应用：用几率更新判断</strong></p>
+<p>设 $H$ 为某个假设，$E$ 为观察到的证据。分别对 $H$ 和“非 $H$”（记作 $\neg H$）写出贝叶斯公式，再将两式相除，公共项 $P(E)$ 被消去：</p>
+$$\underbrace{\frac{P(H\mid E)}{P(\neg H\mid E)}}_{\text{后验几率}}=\underbrace{\frac{P(H)}{P(\neg H)}}_{\text{先验几率}}\times\underbrace{\frac{P(E\mid H)}{P(E\mid \neg H)}}_{\text{似然比}}$$
+<p><strong>问题</strong>：某种疾病的患病率为 $1\%$。检测的灵敏度为 $90\%$，假阳性率为 $5\%$。某人从该人群中随机接受检测，结果呈阳性，其患病概率是多少？</p>
+<li>先验几率：$\dfrac{0.01}{0.99}=\dfrac{1}{99}$</li>
+<li>似然比：$\dfrac{0.90}{0.05}=18$</li>
+<li>后验几率：$\dfrac{1}{99}\times 18=\dfrac{2}{11}$</li>
+<li>换算为概率：$p=\dfrac{2/11}{1+2/11}=\dfrac{2}{13}\approx 15.4\%$</li>
+<p>虽然检测结果为阳性，患病概率仍然不高，原因是先验几率很低。</p>
+<p><strong>进一步思考</strong>：若第二次检测也呈阳性，并且在给定患病状态时两次结果相互独立，只需再乘一次似然比：</p>
+$$\frac{2}{11}\times 18=\frac{36}{11}$$
+<p>对应的患病概率为 $\dfrac{36}{47}\approx 76.6\%$。</p>
+<p><strong>解题要点</strong>：遇到“根据新证据更新判断”的问题时，先将概率化为几率，再乘以似然比，最后换算回概率。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

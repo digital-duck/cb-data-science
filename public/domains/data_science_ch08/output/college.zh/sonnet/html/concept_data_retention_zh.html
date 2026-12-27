@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Retention | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-retention-数据保留">Data Retention（数据保留）</h2>
+<p><strong>定义。</strong> 数据保留是指组织依照法律法规和业务目的，决定个人数据<strong>保存多久</strong>、到期后<strong>如何处置</strong>的规则。核心原则是“存储限制”：数据的保存时间不得超过实现处理目的所必需的期限。</p>
+<p>常见依据有两类，方向相反：</p>
+<li><strong>最长期限</strong>：如欧盟《通用数据保护条例》（GDPR）第5条、中国《个人信息保护法》第19条，要求保存期限为实现目的所必要的最短时间。</li>
+<li><strong>最短期限</strong>：如税务、会计、反洗钱法规，要求某些记录必须保存若干年。</li>
+<p>期限届满后，应<strong>删除</strong>数据，或做<strong>匿名化</strong>处理（无法再识别到个人且不能复原）。仅做“假名化”（用代号替换姓名，但仍可对照还原）不算完成处置。</p>
+<p><strong>示例。</strong> 某网店保存一笔订单。假设适用规则为：配送与售后需要1年；税务法规要求交易凭证保存5年；营销偏好在用户撤回同意后应删除。用户在下单2年后撤回营销同意。</p>
+<p>| 数据 | 用途 | 处理结果 | |---|---|---| | 收货电话（未载入凭证） | 配送、售后 | 满1年即删除 | | 发票与金额 | 税务 | 保存至第5年，限制作他用 | | 浏览偏好 | 营销 | 第2年撤回同意时删除 |</p>
+<p>要点：期限是按<strong>数据类别和目的</strong>确定的，而不是给整个账户设一个统一期限。</p>
+<p><strong>解题应用。</strong> 遇到保留期限问题，按四步分析：</p>
+<li>列出数据的每一项用途。</li>
+<li>找出每项用途的最短与最长期限。</li>
+<li>只要仍有任一合法理由，就保留<strong>必需的那部分</strong>，期限取各理由中最晚的到期日。</li>
+<li>到期后删除或匿名化，备份副本也要纳入计划。</li>
+<p>用公式表示某一数据字段的删除时点：</p>
+$$T_{\text{删除}}=\max_{i\in S}\,(t_i+d_i)$$
+<p>其中 $S$ 是仍然有效的合法理由集合，$t_i$ 是起算时间，$d_i$ 是保留时长。</p>
+<p><strong>练习：</strong> 员工于2024年离职。其工资记录依规须自离职起保存5年，门禁记录的安全用途为6个月。2026年应如何处理？<strong>答：</strong> 工资记录继续保存至2029年；门禁记录早已到期，若无诉讼保全等其他理由，应立即删除。</p>
+<pre class="mermaid">flowchart TD
+    A["收集个人数据"] --> B["按用途分类并设定期限"]
+    B --> C{"仍有合法保留理由？"}
+    C -->|是| D["仅保留必需部分并限制访问"]
+    D --> C
+    C -->|否| E{"处置方式"}
+    E --> F["安全删除"]
+    E --> G["匿名化"]</pre>
+<p><em>数据保留的生命周期：定期复核保留理由，理由消失后删除或匿名化。</em></p>
+<p><strong>小结：</strong> 判断能否继续保存，关键不是“以后也许有用”，而是“现在是否还有明确、合法的理由”。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

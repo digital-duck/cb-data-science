@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encryption | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="encryption-加密">Encryption（加密）</h2>
+<h3 id="定义">定义</h3>
+<p><strong>加密</strong>是借助<strong>密钥</strong>把可读的<strong>明文</strong> $m$ 变换为难以理解的<strong>密文</strong> $c$，使未授权者即使截获数据也无法读懂。形式上，加密方案由加密函数 $E$ 和解密函数 $D$ 组成：</p>
+$$c = E_{k_e}(m),\qquad D_{k_d}(c) = m$$
+<li><strong>对称加密</strong>（如 AES）：$k_e = k_d$。速度快，但双方必须事先安全地共享密钥。</li>
+<li><strong>非对称加密</strong>（如 RSA）：$k_e \neq k_d$。加密用的公钥可以公开，解密用的私钥须保密。</li>
+<p>安全性应只依赖密钥保密，而不依赖算法保密（<strong>柯克霍夫原则</strong>）。</p>
+<h3 id="示例-rsa">示例：RSA</h3>
+<li>取质数 $p=5,\ q=11$，则 $n=pq=55$，$\varphi(n)=(p-1)(q-1)=40$。</li>
+<li>选 $e=3$（与 $40$ 互质），求 $d$ 使 $ed\equiv 1 \pmod{40}$，得 $d=27$。</li>
+<li>公钥为 $(55,3)$，私钥为 $27$。</li>
+<li>加密 $m=4$：$c = 4^3 \bmod 55 = 9$。</li>
+<li>解密：$9^{27} \bmod 55 = 4$，明文复原。</li>
+<h3 id="为什么解密一定成立">为什么解密一定成立？</h3>
+<p><strong>定理</strong>：若 $n=pq$（$p\neq q$ 为质数）且 $ed\equiv1 \pmod{\varphi(n)}$，则对任意整数 $m$ 有 $m^{ed}\equiv m \pmod n$。</p>
+<p><strong>证明</strong>：设 $ed = 1+t(p-1)(q-1)$，其中 $t\ge 0$。若 $p\nmid m$，由费马小定理 $m^{p-1}\equiv1 \pmod p$，故 $m^{ed}\equiv m \pmod p$；若 $p\mid m$，两边都同余于 $0$。对 $q$ 同理。由于 $p,q$ 互质，该同余式模 $pq$ 也成立。$\blacksquare$</p>
+<h3 id="解题应用-破解弱密钥">解题应用：破解弱密钥</h3>
+<p><strong>问题</strong>：你截获密文 $c=51$，已知公钥 $(n,e)=(77,7)$。明文是什么？</p>
+<p><strong>思路</strong>：$n$ 太小，可以直接分解。</p>
+<li>$77=7\times 11$，故 $\varphi(n)=60$。</li>
+<li>解 $7d\equiv1 \pmod{60}$，得 $d=43$。</li>
+<li>计算 $m=51^{43} \bmod 77$。利用费马小定理分别化简：</li>
+<p>   - 模 $7$：$51\equiv2$，$43\equiv1 \pmod 6$，故 $m\equiv 2$。    - 模 $11$：$51\equiv7$，$43\equiv3 \pmod{10}$，故 $m\equiv 7^3\equiv 2$。</p>
+<li>合并得 $m=2$。验证：$2^7=128\equiv51 \pmod{77}$。✓</li>
+<p><strong>启示</strong>：RSA 的安全性依赖于“大整数难以分解”这一尚未被证明的假设，因此实际密钥至少取 2048 位。此外，上述“教科书式 RSA”是确定性的，攻击者可以猜测明文再加密比对，所以实际系统必须加入随机填充（如 OAEP）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

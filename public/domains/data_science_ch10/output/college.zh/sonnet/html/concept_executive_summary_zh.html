@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Executive Summary | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="执行摘要">执行摘要</h2>
+<p><strong>定义</strong>：执行摘要（Executive Summary）是数据科学报告的独立浓缩版。决策者即使只读这一页，也应能明白要做什么、依据是什么、风险在哪里。它通常回答四个问题：</p>
+<li><strong>问题</strong>：要支持什么决策？</li>
+<li><strong>方法</strong>：用了什么数据和模型？</li>
+<li><strong>关键发现</strong>：结果有多大、多可靠？</li>
+<li><strong>行动建议</strong>：谁在何时做什么，预期收益多少？</li>
+<p>写作时应结论先行、用数字说话，把技术细节留给正文。</p>
+<p><strong>示例</strong>：某订阅公司的客户流失报告。</p>
+<p>> <strong>问题</strong>：公司有 20,000 名客户，月流失率为 5%，需决定优先挽留谁。 > > <strong>方法</strong>：用历史使用与账单数据训练逻辑回归模型，并在独立的后续月份数据上测试。 > > <strong>发现</strong>：风险最高的 10% 客户（2,000 人）中有 600 人实际流失，覆盖了全部流失者的 60%。 > > <strong>建议</strong>：下月对该群体开展挽留活动，预计月净收益 84,000 元。同时保留随机对照组，以验证挽留效果。</p>
+<p><strong>解题应用：检验建议是否成立</strong></p>
+<p>假设每次联系成本为 30 元，每挽回一名流失者可获益 1,200 元，挽回成功率 $s = 20\%$。</p>
+<p>先检查模型质量。精确率为 $600/2000 = 30\%$；总流失人数为 $20000 \times 5\% = 1000$，所以召回率为 $600/1000 = 60\%$。相对于随机挑选，提升度为 $30\%/5\% = 6$。</p>
+<p>再计算净收益：</p>
+$$\text{净收益} = 600 \times s \times 1200 - 2000 \times 30$$
+<p>代入 $s = 20\%$，得 $144000 - 60000 = 84000$ 元。</p>
+<p>令净收益为零，可得盈亏平衡成功率：</p>
+$$s^* = \frac{60000}{600 \times 1200} \approx 8.3\%$$
+<p>因此，摘要中应明确写出：“仅当挽回成功率高于约 8.3% 时，活动才能盈利；20% 目前只是假设。”这比单纯报告“模型表现良好”更有决策价值。</p>
+<p><strong>自查清单</strong>：读者能否在一分钟内找到建议？每个数字能否在正文中追溯？关键假设和局限是否写明？摘要中是否出现了正文没有支持的结论？任何一项不合格，都应修改后再提交。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

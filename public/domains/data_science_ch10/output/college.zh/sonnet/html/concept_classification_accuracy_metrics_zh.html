@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classification Accuracy Metrics | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="classification-accuracy-metrics">Classification Accuracy Metrics</h2>
+<p><strong>分类评估指标</strong>用于衡量分类器的预测与真实标签的吻合程度。以二分类为例，先指定我们关心的类别为“正类”，再把预测结果分成四类（即混淆矩阵）：</p>
+<p>| | 预测为正 | 预测为负 | |---|---|---| | <strong>实际为正</strong> | 真正例 $TP$ | 假负例 $FN$ | | <strong>实际为负</strong> | 假正例 $FP$ | 真负例 $TN$ |</p>
+<p>由此定义四个指标：</p>
+<li><strong>准确率</strong>（全部预测中正确的比例）：$\text{Acc}=\dfrac{TP+TN}{TP+TN+FP+FN}$</li>
+<li><strong>精确率</strong>（报为正的样本中，有多少确实为正）：$P=\dfrac{TP}{TP+FP}$</li>
+<li><strong>召回率</strong>（实际为正的样本中，找出了多少）：$R=\dfrac{TP}{TP+FN}$</li>
+<li><strong>F1 分数</strong>（$P$ 与 $R$ 的调和平均）：$F_1=\dfrac{2PR}{P+R}$</li>
+<p>调和平均偏向两者中较小的值，因此只有 $P$ 和 $R$ 都高时，$F_1$ 才会高。若某个公式的分母为零，该指标无定义，需事先约定处理方式。</p>
+<h3 id="例题">例题</h3>
+<p>某疾病筛查共检测 1000 人，其中 50 人患病。模型 A 的结果为 $TP=40$，$FN=10$，$FP=60$，$TN=890$。</p>
+$$\text{Acc}=\frac{930}{1000}=0.93,\quad P=\frac{40}{100}=0.40,\quad R=\frac{40}{50}=0.80$$
+$$F_1=\frac{2(0.40)(0.80)}{0.40+0.80}\approx 0.533$$
+<p>注意：一个把所有人都判为“健康”的无用模型，准确率反而高达 $0.95$，但召回率为 $0$。可见<strong>类别不平衡时，不能只看准确率</strong>。</p>
+<h3 id="解题应用-如何选择模型">解题应用：如何选择模型</h3>
+<p>模型 B 使用更严格的判定阈值，得到 $TP=30$，$FN=20$，$FP=10$，$TN=940$。计算可得：</p>
+$$\text{Acc}=0.97,\quad P=0.75,\quad R=0.60,\quad F_1\approx 0.667$$
+<p>B 的准确率和 $F_1$ 都更高，是否一定更好？假设漏诊一人的代价是误报一人的 10 倍，则总代价为 $C=10\,FN+FP$：</p>
+$$C_A=10(10)+60=160,\qquad C_B=10(20)+10=210$$
+<p>因此应选 <strong>A</strong>。</p>
+<p><strong>解题步骤：</strong></p>
+<li>明确哪一类是正类。</li>
+<li>列出混淆矩阵。</li>
+<li>判断哪种错误代价更大：漏报代价大，重点看召回率；误报代价大，重点看精确率；需要兼顾两者，可看 $F_1$。</li>
+<li>若代价能够量化，直接比较总代价。</li>
+<p><strong>自测：</strong> 垃圾邮件过滤器最怕把重要邮件误判为垃圾邮件。若以“垃圾邮件”为正类，应优先关注哪个指标？（答案：精确率，因为此时要尽量减少 $FP$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulatory Compliance Officer | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="监管合规官">监管合规官</h2>
+<p><strong>定义</strong></p>
+<p>监管合规官（Regulatory Compliance Officer）是受过专业训练、负责确认公司或组织的经营活动符合相关<strong>法律、监管规定和内部政策</strong>的人员。其工作可概括为一个循环：</p>
+<li><strong>识别</strong>：哪些规则适用于本组织？</li>
+<li><strong>评估</strong>：现行做法与规则之间有何差距？哪些风险最严重？</li>
+<li><strong>控制</strong>：制定流程、培训员工、指定责任人。</li>
+<li><strong>监测与报告</strong>：抽查执行情况，保留证据，向管理层或监管机构报告。</li>
+<p>合规官不只是在出事后“救火”，更要提前预防。同时要注意，遵守规定是全组织的责任，合规官负责建立机制、监督和提醒，而不是替所有人承担责任。</p>
+<p><strong>示例：差距分析</strong></p>
+<p>一家网店开始向欧盟客户销售商品，需要遵守《通用数据保护条例》（GDPR）。合规官逐项对照：</p>
+<p>| 要求 | 现状 | 行动 | |---|---|---| | 处理个人数据须有合法依据 | 营销邮件默认勾选“同意” | 改为用户主动勾选 | | 个人有权访问自己的数据 | 无受理流程 | 设立受理渠道和责任人，通常须在一个月内答复 | | 应通报的数据泄露须及时上报 | 员工不知道向谁报告 | 制定应急流程并培训 |</p>
+<p>排序时应综合考虑违规发生的<strong>可能性</strong>和<strong>后果严重程度</strong>，而不是按发现顺序处理。</p>
+<p><strong>问题求解应用</strong></p>
+<p><strong>问题</strong>：周五下午 4 点，公司确认一个存有欧盟客户姓名和密码的数据库被外部人员访问。技术主管建议：“下周查清全部细节后再说。”你是合规官，应如何处理？</p>
+<p><strong>分析与解答</strong>：</p>
+<li><strong>找出规则</strong>：GDPR 第 33 条规定，控制者应在知悉泄露后尽可能在 72 小时内通报监管机构，除非该泄露不太可能对个人权利和自由造成风险。</li>
+<li><strong>计算期限</strong>：72 小时按自然时间计算，周末不顺延，因此最晚为<strong>下周一下午 4 点</strong>。</li>
+<li><strong>判断风险</strong>：密码可能被用于登录其他网站，风险不能忽略，应当通报。</li>
+<li><strong>行动</strong>：立即启动应急流程，控制泄露并重置密码；按时提交已掌握的信息，其余内容可分阶段补充；若对个人构成<strong>高风险</strong>，还须及时告知受影响的客户；全程记录决定及理由。</li>
+<p>结论：“尚未查清”不是拖延通报的充分理由。</p>
+<p><strong>练习</strong>：如果丢失的是一台全盘强加密的笔记本电脑，且密钥未泄露、数据另有备份，结论会改变吗？请说明你的风险判断依据，以及仍需记录哪些内容。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

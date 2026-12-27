@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrap Method | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bootstrap-method">Bootstrap Method</h2>
+<p><strong>定义</strong>　自助法（bootstrap）是一种重抽样技术：从含 $n$ 个样本的数据集 $D$ 中<strong>有放回</strong>地抽取 $n$ 次，得到自助样本 $D_b^*$，用它训练模型；未被抽中的“袋外”（out-of-bag, OOB）样本用来测试。重复 $B$ 轮后取平均：</p>
+$$\widehat{\text{Err}}_{\text{OOB}}=\frac{1}{B}\sum_{b=1}^{B} e_b$$
+<p>其中 $e_b$ 是第 $b$ 轮模型在袋外样本上的错误率。</p>
+<p>某个样本在一轮中从未被抽中的概率为</p>
+$$\left(1-\frac{1}{n}\right)^n \xrightarrow{\;n\to\infty\;} e^{-1}\approx 0.368$$
+<p>因此当 $n$ 较大时，每个自助样本平均只含约 $63.2\%$ 的不同原始样本。模型可用的信息变少，OOB 估计往往<strong>偏悲观</strong>（误差偏高）。而用全部数据训练、又在同一数据上测试得到的训练误差 $\overline{\text{err}}$ 则偏乐观。<strong>.632 估计量</strong>将两者加权折中：</p>
+$$\widehat{\text{Err}}_{.632}=0.368\,\overline{\text{err}}+0.632\,\widehat{\text{Err}}_{\text{OOB}}$$
+<p><strong>例题</strong>　设 $D=\{A,B,C,D,E\}$，$B=3$，训练误差 $\overline{\text{err}}=0.10$。</p>
+<p>| 轮次 | 自助样本 | 袋外样本 | 袋外错误数 | $e_b$ | |---|---|---|---|---| | 1 | A, A, C, D, E | B | 1 | 1.0 | | 2 | B, B, C, E, E | A, D | 1 | 0.5 | | 3 | A, B, B, D, D | C, E | 0 | 0 |</p>
+<p>于是 $\widehat{\text{Err}}_{\text{OOB}}=(1.0+0.5+0)/3=0.50$，从而</p>
+$$\widehat{\text{Err}}_{.632}=0.368(0.10)+0.632(0.50)\approx 0.353$$
+<p>实际应用中通常取 $B$ 为数百，以降低随机波动。</p>
+<p><strong>解题应用</strong>　<strong>问题：</strong>标签是与特征无关的公平硬币结果（二分类），使用 1-近邻分类器。.632 估计量可靠吗？</p>
+<p><strong>分析：</strong></p>
+<li>标签纯属随机，任何模型的真实错误率都是 $0.5$。</li>
+<li>1-近邻在训练集上总能找到样本自身（假设特征无重复），故 $\overline{\text{err}}=0$。</li>
+<li>袋外样本不在训练集中，故 $\widehat{\text{Err}}_{\text{OOB}}\approx 0.5$。</li>
+<li>代入得 $\widehat{\text{Err}}_{.632}\approx 0.632\times 0.5=0.316$。</li>
+<p><strong>结论：</strong>该估计严重低估了真实误差。当模型严重过拟合时，应改用 <strong>.632+ 估计量</strong>（它根据过拟合程度提高 OOB 的权重），或直接参考 OOB 误差。</p>
+<p><strong>解题要点：</strong>先比较 $\overline{\text{err}}$ 与 OOB 误差。两者差距很大就是过拟合的信号，不要机械套用公式。另外，所有依赖数据的步骤（如特征选择、标准化）都必须只在 $D_b^*$ 上拟合，否则袋外信息会泄漏到训练中。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

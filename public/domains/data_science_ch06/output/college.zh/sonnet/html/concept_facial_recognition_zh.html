@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facial Recognition | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="facial-recognition">Facial Recognition</h2>
+<p><strong>人脸识别</strong>（facial recognition）是根据人脸图像判断身份的机器学习任务。基本流程是：<strong>检测</strong>图像中的人脸 → <strong>对齐</strong>（校正姿态与尺度）→ 提取<strong>特征向量</strong> $\mathbf{x}\in\mathbb{R}^d$ → <strong>分类或比对</strong>。它有两种任务：<strong>验证</strong>（1:1，"这是张三吗？"）与<strong>辨认</strong>（1:N，"这是库中的哪一位？"）。</p>
+<p>分类器可以采用<strong>随机森林</strong>：训练 $T$ 棵决策树，每棵树使用有放回抽样得到的数据，并在每次分裂时只考虑随机选取的部分特征。设第 $t$ 棵树的预测为 $h_t(\mathbf{x})$，则身份 $k$ 的得票比例与最终判定为</p>
+$$p_k(\mathbf{x})=\frac{1}{T}\sum_{t=1}^{T}\mathbf{1}[h_t(\mathbf{x})=k],\qquad \hat{y}=\begin{cases}\arg\max_k p_k(\mathbf{x}), & \max_k p_k(\mathbf{x})\ge\tau\\ \text{未知}, & \text{否则}\end{cases}$$
+<p>阈值 $\tau$ 用于拒绝库外的陌生人。需要注意，当代高精度系统大多用深度神经网络提取特征，再比较向量间的距离或相似度；随机森林更常见于教学和小规模系统。</p>
+<h3 id="例题">例题</h3>
+<p>某森林有 $T=100$ 棵树，$\tau=0.5$。图像 A 对甲、乙、丙的得票为 62、23、15；图像 B 为 40、35、25。</p>
+<li>A：$\max_k p_k=0.62\ge 0.5$，判定为<strong>甲</strong>。</li>
+<li>B：$\max_k p_k=0.40<0.5$，判定为<strong>未知</strong>。虽然甲得票最多，但证据不足。</li>
+<p>提高 $\tau$ 会减少错认陌生人，但也会让更多库内人员被拒绝。</p>
+<h3 id="解题应用-数据库越大-误报越多">解题应用：数据库越大，误报越多</h3>
+<p><strong>问题：</strong> 一个系统单次比对的误识率为 $\alpha=0.001$。将一名陌生人与 $N=1000$ 条记录逐一比对，至少出现一次误匹配的概率是多少？</p>
+<p><strong>解：</strong> 假设各次比对相互独立，则</p>
+$$P=1-(1-\alpha)^N=1-0.999^{1000}\approx 0.632$$
+<p>单次准确率看似很高，整体误报概率却超过 63%。</p>
+<p><strong>进一步：</strong> 若要求 $P\le 0.01$，则</p>
+$$\alpha\le 1-0.99^{1/1000}\approx 1.005\times10^{-5}$$
+<p>即单次误识率须降低到原来的约百分之一。</p>
+<p><strong>启示：</strong> 评价人脸识别系统时，不能只看"准确率"，还要问：数据库有多大？阈值是多少？不同人群的误识率是否一致？在执法等高风险场景中，匹配结果应视为待核实的线索，而不是身份的确证。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

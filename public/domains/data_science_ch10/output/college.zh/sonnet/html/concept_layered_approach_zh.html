@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layered Approach | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="layered-approach">Layered Approach</h2>
+<p><strong>定义</strong></p>
+<p>分层写作法（layered approach）是一种组织报告的策略：按详略和难度，把内容分配到摘要、正文和附录等不同层次，让不同读者各取所需。它遵循三条原则：</p>
+<li><strong>结论先行</strong>：最上层先回答“发现了什么、该怎么办”。</li>
+<li><strong>每层自足</strong>：读者只读到某一层就停下，也不会误解结论。</li>
+<li><strong>逐层可追溯</strong>：上层的每个判断，都能在下层找到证据。</li>
+<p>分层不是把同一内容重复三遍，而是让每一层回答不同的问题。</p>
+<p><strong>示例</strong></p>
+<p>你调查了学校食堂的排队问题，读者有校长、后勤主任和数据复核老师。可以这样分层：</p>
+<p>| 层次 | 主要读者 | 回答的问题 | 内容 | |---|---|---|---| | 摘要（1页） | 校长 | 要不要行动？ | 午间平均等待14分钟；建议错峰放学，先试行两周 | | 正文（5页） | 后勤主任 | 为什么？怎么做？ | 高峰时段分析、方案比较、实施步骤、风险 | | 附录 | 复核老师 | 结论可靠吗？ | 抽样方法、原始计时数据、计算过程 |</p>
+<p>注意摘要中直接给出了数字和建议，而不是只写“本报告研究了排队问题”。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题</strong>：一份网络安全评估报告，开头三页是扫描工具的输出日志，管理层抱怨“看不懂重点”。应如何修改？</p>
+<p><strong>第一步，识别读者及其决策。</strong> 管理层决定预算，工程师负责修复，审计员负责核查。</p>
+<p><strong>第二步，按决策需要分配内容。</strong></p>
+<li>摘要：最严重的风险、业务后果、所需资源和期限。</li>
+<li>正文：各漏洞的成因、优先级和修复方案。</li>
+<li>附录：扫描日志、工具版本、测试范围。</li>
+<p><strong>第三步，检验。</strong> 做两项测试：</p>
+<li><strong>截断测试</strong>：只读摘要，能否做出正确决定？若某个关键限制（如“本次未测试无线网络”）只写在附录里，就必须上移到摘要。</li>
+<li><strong>追溯测试</strong>：任选摘要中的一个判断，能否通过章节或附录编号找到依据？若不能，就补充证据或删去该判断。</li>
+<p><strong>常见错误</strong>：把“重要但不利”的信息藏进附录。划分层次的标准是读者做决定<strong>是否需要</strong>它，而不是作者<strong>是否愿意</strong>强调它。</p>
+<p><strong>练习</strong>：选一份你写过的实验报告，为“没做过该实验的家长”写一段100字摘要，再对它做一次截断测试。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

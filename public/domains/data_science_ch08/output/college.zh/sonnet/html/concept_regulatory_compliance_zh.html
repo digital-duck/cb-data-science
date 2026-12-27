@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regulatory Compliance | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="regulatory-compliance">Regulatory Compliance</h2>
+<p><strong>法规遵从</strong>（regulatory compliance）是指：在数据采集项目中识别所有适用的州法律、联邦法律和行业规则，把它们转化为具体的操作要求，并留下证据证明这些要求得到了执行。合规贯穿数据的收集、存储、使用、共享和删除全过程。</p>
+<p>判断一条规则是否适用，可以问四个问题：</p>
+<li><strong>数据主体是谁？</strong> 例如是否包括儿童、学生或某个州的居民。</li>
+<li><strong>数据是什么类型？</strong> 例如健康、生物识别或支付卡信息。</li>
+<li><strong>采集者是谁？</strong> 许多法规只约束特定类型的机构。</li>
+<li><strong>数据作何用途？</strong> 例如内部分析、出售或用于广告。</li>
+<p>常见规则如下：</p>
+<p>| 层级 | 规则 | 主要触发条件 | |---|---|---| | 联邦 | COPPA | 在线收集 13 岁以下儿童的个人信息（面向儿童，或明知对方是儿童） | | 联邦 | HIPAA | 受管辖的医疗机构、保险方及其业务伙伴处理健康信息 | | 联邦 | FERPA | 接受联邦教育经费的学校处理学生教育记录 | | 州 | CCPA/CPRA（加州） | 达到法定门槛的营利企业处理加州居民信息 | | 州 | BIPA（伊利诺伊州） | 私营实体收集指纹、面部几何特征等生物识别信息 | | 行业 | PCI DSS | 处理支付卡数据（属合同约束的行业标准，而非法律） |</p>
+<h3 id="实例分析">实例分析</h3>
+<p>一家公司开发面向 10–15 岁学生的学习应用，计划收集姓名、邮箱、年龄和测验成绩。</p>
+<li><strong>适用性</strong>：用户包括 13 岁以下儿童，因此触发 COPPA。若应用受学校委托处理教育记录，还须考虑 FERPA。健康类数据并未涉及，不能仅因“数据敏感”就套用 HIPAA。</li>
+<li><strong>操作要求</strong>：注册时先做中立的年龄筛查；对 13 岁以下用户，在收集个人信息前取得可验证的家长同意；公布隐私政策；允许家长查看和删除数据；限定保存期限。</li>
+<li><strong>证据</strong>：保存同意记录、访问日志和删除记录。</li>
+<h3 id="解题练习">解题练习</h3>
+<p><strong>问题</strong>：某健身房打算用指纹打卡，会员位于伊利诺伊州，费用以信用卡支付。上线前应做什么？</p>
+<p><strong>解答</strong>：指纹触发 BIPA，因此须公开保存与销毁政策，书面告知采集目的和期限，并在采集<strong>之前</strong>取得书面授权。信用卡触发 PCI DSS，可交由合规的支付服务商处理，以缩小自身的合规范围，但责任不会因此完全消失。同时应提供会员卡等替代打卡方式，从源头减少敏感数据。</p>
+<p><strong>通用方法</strong>：列出数据清单 → 逐项匹配触发条件 → 制定控制措施 → 保留证据 → 定期复查。法规和适用门槛会修订，实际项目应核对现行条文并咨询法律专业人士。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

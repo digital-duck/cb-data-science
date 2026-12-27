@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ai Hallucination | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ai-hallucination">Ai Hallucination</h2>
+<p><strong>定义。</strong> AI 幻觉（AI hallucination）是指人工智能模型（尤其是大语言模型 LLM）生成的内容<strong>看似合理，实际上却没有事实依据</strong>，例如虚构的论文、不存在的法律条款或错误的计算步骤。</p>
+<p>其根源在于，语言模型学习的是“给定上文，下一个词元（token）出现的概率”。对提示 $x$，长度为 $T$ 的回答 $y_{1:T}$ 的概率为</p>
+$$P(y_{1:T}\mid x)=\prod_{t=1}^{T}P(y_t\mid x,\,y_{1:t-1})$$
+<p>式中没有任何一项直接检验“这句话是否为真”。<strong>流畅（高概率）不等于正确。</strong> 训练数据的缺失或错误、问题中的虚假前提，以及鼓励猜测而非承认“不知道”的训练与评测方式，都会增加幻觉风险。</p>
+<p><strong>例题。</strong> 你问模型：“那篇论文是哪一年发表的？”假设模型对年份的概率分布（示意数据）为：</p>
+<p>| 年份 | 2017 | 2018 | 2019 | |---|---|---|---| | 概率 | 0.40 | 0.35 | 0.25 |</p>
+<p>若总是选概率最高的词元，模型会回答“该论文发表于 2017 年”。语气十分肯定，但模型对这一答案只分配了 $0.40$ 的概率，选其他年份的概率合计为 $0.60$。可见<strong>措辞的自信程度不能代表可靠程度</strong>。</p>
+<p><strong>解题应用。</strong></p>
+<p><strong>问题 1：长回答有多大风险？</strong> 假设一份报告含 10 条事实陈述，每条独立出错的概率为 $0.05$。至少有一处错误的概率为</p>
+$$1-(1-0.05)^{10}\approx 0.40$$
+<p>即使单条准确率高达 95%，整篇报告仍约有四成可能包含错误。因此应逐条核查。</p>
+<p><strong>问题 2：多次提问能否降低风险？</strong> 设某个是非题每次答错的概率为 $p=0.2$。独立回答 3 次并取多数，出错概率为</p>
+$$\binom{3}{2}p^2(1-p)+p^3=0.096+0.008=0.104$$
+<p>错误率几乎减半。但这依赖“各次错误相互独立”的假设。同一模型常会反复犯同样的错误；在完全相关的极端情况下，错误率仍是 $0.2$。所以，<strong>答案一致不代表答案正确</strong>。</p>
+<p><strong>实用对策：</strong></p>
+<li>查阅原始来源，确认引文确实存在并支持该说法。</li>
+<li>使用检索增强生成（RAG），让模型依据给定文档作答。</li>
+<li>用计算器或代码验证数值结果。</li>
+<li>允许模型回答“不确定”。</li>
+<p>这些方法能降低幻觉风险，但不能保证完全消除它。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

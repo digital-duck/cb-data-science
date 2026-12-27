@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anonymous Data | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="anonymous-data">Anonymous Data</h2>
+<p><strong>匿名数据</strong>（anonymous data）是指经过处理后，无法再以合理可行的手段关联到特定个人、且不能复原的数据。仅删除姓名和证件号并不够：年龄、邮编、性别等<strong>准标识符</strong>（quasi-identifier）组合起来，仍可能锁定某个人。只把姓名换成代号、但保留对照表，属于<strong>假名化</strong>，不是匿名化。</p>
+<p>衡量重识别风险的常用模型是 <strong>$k$-匿名</strong>。把准标识符完全相同的记录归为一个等价类 $E_i$，则</p>
+$$k=\min_i |E_i|$$
+<p>若攻击者只知道目标在表中及其准标识符，那么认出其记录的概率至多为 $1/k$。</p>
+<h3 id="例题">例题</h3>
+<p>某诊所要发布以下数据（姓名已删除）：</p>
+<p>| 记录 | 年龄 | 邮编 | 疾病 | |---|---|---|---| | 1 | 21 | 100081 | 流感 | | 2 | 24 | 100083 | 哮喘 | | 3 | 27 | 100084 | 流感 | | 4 | 33 | 100190 | 糖尿病 | | 5 | 36 | 100191 | 糖尿病 | | 6 | 38 | 100195 | 糖尿病 |</p>
+<p>原表中每条记录的（年龄，邮编）组合都唯一，故 $k=1$。现在进行<strong>泛化</strong>：</p>
+<li>记录 1–3 改为（20–29，10008\*）</li>
+<li>记录 4–6 改为（30–39，10019\*）</li>
+<p>两个等价类各含 3 条记录，所以 $k=3$，认出具体记录的概率至多为 $1/3$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 已知邻居 36 岁、住在 100191，且在表中。上述 3-匿名表安全吗？</p>
+<p><strong>分析：</strong> 邻居属于第二组。虽然无法确定是哪一条记录，但该组<strong>全部</strong>是糖尿病，因此患病信息以 100% 的概率泄露。这称为<strong>同质性攻击</strong>。可见 $k$-匿名保护的是“你是哪一行”，未必保护敏感属性。</p>
+<p><strong>改进：</strong> 要求每组敏感属性至少有 $l$ 个不同取值（<strong>$l$-多样性</strong>）。原分组中第二组只有 $l=1$。将两组合并为（20–39，100\<em>\</em>\*）后：</p>
+$$k=6,\qquad l=3,\qquad P(\text{糖尿病})=\frac{3}{6}=50\%$$
+<p>风险降低了，但年龄和地区信息变得更粗糙。匿名化的核心正是在<strong>隐私</strong>与<strong>数据效用</strong>之间权衡。</p>
+<p><strong>自测：</strong> 若第 6 条记录的疾病改为流感，原先的两组方案满足 $l=2$ 吗？第二组中推断“糖尿病”的概率是多少？（答：满足，两组各有 2 种疾病；概率为 $2/3$。）可见满足指标并不等于绝对匿名，发布前还须考虑攻击者可能掌握的其他外部数据。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

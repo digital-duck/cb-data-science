@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiple Linear Regression | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="multiple-linear-regression">Multiple Linear Regression</h2>
+<p><strong>定义</strong>　多元线性回归用 $p$ 个预测变量解释一个连续的响应变量：</p>
+$$y_i=\beta_0+\beta_1x_{i1}+\cdots+\beta_px_{ip}+\varepsilon_i$$
+<p>写成矩阵形式为 $\mathbf y=X\boldsymbol\beta+\boldsymbol\varepsilon$，其中 $X$ 是 $n\times(p+1)$ 矩阵，第一列全为 1。系数 $\beta_j$ 表示<strong>在其他预测变量保持不变时</strong>，$x_j$ 增加一个单位所对应的 $y$ 的平均变化量。“线性”指模型对系数是线性的。</p>
+<p><strong>最小二乘法</strong>　估计值 $\hat{\boldsymbol\beta}$ 应使残差平方和 $S=\|\mathbf y-X\boldsymbol\beta\|^2$ 最小。令梯度为零：</p>
+$$\nabla S=-2X^\top(\mathbf y-X\boldsymbol\beta)=\mathbf 0\;\Longrightarrow\;X^\top X\hat{\boldsymbol\beta}=X^\top\mathbf y$$
+<p>若 $X$ 列满秩，则有唯一解 $\hat{\boldsymbol\beta}=(X^\top X)^{-1}X^\top\mathbf y$。</p>
+<p><strong>例题</strong>　研究学习时间 $h$（小时）和睡眠时间 $s$（小时）对测验成绩 $y$ 的影响：</p>
+<p>| $h$ | $s$ | $y$ | |---|---|---| | 2 | 6 | 5 | | 6 | 6 | 9 | | 2 | 8 | 8 | | 6 | 8 | 14 |</p>
+<p>为简化计算，令 $x_1=(h-4)/2$，$x_2=s-7$。此时 $X$ 的各列两两正交，且 $X^\top X=4I$，因此：</p>
+$$\hat\beta_0=\tfrac{36}{4}=9,\quad \hat\beta_1=\tfrac{-5+9-8+14}{4}=2.5,\quad \hat\beta_2=\tfrac{-5-9+8+14}{4}=2$$
+<p>换回原变量，得</p>
+$$\hat y=-10+1.25h+2s$$
+<p>即睡眠时间固定时，多学 1 小时，预测成绩提高 1.25 分；学习时间固定时，多睡 1 小时，预测成绩提高 2 分。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>1. 预测</strong>　若 $h=5$，$s=7.5$，则 $\hat y=-10+6.25+15=11.25$。</p>
+<p><strong>2. 评估拟合</strong>　四个残差为 $\pm0.5$，故 $SSE=1$；总平方和 $SST=42$。于是</p>
+$$R^2=1-\frac{SSE}{SST}\approx0.976$$
+<p>加入任何变量都不会使 $R^2$ 下降，所以比较不同模型时应参考调整后的值：</p>
+$$R^2_{\text{adj}}=1-(1-R^2)\frac{n-1}{n-p-1}\approx0.929$$
+<p><strong>3. 检查局限</strong></p>
+<li><strong>外推风险</strong>：当 $h=0$、$s=0$ 时预测值为 $-10$，显然无意义。模型不应随意用于数据范围之外。</li>
+<li><strong>多重共线性</strong>：若两个预测变量高度相关，$X^\top X$ 接近奇异，系数估计会很不稳定。</li>
+<li><strong>因果推断</strong>：回归显示的是关联；没有随机实验或合理的混杂控制，不能断言因果。</li>
+<li><strong>模型假设</strong>：应画残差图，检查线性关系与等方差性；做显著性检验时，还需考虑误差的独立性与正态性。本例仅有 4 个观测值，只适合演示计算，不足以得出可靠结论。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

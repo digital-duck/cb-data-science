@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Series Model | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="time-series-model">Time Series Model</h2>
+<p><strong>定义</strong>　时间序列是按时间顺序记录的数据 $x_1, x_2, \dots, x_T$。<strong>时间序列模型</strong>是用来描述、逼近或预测这些数值的函数、算法或方法，常见形式为</p>
+$$x_t = f(t,\ x_{t-1},\ x_{t-2},\ \dots) + \varepsilon_t$$
+<p>其中 $f$ 表示可由时间或历史数据解释的规律，$\varepsilon_t$ 是无法解释的随机误差（通常假设均值为 0）。预测值记作 $\hat{x}_t$，残差为 $e_t = x_t - \hat{x}_t$。</p>
+<p>一个基本例子是<strong>一阶自回归模型</strong> AR(1)：</p>
+$$x_t = c + \varphi x_{t-1} + \varepsilon_t$$
+<p>当 $|\varphi|<1$ 时，序列可以是平稳的，长期均值为 $\mu = \dfrac{c}{1-\varphi}$。把递推式改写为 $x_t - \mu = \varphi(x_{t-1}-\mu) + \varepsilon_t$，对未来误差取期望并反复代入，可得向后 $h$ 步的预测公式：</p>
+$$\hat{x}_{T+h} = \mu + \varphi^h (x_T - \mu)$$
+<p>因此预测越远，结果越接近均值 $\mu$。</p>
+<p><strong>例题</strong>　序列 $10,\ 12,\ 13,\ 13.5,\ 13.75$ 服从无噪声的 AR(1) 模型，求参数并预测。</p>
+<li>用前三项列方程：$12 = c + 10\varphi$，$13 = c + 12\varphi$。</li>
+<li>解得 $\varphi = 0.5$，$c = 7$。用后两项检验，均成立。</li>
+<li>下一项为 $\hat{x}_6 = 7 + 0.5 \times 13.75 = 13.875$。</li>
+<li>长期均值为 $\mu = 7/(1-0.5) = 14$，序列逐步逼近 14。</li>
+<p>实际数据含有噪声，通常用最小二乘法估计参数，即选取使 $\sum_{t=2}^{T}(x_t - c - \varphi x_{t-1})^2$ 最小的 $c$ 和 $\varphi$。</p>
+<p><strong>解题应用：如何选择模型？</strong>　某商店连续 5 天的销量为 $20, 22, 21, 23, 22$。比较两个模型：</p>
+<li><strong>朴素模型</strong>：$\hat{x}_t = x_{t-1}$</li>
+<li><strong>移动平均模型</strong>：$\hat{x}_t = (x_{t-1}+x_{t-2})/2$</li>
+<p>评价指标采用均方误差 $\text{MSE} = \dfrac{1}{n}\sum e_t^2$。为保证公平，两者都在第 3 至第 5 天上比较。</p>
+<p>| 模型 | 预测值 | 残差 | MSE | |---|---|---|---| | 朴素 | $22,\ 21,\ 23$ | $-1,\ 2,\ -1$ | $2.00$ | | 移动平均 | $21,\ 21.5,\ 22$ | $0,\ 1.5,\ 0$ | $0.75$ |</p>
+<p>移动平均模型的误差更小，因此用它预测第 6 天：$\hat{x}_6 = (23+22)/2 = 22.5$。</p>
+<p><strong>解题要点</strong>：先画图观察趋势与周期，再提出候选模型、估计参数，最后比较预测误差。数据充足时，应留出最后一段不参与拟合，用来检验模型，避免把噪声当成规律（过拟合）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

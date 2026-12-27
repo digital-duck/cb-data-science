@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Version Control System | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="version-control-system">Version Control System</h2>
+<p><strong>版本控制系统</strong>是记录文件随时间变化的软件工具。它让你能查看历史、恢复旧版本，并让多人并行工作而不互相覆盖。Git 是<strong>分布式</strong>系统，每个开发者的本地仓库通常都包含完整历史；SVN 是<strong>集中式</strong>系统，历史主要保存在中央服务器上。</p>
+<p>核心概念有三个：</p>
+<li><strong>提交（commit）</strong>：项目在某一时刻的快照，附带作者、时间和说明。</li>
+<li><strong>分支（branch）</strong>：指向某个提交的可移动指针，用于隔离不同的开发任务。</li>
+<li><strong>合并（merge）</strong>：把不同分支上的修改整合起来。</li>
+<p>每个提交都指向它的父提交，合并提交有两个或更多父提交，因此整个历史构成一个<strong>有向无环图</strong>（DAG）。</p>
+<h3 id="示例-开发一个新功能">示例：开发一个新功能</h3>
+<p>你已写好计算平均分的 <code>score.py</code>，现在想添加中位数功能，同时保证原版本可用：</p>
+<pre><code>git init -b main
+git add score.py
+git commit -m "添加平均分函数"
+
+git switch -c median        # 创建并切换到新分支
+# ……编辑 score.py，加入中位数函数……
+git commit -am "添加中位数函数"
+
+git switch main
+git merge median            # 测试通过后合并</code></pre>
+<p>在合并之前，<code>main</code> 分支不受实验代码影响。</p>
+<h3 id="问题解决应用">问题解决应用</h3>
+<p><strong>问题一：合并冲突。</strong> 甲把某行改为 <code>PASS = 60</code>，乙在另一分支把同一行改为 <code>PASS = 70</code>。Git 无法判断谁正确，会标记冲突：</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+PASS = 60
+=======
+PASS = 70
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; yi-branch</code></pre>
+<p>解决步骤：先与队友确认正确的需求，再编辑文件并删除标记，运行测试，最后执行 <code>git add</code> 和 <code>git commit</code>。注意，没有冲突并不代表程序一定正确。</p>
+<p><strong>问题二：定位引入错误的提交。</strong> 旧版本正常，当前版本出错，中间有 $n = 100$ 个提交。逐个检查太慢，可以用二分查找：</p>
+<pre><code>git bisect start
+git bisect bad              # 当前版本有错
+git bisect good a1b2c3d     # 已知正常的提交（示例编号）</code></pre>
+<p>Git 会切换到区间中部的提交。你测试后输入 <code>git bisect good</code> 或 <code>git bisect bad</code>，每次大约排除一半候选。若历史是线性的，且错误一旦出现就持续存在，最多需要测试</p>
+$$\lceil \log_2 100 \rceil = 7$$
+<p>次。找到后用 <code>git bisect reset</code> 返回原处。</p>
+<p><strong>练习：</strong> 若有 $1000$ 个候选提交，最多需测试几次？（答案：$10$ 次，因为 $2^9 < 1000 \le 2^{10}$。）这也说明，小而独立的提交能让错误更容易定位和修复。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

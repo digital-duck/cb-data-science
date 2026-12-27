@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomy | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="autonomy">Autonomy</h2>
+<p><strong>定义</strong> <strong>自主权</strong>（autonomy）在数据隐私中指一种理想：个人能够控制有关其数据<strong>收集</strong>与<strong>使用</strong>的决定。它不只是"数据不泄露"，而是"由本人决定"。要实现它，通常需要同时满足四点：</p>
+<li><strong>知情</strong>：清楚知道收集什么、为什么收集、谁会使用。</li>
+<li><strong>选择</strong>：可以拒绝，且拒绝不会招致不合理的惩罚。</li>
+<li><strong>目的限定</strong>：为某一目的给出的同意，不能自动扩展到其他目的。</li>
+<li><strong>可撤回</strong>：改变主意后，能够停止使用并要求删除。</li>
+<p>自主权与<strong>保密性</strong>不同。一家公司即使把数据加密得滴水不漏，只要未经同意就拿它训练广告模型，仍然侵犯了自主权。</p>
+<p><strong>实例分析</strong> 某健身应用在注册时只有一个按钮："同意全部条款"。条款允许它记录步数和精确位置，并把位置数据卖给广告商。</p>
+<p>逐项检查：</p>
+<li>知情：条款冗长，出售位置的内容藏在第 12 页。<strong>不满足</strong></li>
+<li>选择：不同意出售位置，就无法计步。<strong>不满足</strong></li>
+<li>目的限定：计步与广告被捆绑在一起。<strong>不满足</strong></li>
+<li>可撤回：没有关闭或删除的入口。<strong>不满足</strong></li>
+<p>虽然用户点了"同意"，但这种同意只是形式上的。</p>
+<p><strong>解决问题：如何改进设计</strong> 思路是把每个目的拆开，默认关闭非必要项，并在每次使用数据前检查授权。</p>
+<pre><code>consent = {"计步": True, "广告": False}   # 非必要目的默认关闭
+
+def use_data(data, purpose):
+    if not consent.get(purpose, False):   # 未知目的一律拒绝
+        raise PermissionError(f"用户未授权：{purpose}")
+    return f"将{data}用于{purpose}"
+
+def withdraw(purpose):
+    consent[purpose] = False              # 随时可撤回</code></pre>
+<pre class="mermaid">flowchart TD
+    A[说明具体目的] --> B{用户是否同意}
+    B -->|否| C[不使用数据，核心功能照常]
+    B -->|是| D[仅用于该目的]
+    D --> E{用户是否撤回}
+    E -->|否| D
+    E -->|是| F[停止使用并删除]</pre>
+<p><em>图：尊重自主权的授权流程，涵盖同意、拒绝与撤回。</em></p>
+<p><strong>练习</strong> 一所学校为考勤收集了学生的人脸数据，后来想用它分析课堂专注度。这样做可以吗？</p>
+<p><strong>分析</strong>：不可以直接使用。新用途超出了原目的，学校应重新说明并征求同意（未成年人通常还需监护人同意），同时提供不影响成绩和正常上课的拒绝选项。还应注意师生之间的权力不对等：如果学生"不敢说不"，同意就并非真正自愿。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

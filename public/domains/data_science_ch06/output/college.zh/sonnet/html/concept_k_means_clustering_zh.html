@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Means Clustering | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-means-clustering">K Means Clustering</h2>
+<p><strong>定义</strong></p>
+<p>K均值聚类（k-means clustering）是一种无监督学习算法，把 $n$ 个数据点 $x_1,\dots,x_n\in\mathbb{R}^d$ 分成 $k$ 个簇 $C_1,\dots,C_k$，目标是最小化簇内平方和：</p>
+$$J=\sum_{j=1}^{k}\sum_{x_i\in C_j}\lVert x_i-\mu_j\rVert^2$$
+<p>其中 $\mu_j$ 是簇 $C_j$ 的质心。算法先选定 $k$ 个初始质心，然后交替执行两步，直到分配不再变化：</p>
+<li><strong>分配</strong>：把每个点归入距离最近的质心所在的簇。</li>
+<li><strong>更新</strong>：令 $\mu_j=\frac{1}{|C_j|}\sum_{x_i\in C_j}x_i$。</li>
+<p><strong>为什么一定会停止？</strong> 分配步骤在质心固定时不会使 $J$ 增大；更新步骤中，均值恰好使簇内平方和最小。因此 $J$ 单调不增。又因划分方式只有有限种，只要平局按固定规则处理，算法必在有限步内收敛。但收敛结果只保证是<strong>局部最优</strong>，未必是全局最优。每轮时间复杂度为 $O(nkd)$。</p>
+<p><strong>例题</strong></p>
+<p>数据为 $\{1,2,4,9,10,12\}$，$k=2$，初始质心取 $1$ 和 $2$。</p>
+<p>| 轮次 | 簇 $C_1$ | 簇 $C_2$ | 新质心 | |---|---|---|---| | 1 | $\{1\}$ | $\{2,4,9,10,12\}$ | $1,\ 7.4$ | | 2 | $\{1,2,4\}$ | $\{9,10,12\}$ | $7/3,\ 31/3$ | | 3 | $\{1,2,4\}$ | $\{9,10,12\}$ | 不变，停止 |</p>
+<p>最终 $J=\frac{14}{3}+\frac{14}{3}=\frac{28}{3}\approx 9.33$。</p>
+<p><strong>解题应用：初始值陷阱</strong></p>
+<p>矩形的四个顶点为 $(0,0),(0,1),(4,0),(4,1)$，取 $k=2$。</p>
+<li>若初始质心为 $(2,0)$ 和 $(2,1)$，点会按上下分组。质心更新后保持原位，算法立即停止，此时 $J=4\times 2^2=16$。</li>
+<li>若按左右分组，质心为 $(0,0.5)$ 和 $(4,0.5)$，则 $J=4\times 0.5^2=1$。</li>
+<p>可见“已经收敛”不等于“结果最好”。实践中应当：</p>
+<li>用多组初始值运行，保留 $J$ 最小的结果；</li>
+<li>使用 <strong>k-means++</strong>，以正比于“到最近已选质心距离平方”的概率挑选下一个初始质心；</li>
+<li>先对特征做标准化，避免量纲大的变量主导距离；</li>
+<li>用“肘部法”选择 $k$：绘制 $J$ 随 $k$ 变化的曲线，寻找下降明显放缓的拐点。不能只追求最小的 $J$，因为 $k=n$ 时 $J=0$，却毫无意义。</li>
+<p><strong>自测</strong>：在例题中改用初始质心 $10$ 和 $12$，写出每轮分配，并检验是否得到相同的最终划分。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

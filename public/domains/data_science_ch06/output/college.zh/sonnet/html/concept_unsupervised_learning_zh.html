@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsupervised Learning | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="无监督学习">无监督学习</h2>
+<h3 id="定义">定义</h3>
+<p><strong>无监督学习</strong>是从无标签数据 $\{x_1,\dots,x_n\}$ 中发现内在结构的机器学习方法。数据中没有"正确答案" $y_i$，算法只能依据样本之间的相似性或分布规律进行归纳。常见任务包括聚类、降维和密度估计。</p>
+<p>以聚类中的 <strong>K均值</strong>为例。它把数据分成 $k$ 个簇 $C_1,\dots,C_k$，目标是最小化簇内平方和：</p>
+$$J=\sum_{j=1}^{k}\sum_{x_i\in C_j}\lVert x_i-\mu_j\rVert^2$$
+<p>算法交替执行两步：</p>
+<li><strong>分配</strong>：把每个点归入最近的中心 $\mu_j$。</li>
+<li><strong>更新</strong>：把每个中心改为本簇均值。</li>
+<p><strong>收敛性</strong>：分配步骤为每个点选取最近中心，因此 $J$ 不会增大；均值又恰好使簇内平方和最小，所以更新步骤也不会使 $J$ 增大。划分方式只有有限种，只要平局时按固定规则处理，算法必在有限步内停止。但它只保证<strong>局部最优</strong>，结果依赖初始中心。</p>
+<h3 id="例题">例题</h3>
+<p>对数据 $\{1,2,4,10,11,12\}$ 做 $k=2$ 聚类，初始中心为 $1$ 和 $2$。</p>
+<p>| 轮次 | 簇 1 | 簇 2 | 新中心 | |---|---|---|---| | 1 | $\{1\}$ | $\{2,4,10,11,12\}$ | $1,\ 7.8$ | | 2 | $\{1,2,4\}$ | $\{10,11,12\}$ | $7/3,\ 11$ | | 3 | $\{1,2,4\}$ | $\{10,11,12\}$ | 不变，停止 |</p>
+<p>最终 $J=\dfrac{14}{3}+2=\dfrac{20}{3}\approx 6.67$。</p>
+<h3 id="解题应用-如何选择-k">解题应用：如何选择 $k$？</h3>
+<p>没有标签，就不能用准确率来挑选 $k$。一种常用办法是<strong>肘部法则</strong>：比较不同 $k$ 下的最小 $J$。对上述数据：</p>
+<p>| $k$ | 1 | 2 | 3 | |---|---|---|---| | 最小 $J$ | $119.33$ | $6.67$ | $2.50$ |</p>
+<p>从 $k=1$ 到 $2$，$J$ 骤降约 $112.7$；从 $2$ 到 $3$，仅下降约 $4.2$。拐点出现在 $k=2$，故选 $2$。注意不能直接取使 $J$ 最小的 $k$：当 $k=n$ 时 $J=0$，但每个点自成一簇，毫无归纳意义。</p>
+<p><strong>实战提示</strong>：</p>
+<li>各特征量纲不同时（如年收入与年龄），应先标准化，否则数值大的特征会主导距离。</li>
+<li>应尝试多组初始中心，保留 $J$ 最小的结果。</li>
+<li>设数据维度为 $d$、迭代 $I$ 轮，时间复杂度为 $O(nkdI)$。</li>
+<li>K均值偏好大小相近的球状簇；对环形或月牙形数据，应考虑其他方法。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

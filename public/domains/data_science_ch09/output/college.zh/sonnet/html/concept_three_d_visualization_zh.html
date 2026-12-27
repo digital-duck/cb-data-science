@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three D Visualization | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="three-d-visualization">Three D Visualization</h2>
+<p><strong>三维可视化</strong>是用三条互相垂直的坐标轴（$x$、$y$、$z$）展示数据的方法：每条观测记录对应空间中的一个点 $(x_i,y_i,z_i)$，从而揭示三个变量之间的空间关系、聚类与模式。两点间的欧氏距离为</p>
+$$d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$$
+<p>屏幕是二维的，所以任何三维图最终都要经过<strong>投影</strong>。例如，沿 $z$ 轴俯视就是映射 $(x,y,z)\mapsto(x,y)$，深度信息随之丢失。因此，读图时应旋转视角，或对照多个投影。</p>
+<h3 id="例题-投影会误导判断">例题：投影会误导判断</h3>
+<p>已知 $A(1,2,1)$、$B(2,3,13)$、$C(6,6,2)$，问：哪个点离 $A$ 更近？</p>
+<p><strong>俯视图（只看 $x,y$）：</strong></p>
+$$d_{AB}=\sqrt{1^2+1^2}\approx1.41,\qquad d_{AC}=\sqrt{5^2+4^2}\approx6.40$$
+<p>看起来 $B$ 更近。</p>
+<p><strong>三维空间：</strong></p>
+$$d_{AB}=\sqrt{1+1+12^2}\approx12.08,\qquad d_{AC}=\sqrt{25+16+1}\approx6.48$$
+<p>实际上 $C$ 更近。结论：投影图中相邻的点，在原空间中可能相距很远。</p>
+<h3 id="解题应用-寻找能分开两类数据的视角">解题应用：寻找能分开两类数据的视角</h3>
+<p>两类样本如下：</p>
+<li>甲类：$(2,0,0),\ (0,2,0),\ (0,0,2)$</li>
+<li>乙类：$(2,2,0),\ (2,0,2),\ (0,2,2)$</li>
+<p><strong>第一步：检查二维投影。</strong> 在 $xy$ 平面上，两类都包含 $(2,0)$ 和 $(0,2)$，出现重叠。由对称性可知，$xz$、$yz$ 平面也是如此。</p>
+<p><strong>第二步：寻找三维结构。</strong> 甲类都满足 $x+y+z=2$，乙类都满足 $x+y+z=4$。因此平面 $x+y+z=3$ 可以将两类完全分开。</p>
+<p><strong>第三步：选择视角。</strong> 该平面的单位法向量为 $\mathbf{n}=\frac{1}{\sqrt3}(1,1,1)$。沿平行于该平面的方向观察，并把 $\mathbf{n}$ 方向作为屏幕横轴，每个点的横坐标就是</p>
+$$u=\frac{x+y+z}{\sqrt3}$$
+<p>甲类 $u\approx1.15$，乙类 $u\approx2.31$，两类清晰分离。</p>
+<p><strong>实践要点：</strong></p>
+<li>若三个变量的单位或量级不同，计算距离前应先标准化，例如 $z=\frac{x-\mu}{\sigma}$。</li>
+<li>点很密集时会互相遮挡，可使用透明度、旋转交互或二维切片。</li>
+<li>发现“聚类”后，要用距离或分离平面做定量验证，不能只凭某一个视角下结论。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forecasting | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="forecasting">Forecasting</h2>
+<p><strong>定义</strong> 预测（forecasting）是利用时间序列的历史观测 $y_1,\dots,y_T$，推断未来值 $y_{T+h}$，其中 $h\ge 1$ 称为预测步长。记预测值为 $\hat y_{T+h\mid T}$，下标表示“只用到时刻 $T$ 为止的信息”。</p>
+<p>什么样的预测最好？若以均方误差为标准，答案是条件期望。令 $\mu=E[y_{T+h}\mid y_1,\dots,y_T]$，则对任何只依赖历史数据的预测值 $f$，有</p>
+$$E\big[(y_{T+h}-f)^2\mid y_1,\dots,y_T\big]=\operatorname{Var}(y_{T+h}\mid y_1,\dots,y_T)+(\mu-f)^2$$
+<p>第一项是无法消除的随机性，第二项在 $f=\mu$ 时为零。实际中 $\mu$ 未知，需要用模型去估计它。</p>
+<p><strong>例题</strong> 某商店前 5 个月的销量为 $10, 12, 13, 15, 16$。数据持续上升，可拟合线性趋势 $y_t=a+bt+\varepsilon_t$。由最小二乘法，其中 $\bar t=3$，$\bar y=13.2$：</p>
+$$b=\frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2}=\frac{15}{10}=1.5,\qquad a=\bar y-b\bar t=8.7$$
+<p>因此第 6 个月的预测值为 $\hat y_{6\mid 5}=8.7+1.5\times 6=17.7$。</p>
+<p><strong>解题应用：如何选择模型？</strong> 不能只看模型对已有数据拟合得多好，还要检验它预测“未见过”的数据的能力。把前 3 个月作为训练集，后 2 个月作为测试集，比较两种方法。</p>
+<li><strong>线性趋势</strong>：用前 3 个月拟合得 $\hat y_t=\tfrac{26}{3}+1.5t$，对第 4、5 个月的预测约为 $14.67$ 和 $16.17$。</li>
+<li><strong>简单指数平滑</strong>：递推式为 $\ell_t=\alpha y_t+(1-\alpha)\ell_{t-1}$。取 $\alpha=0.5$、$\ell_1=y_1$，得 $\ell_2=11$，$\ell_3=12$。它对所有未来时刻都预测为 $12$。</li>
+<p>用平均绝对误差 $\text{MAE}=\frac1n\sum|y_t-\hat y_t|$ 评价：</p>
+<p>| 方法 | 第 4 个月误差 | 第 5 个月误差 | MAE | |---|---|---|---| | 线性趋势 | $0.33$ | $0.17$ | $0.25$ | | 指数平滑 | $3$ | $4$ | $3.5$ |</p>
+<p>线性趋势明显更优。原因在于简单指数平滑假设序列没有趋势，面对上升数据会系统性地低估。</p>
+<p><strong>要点</strong> 解预测题时，先画图识别趋势与季节性，再选模型，最后用留出数据检验。预测步长越长，不确定性通常越大，外推结果也应更谨慎地对待。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

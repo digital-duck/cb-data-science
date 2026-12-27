@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weighted Moving Average | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weighted-moving-average">Weighted Moving Average</h2>
+<p><strong>加权移动平均</strong>（Weighted Moving Average, WMA）是对时间序列中最近的 $n$ 项赋予不同权重后求平均。记第 $t$ 期的数据为 $x_t$，往前第 $i$ 期的权重为 $w_i \ge 0$，则</p>
+$$\text{WMA}_t=\frac{\sum_{i=0}^{n-1} w_i\,x_{t-i}}{\sum_{i=0}^{n-1} w_i}$$
+<p>通常让越新的数据权重越大，使平均值对近期变化更敏感。若所有权重相等，它就退化为<strong>简单移动平均</strong>（SMA）。当权重之和为 $1$ 时，分母可以省略。</p>
+<h3 id="例题演算">例题演算</h3>
+<p>某商品连续五天的销量为 $20, 22, 27, 25, 31$。取 $n=3$，权重从新到旧为 $3, 2, 1$（权重和为 $6$）：</p>
+<p>| 天数 | 计算 | WMA | |---|---|---| | 3 | $(3\times27+2\times22+1\times20)/6$ | $24.17$ | | 4 | $(3\times25+2\times27+1\times22)/6$ | $25.17$ | | 5 | $(3\times31+2\times25+1\times27)/6$ | $28.33$ |</p>
+<p>第 5 天的 SMA 为 $(31+25+27)/3 \approx 27.67$。WMA 更接近最新值 $31$，反应更快。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：预测与反推。</strong> 某店前三个月的需求为 $100, 120, 130$，权重从新到旧为 $0.5, 0.3, 0.2$。第 4 个月的预测值为</p>
+$$F_4=0.5(130)+0.3(120)+0.2(100)=121$$
+<p>若希望第 5 个月的预测值至少为 $130$，第 4 个月的实际需求 $x_4$ 应是多少？</p>
+$$0.5x_4+0.3(130)+0.2(120)\ge130 \;\Rightarrow\; x_4\ge134$$
+<p><strong>问题二：滞后有多大？</strong> 设数据呈线性趋势 $x_t=a+bt$。代入定义可得</p>
+$$\text{WMA}_t=\frac{\sum w_i\,[a+b(t-i)]}{\sum w_i}=x_t-bL,\qquad L=\frac{\sum i\,w_i}{\sum w_i}$$
+<p>其中 $L$ 是以期数计的<strong>滞后量</strong>，即权重的“重心”距当前有多远。</p>
+<li>权重 $3,2,1$：$L=(0\cdot3+1\cdot2+2\cdot1)/6=2/3$</li>
+<li>等权重（$n=3$）：$L=(0+1+2)/3=1$</li>
+<p>因此，当销量每期稳定增加 $b=6$ 时，WMA 比实际值低 $4$，SMA 则低 $6$。</p>
+<p><strong>解题要点：</strong> 先确认权重与数据的对应顺序，再检查权重和是否为 $1$。选择权重时需要权衡：权重越集中于近期，滞后越小，但结果也越容易受随机波动影响。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

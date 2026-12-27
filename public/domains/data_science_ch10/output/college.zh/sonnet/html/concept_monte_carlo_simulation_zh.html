@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monte Carlo Simulation | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="monte-carlo-simulation">Monte Carlo Simulation</h2>
+<p><strong>蒙特卡洛模拟</strong>（Monte Carlo simulation）是用随机抽样估计不确定结果的方法：为输入变量指定概率分布，反复抽样，代入模型 $Y=g(X)$，再用大量输出的统计量描述结果的可能性。</p>
+<p>要估计 $\theta=E[g(X)]$，抽取独立同分布样本 $X_1,\dots,X_N$，计算</p>
+$$\hat\theta_N=\frac1N\sum_{i=1}^N g(X_i)$$
+<p><strong>理论依据</strong>：若 $E|g(X)|<\infty$，<strong>大数定律</strong>保证 $\hat\theta_N\to\theta$（几乎必然）。若方差 $\sigma^2$ 有限，<strong>中心极限定理</strong>给出</p>
+$$\sqrt N(\hat\theta_N-\theta)\xrightarrow{d}\mathcal N(0,\sigma^2)$$
+<p>因此典型误差约为 $\sigma/\sqrt N$：精度提高10倍，样本量需增加100倍。这一收敛速率不依赖输入维数。</p>
+<h3 id="例题">例题</h3>
+<p>某产品售价10元，固定成本3000元。销量 $Q\sim\mathcal N(1000,100^2)$，单位成本 $C\sim U(4,8)$，两者独立。利润为</p>
+$$Y=Q(10-C)-3000$$
+<p>求亏损概率 $P(Y<0)$。</p>
+<p>手算两次抽样：$(Q,C)=(1050,5)$ 时 $Y=2250$；$(900,7.5)$ 时 $Y=-750$。大量重复交给计算机：</p>
+<pre><code>import numpy as np
+rng = np.random.default_rng(1)
+N = 100_000
+Q = rng.normal(1000, 100, N)
+C = rng.uniform(4, 8, N)
+Y = Q * (10 - C) - 3000
+print(Y.mean(), (Y &lt; 0).mean())</code></pre>
+<p>输出应接近理论值：平均利润1000元，亏损概率约0.258。可见平均盈利的项目，仍约有四分之一的可能亏损。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：需要抽样多少次</strong>，才能以95%置信度使亏损概率的误差不超过0.005？</p>
+<p>亏损指示变量的方差为 $p(1-p)$。先用小规模试算得 $p\approx0.258$，再令</p>
+$$1.96\sqrt{\frac{p(1-p)}{N}}\le0.005\;\Rightarrow\;N\ge 29{,}417$$
+<p><strong>问题二：应优先控制哪个风险因素？</strong></p>
+<p>做敏感性分析：每次将一个输入固定在均值，观察 $\operatorname{Var}(Y)$ 的变化。理论值如下：</p>
+<p>| 情形 | 利润方差 | 方差减少 | |---|---|---| | 两者都随机 | $1.507\times10^6$ | — | | 固定 $C=6$ | $0.160\times10^6$ | 约89% | | 固定 $Q=1000$ | $1.333\times10^6$ | 约12% |</p>
+<p>结论：单位成本是主要风险来源，应优先锁定供货价格。（两项百分比之和超过100%，是因为 $Q$ 与 $C$ 在模型中相乘，存在交互作用。）</p>
+<p><strong>注意</strong>：增加 $N$ 只能减小抽样误差，无法修正错误的分布假设或遗漏的变量相关性。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

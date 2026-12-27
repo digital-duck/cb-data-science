@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Moving Average | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="simple-moving-average">Simple Moving Average</h2>
+<h3 id="定义">定义</h3>
+<p><strong>简单移动平均</strong>（Simple Moving Average, SMA）是时间序列中最近 $k$ 个连续观测值的算术平均。设序列为 $x_1, x_2, \dots, x_n$，窗口长度为 $k$，则当 $t \ge k$ 时：</p>
+$$\text{SMA}_t=\frac{1}{k}\sum_{i=0}^{k-1}x_{t-i}$$
+<p>时间每前进一步，窗口就纳入一个新值、移出一个最旧的值，由此得到递推式：</p>
+$$\text{SMA}_t=\text{SMA}_{t-1}+\frac{x_t-x_{t-k}}{k}\qquad (t>k)$$
+<p>因此每步只需 $O(1)$ 时间，处理整个序列只需 $O(n)$；若每个窗口都重新求和，则需 $O(nk)$。</p>
+<h3 id="例题">例题</h3>
+<p>某商店 6 天的销量为 $10, 12, 11, 15, 14, 18$，取 $k=3$。</p>
+<p>首个平均值为 $\text{SMA}_3=(10+12+11)/3=11$。之后使用递推式：</p>
+<li>$\text{SMA}_4=11+(15-10)/3\approx 12.67$</li>
+<li>$\text{SMA}_5\approx 12.67+(14-12)/3\approx 13.33$</li>
+<li>$\text{SMA}_6\approx 13.33+(18-11)/3\approx 15.67$</li>
+<p>原始数据有涨有落，而平均序列稳定上升，趋势更加清晰。</p>
+<h3 id="解题应用-如何选择窗口长度">解题应用：如何选择窗口长度</h3>
+<p>窗口越大，曲线越平滑，但反应越迟缓。下面两个性质可以量化这一权衡。</p>
+<p><strong>噪声抑制：</strong> 若噪声相互独立且方差均为 $\sigma^2$，则平均后的噪声方差为</p>
+$$\operatorname{Var}\left(\frac1k\sum_{i=0}^{k-1}\varepsilon_{t-i}\right)=\frac{\sigma^2}{k}$$
+<p><strong>滞后：</strong> 对线性趋势 $x_t=a+bt$，有</p>
+$$\text{SMA}_t=a+b\left(t-\frac{k-1}{2}\right)=x_t-\frac{b(k-1)}{2}$$
+<p>即平均值比当前趋势落后 $(k-1)/2$ 个时间步。</p>
+<p><strong>问题：</strong> 销量每天的趋势增量为 $b=2$，噪声标准差 $\sigma=6$。要求平滑后噪声标准差不超过 $3$，且滞后造成的偏差不超过 $4$。应取多大的 $k$？</p>
+<p><strong>解：</strong></p>
+<li>噪声条件：$6/\sqrt{k}\le 3$，得 $k\ge 4$。</li>
+<li>滞后条件：$2(k-1)/2\le 4$，得 $k\le 5$。</li>
+<p>所以可取 $k=4$ 或 $5$：前者反应更快，后者更平滑。</p>
+<p><strong>提示：</strong> 若数据有固定周期（如以 7 天为周期），取 $k$ 等于周期长度，可使每个窗口恰好覆盖一个完整周期，从而消除严格重复的周期波动。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

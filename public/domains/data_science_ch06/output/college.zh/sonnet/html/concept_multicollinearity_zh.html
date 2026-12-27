@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multicollinearity | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="multicollinearity-多重共线性">Multicollinearity（多重共线性）</h2>
+<p><strong>定义</strong>：多重共线性是指回归模型中两个或多个自变量高度相关。模型因此难以分清各个变量对因变量 $y$ 的单独贡献。</p>
+<p>衡量它的常用指标是<strong>方差膨胀因子</strong>：</p>
+$$\mathrm{VIF}_j=\frac{1}{1-R_j^2}$$
+<p>其中 $R_j^2$ 是用其余所有自变量对 $x_j$ 做回归得到的决定系数。在带截距的普通最小二乘模型及经典假设下：</p>
+$$\mathrm{Var}(\hat\beta_j)=\frac{\sigma^2}{\sum_i (x_{ij}-\bar x_j)^2}\cdot \mathrm{VIF}_j$$
+<p>因此，$R_j^2$ 越接近 1，系数估计越不稳定。若 $R_j^2=1$（<strong>完全共线性</strong>），则 $X^\top X$ 不可逆，系数没有唯一解。经验上，$\mathrm{VIF}>5$ 或 $10$ 时应当警惕。</p>
+<h3 id="例题">例题</h3>
+<p>用“建筑面积”和“房间数”预测房价，两者的相关系数 $r=0.95$。求 VIF，并解释其含义。</p>
+<p><strong>解</strong>：只有两个自变量时，$R_j^2=r^2=0.9025$，所以</p>
+$$\mathrm{VIF}=\frac{1}{1-0.9025}\approx 10.26$$
+<p>标准误是两变量不相关时的 $\sqrt{10.26}\approx 3.20$ 倍（其他条件相同）。置信区间明显变宽，某个系数可能看似“不显著”，甚至符号与常识相反。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：拟合 $y=\beta_0+\beta_1x+\beta_2x^2$，数据为 $x=1,2,3,4,5$。是否存在共线性？如何缓解？</p>
+<p><strong>第一步：诊断。</strong> 计算 $x$ 与 $x^2$ 的相关系数：</p>
+$$r=\frac{60}{\sqrt{10\times 374}}\approx 0.981,\qquad \mathrm{VIF}=\frac{1}{1-r^2}\approx 26.7$$
+<p>共线性很严重。</p>
+<p><strong>第二步：中心化。</strong> 令 $u=x-3$，则 $u=-2,-1,0,1,2$，$u^2=4,1,0,1,4$。由于 $\sum u(u^2-2)=0$，两者相关系数为 0，$\mathrm{VIF}=1$。</p>
+<p><strong>第三步：解释。</strong> 中心化后的模型与原模型预测值完全相同，二次项系数也不变。改变的是一次项的含义：它现在表示 $x=3$ 处的斜率。</p>
+<p><strong>应对策略小结</strong>：</p>
+<li><strong>只关心预测</strong>：若新数据保持相同的相关结构，共线性通常影响不大。</li>
+<li><strong>需要解释单个系数</strong>：可删除冗余变量、合并变量、收集更多数据，或使用岭回归（引入少量偏差以降低方差）。</li>
+<li><strong>注意</strong>：删除真正重要的变量会造成遗漏变量偏差，不能只凭 VIF 机械删减。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

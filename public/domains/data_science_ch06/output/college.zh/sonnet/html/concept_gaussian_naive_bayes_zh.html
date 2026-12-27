@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaussian Naive Bayes | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="gaussian-naive-bayes">Gaussian Naive Bayes</h2>
+<p><strong>高斯朴素贝叶斯</strong>（Gaussian Naive Bayes）是处理连续特征的分类器。它有两个假设：给定类别 $c$ 时，各特征<strong>条件独立</strong>；每个特征服从<strong>正态分布</strong>：</p>
+$$p(x_j\mid c)=\frac{1}{\sqrt{2\pi\sigma_{jc}^2}}\exp\!\left(-\frac{(x_j-\mu_{jc})^2}{2\sigma_{jc}^2}\right)$$
+<p>由贝叶斯定理和独立性假设，预测类别为：</p>
+$$\hat{c}=\arg\max_c\; P(c)\prod_{j=1}^{d}p(x_j\mid c)$$
+<p><strong>训练</strong>只需对每个类别统计先验 $P(c)$（该类样本占比），以及每个特征的均值 $\mu_{jc}$ 和方差 $\sigma_{jc}^2$。</p>
+<h3 id="例题">例题</h3>
+<p>根据重量区分苹果与梨：</p>
+<p>| 类别 | 先验 | 重量均值（克） | 标准差（克） | |---|---|---|---| | 苹果 | 0.6 | 150 | 10 | | 梨 | 0.4 | 180 | 20 |</p>
+<p>一个水果重 165 克，它是哪一类？</p>
+<p><strong>第一步</strong>，计算似然：</p>
+<li>苹果：$p(165\mid\text{苹果})\approx 0.01295$</li>
+<li>梨：$p(165\mid\text{梨})\approx 0.01506$</li>
+<p><strong>第二步</strong>，乘以先验：</p>
+<li>苹果：$0.6\times0.01295=0.00777$</li>
+<li>梨：$0.4\times0.01506=0.00602$</li>
+<p><strong>第三步</strong>，归一化：$P(\text{苹果}\mid 165)=\dfrac{0.00777}{0.00777+0.00602}\approx 0.563$，故判为<strong>苹果</strong>。注意梨的似然更高，是先验扭转了结果。</p>
+<h3 id="解题应用-加入第二个特征">解题应用：加入第二个特征</h3>
+<p>又测得该水果直径为 8 厘米。已知苹果直径 $\mu=7,\sigma=0.5$；梨 $\mu=8,\sigma=1$。</p>
+<p>两类的直径似然分别约为 $0.108$ 和 $0.399$。由条件独立性，直接与之前的得分相乘：</p>
+<li>苹果：$0.00777\times0.108\approx0.00084$</li>
+<li>梨：$0.00602\times0.399\approx0.00240$</li>
+<p>此时 $P(\text{梨}\mid x)\approx 0.74$，判断<strong>翻转为梨</strong>。</p>
+<h3 id="实践要点">实践要点</h3>
+<li><strong>使用对数</strong>：特征很多时，连乘会导致数值下溢，应比较</li>
+$$\log P(c)+\sum_j\log p(x_j\mid c)$$
+<li><strong>决策边界</strong>：若每个特征在各类别中方差相同，平方项相互抵消，边界是线性的；否则一般是二次的。</li>
+<li><strong>检查假设</strong>：明显偏态的数据可先做对数变换。高度相关的特征会被重复计算证据，使后验概率过于自信。</li>
+<li><strong>零方差</strong>：若某特征在某类中取值恒定，密度公式无法计算，通常给方差加一个很小的平滑项。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

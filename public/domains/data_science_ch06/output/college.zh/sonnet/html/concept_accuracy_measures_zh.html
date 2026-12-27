@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accuracy Measures | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="accuracy-measures">Accuracy Measures</h2>
+<p><strong>定义</strong></p>
+<p>评价分类模型时，先选定一个"正类"（通常是我们要找的对象，如患病、垃圾邮件），再把预测结果与真实标签对照，得到<strong>混淆矩阵</strong>：</p>
+<p>| | 预测为正 | 预测为负 | |---|---|---| | <strong>实际为正</strong> | $TP$（真正例） | $FN$（假负例，漏报） | | <strong>实际为负</strong> | $FP$（假正例，误报） | $TN$（真负例） |</p>
+<p>四个核心指标为：</p>
+$$\text{准确率 Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}$$
+$$\text{精确率 } P=\frac{TP}{TP+FP},\qquad \text{召回率 } R=\frac{TP}{TP+FN}$$
+$$F_1=\frac{2PR}{P+R}=\frac{2TP}{2TP+FP+FN}$$
+<p>精确率回答"报为正的样本中有多少是对的"，召回率回答"真正的正样本找到了多少"。$F_1$ 是两者的调和平均数，只要其中一个很低，$F_1$ 就会被明显拉低。</p>
+<p><strong>例题</strong></p>
+<p>某疾病筛查共 1000 人，其中 50 人患病。模型 A 的结果为 $TP=40$，$FN=10$，$FP=30$，$TN=920$。</p>
+<li>准确率：$(40+920)/1000=96.0\%$</li>
+<li>精确率：$40/70\approx 57.1\%$</li>
+<li>召回率：$40/50=80.0\%$</li>
+<li>$F_1$：$80/120\approx 0.667$</li>
+<p>注意：一个把所有人都判为"健康"的模型，准确率也有 $950/1000=95\%$，召回率却是 $0$（精确率为 $0/0$，无定义）。因此在<strong>类别不平衡</strong>时，不能只看准确率。</p>
+<p><strong>解题应用：如何选择模型？</strong></p>
+<p>降低模型 A 的判定阈值，得到模型 B：$TP=48$，$FN=2$，$FP=120$，$TN=830$。假设漏诊一人的代价为 500 元，误报一人（需复查）的代价为 20 元，应选哪个？</p>
+<p><strong>第一步：计算指标。</strong> B 的准确率为 $87.8\%$，精确率 $\approx 28.6\%$，召回率 $96\%$，$F_1\approx 0.440$。</p>
+<p><strong>第二步：计算总代价</strong> $C=500\cdot FN+20\cdot FP$。</p>
+$$C_A=500(10)+20(30)=5600$$
+$$C_B=500(2)+20(120)=3400$$
+<p><strong>第三步：作出决策。</strong> 尽管 B 的准确率和 $F_1$ 都低于 A，它的总代价却更小，应选 B。</p>
+<p><strong>解题要点：</strong> 先明确正类，再列混淆矩阵，最后根据错误的实际后果选指标。漏报代价高时重视召回率；误报代价高时重视精确率；需要兼顾两者时可用 $F_1$；若代价可以量化，直接比较总代价最可靠。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

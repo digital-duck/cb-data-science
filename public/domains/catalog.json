@@ -1560,6 +1560,12 @@
         "file": "output/college.zh/sonnet/html/book_python_statistical_computing_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "residual",
+        "file": "output/college.zh/sonnet/html/book_residual_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -1949,6 +1955,13 @@
         "language": "zh"
       },
       {
+        "name": "p_value_zh",
+        "label": "P Value Zh",
+        "file": "output/college.zh/sonnet/html/concept_p_value_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "point_estimate",
         "label": "Point Estimate",
         "file": "output/core.en/sonnet/html/concept_point_estimate.html",
@@ -2015,6 +2028,13 @@
         "name": "python_statistical_computing_zh",
         "label": "Python Statistical Computing Zh",
         "file": "output/college.zh/sonnet/html/concept_python_statistical_computing_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "residual_zh",
+        "label": "Residual Zh",
+        "file": "output/college.zh/sonnet/html/concept_residual_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2281,6 +2301,42 @@
         "file": "output/college.zh/sonnet/html/book_augmented_dickey_fuller_test_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "period",
+        "file": "output/college.zh/sonnet/html/book_period_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "autocorrelation_function",
+        "file": "output/college.zh/sonnet/html/book_autocorrelation_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "residuals",
+        "file": "output/college.zh/sonnet/html/book_residuals_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "symmetric_mean_absolute_percentage_error",
+        "file": "output/college.zh/sonnet/html/book_symmetric_mean_absolute_percentage_error_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "exponential_moving_average",
+        "file": "output/college.zh/sonnet/html/book_exponential_moving_average_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "prediction_interval",
+        "file": "output/college.zh/sonnet/html/book_prediction_interval_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -2351,6 +2407,20 @@
         "name": "augmented_dickey_fuller_test_zh",
         "label": "Augmented Dickey Fuller Test Zh",
         "file": "output/college.zh/sonnet/html/concept_augmented_dickey_fuller_test_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "autocorrelation_function_zh",
+        "label": "Autocorrelation Function Zh",
+        "file": "output/college.zh/sonnet/html/concept_autocorrelation_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "autocorrelation_zh",
+        "label": "Autocorrelation Zh",
+        "file": "output/college.zh/sonnet/html/concept_autocorrelation_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2495,6 +2565,13 @@
         "language": "zh"
       },
       {
+        "name": "exponential_moving_average_zh",
+        "label": "Exponential Moving Average Zh",
+        "file": "output/college.zh/sonnet/html/concept_exponential_moving_average_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "forecasting",
         "label": "Forecasting",
         "file": "output/research.en/sonnet/html/concept_forecasting.html",
@@ -2521,6 +2598,13 @@
         "file": "output/college.en/sonnet/html/concept_forecasting.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "forecasting_zh",
+        "label": "Forecasting Zh",
+        "file": "output/college.zh/sonnet/html/concept_forecasting_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "integrative_component",
@@ -2619,6 +2703,20 @@
         "file": "output/college.en/sonnet/html/concept_linear_regression_forecasting.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "mean_absolute_percentage_error_zh",
+        "label": "Mean Absolute Percentage Error Zh",
+        "file": "output/college.zh/sonnet/html/concept_mean_absolute_percentage_error_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "measures_of_error_zh",
+        "label": "Measures Of Error Zh",
+        "file": "output/college.zh/sonnet/html/concept_measures_of_error_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "moving_average_model",
@@ -2726,6 +2824,27 @@
         "language": "en"
       },
       {
+        "name": "period_zh",
+        "label": "Period Zh",
+        "file": "output/college.zh/sonnet/html/concept_period_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "prediction_interval_zh",
+        "label": "Prediction Interval Zh",
+        "file": "output/college.zh/sonnet/html/concept_prediction_interval_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "residuals_zh",
+        "label": "Residuals Zh",
+        "file": "output/college.zh/sonnet/html/concept_residuals_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "seasonal_component",
         "label": "Seasonal Component",
         "file": "output/research.en/sonnet/html/concept_seasonal_component.html",
@@ -2824,6 +2943,13 @@
         "language": "zh"
       },
       {
+        "name": "simple_moving_average_zh",
+        "label": "Simple Moving Average Zh",
+        "file": "output/college.zh/sonnet/html/concept_simple_moving_average_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "stationary",
         "label": "Stationary",
         "file": "output/research.en/sonnet/html/concept_stationary.html",
@@ -2855,6 +2981,13 @@
         "name": "stationary_zh",
         "label": "Stationary Zh",
         "file": "output/college.zh/sonnet/html/concept_stationary_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "symmetric_mean_absolute_percentage_error_zh",
+        "label": "Symmetric Mean Absolute Percentage Error Zh",
+        "file": "output/college.zh/sonnet/html/concept_symmetric_mean_absolute_percentage_error_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -2913,6 +3046,13 @@
         "file": "output/college.en/sonnet/html/concept_time_series_model.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "time_series_model_zh",
+        "label": "Time Series Model Zh",
+        "file": "output/college.zh/sonnet/html/concept_time_series_model_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "time_series_zh",
@@ -3030,6 +3170,20 @@
         "name": "volatility_zh",
         "label": "Volatility Zh",
         "file": "output/college.zh/sonnet/html/concept_volatility_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "weighted_moving_average_zh",
+        "label": "Weighted Moving Average Zh",
+        "file": "output/college.zh/sonnet/html/concept_weighted_moving_average_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "window_zh",
+        "label": "Window Zh",
+        "file": "output/college.zh/sonnet/html/concept_window_zh.html",
         "model": "sonnet",
         "language": "zh"
       }
@@ -3193,9 +3347,112 @@
         "file": "output/college.zh/sonnet/html/book_heart_disease_classification_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "facial_recognition",
+        "file": "output/college.zh/sonnet/html/book_facial_recognition_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "spam_filtering",
+        "file": "output/college.zh/sonnet/html/book_spam_filtering_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "temperature_prediction",
+        "file": "output/college.zh/sonnet/html/book_temperature_prediction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "one_hot_encoding",
+        "file": "output/college.zh/sonnet/html/book_one_hot_encoding_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "bias_variance_tradeoff",
+        "file": "output/college.zh/sonnet/html/book_bias_variance_tradeoff_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "logit_function",
+        "file": "output/college.zh/sonnet/html/book_logit_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "maximum_likelihood",
+        "file": "output/college.zh/sonnet/html/book_maximum_likelihood_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "k_means_clustering",
+        "file": "output/college.zh/sonnet/html/book_k_means_clustering_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "silhouette_score",
+        "file": "output/college.zh/sonnet/html/book_silhouette_score_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "dbscan",
+        "file": "output/college.zh/sonnet/html/book_dbscan_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "accuracy_measures",
+        "file": "output/college.zh/sonnet/html/book_accuracy_measures_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "multicollinearity",
+        "file": "output/college.zh/sonnet/html/book_multicollinearity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "multiple_logistic_regression",
+        "file": "output/college.zh/sonnet/html/book_multiple_logistic_regression_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "information_gain",
+        "file": "output/college.zh/sonnet/html/book_information_gain_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "decision_tree_pruning",
+        "file": "output/college.zh/sonnet/html/book_decision_tree_pruning_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "gaussian_naive_bayes",
+        "file": "output/college.zh/sonnet/html/book_gaussian_naive_bayes_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "accuracy_measures_zh",
+        "label": "Accuracy Measures Zh",
+        "file": "output/college.zh/sonnet/html/concept_accuracy_measures_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "bayes_theorem",
         "label": "Bayes Theorem",
@@ -3223,6 +3480,20 @@
         "file": "output/intro.en/sonnet/html/concept_bayes_theorem.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "bayes_theorem_zh",
+        "label": "Bayes Theorem Zh",
+        "file": "output/college.zh/sonnet/html/concept_bayes_theorem_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "bias_variance_tradeoff_zh",
+        "label": "Bias Variance Tradeoff Zh",
+        "file": "output/college.zh/sonnet/html/concept_bias_variance_tradeoff_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "big_data",
@@ -3323,6 +3594,13 @@
         "language": "en"
       },
       {
+        "name": "bootstrap_aggregating_zh",
+        "label": "Bootstrap Aggregating Zh",
+        "file": "output/college.zh/sonnet/html/concept_bootstrap_aggregating_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "bootstrapping",
         "label": "Bootstrapping",
         "file": "output/research.en/sonnet/html/concept_bootstrapping.html",
@@ -3349,6 +3627,34 @@
         "file": "output/intro.en/sonnet/html/concept_bootstrapping.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "bootstrapping_zh",
+        "label": "Bootstrapping Zh",
+        "file": "output/college.zh/sonnet/html/concept_bootstrapping_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "centroid_zh",
+        "label": "Centroid Zh",
+        "file": "output/college.zh/sonnet/html/concept_centroid_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "cluster_zh",
+        "label": "Cluster Zh",
+        "file": "output/college.zh/sonnet/html/concept_cluster_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "confusion_matrix_zh",
+        "label": "Confusion Matrix Zh",
+        "file": "output/college.zh/sonnet/html/concept_confusion_matrix_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "data_mining",
@@ -3386,6 +3692,13 @@
         "language": "zh"
       },
       {
+        "name": "dbscan_zh",
+        "label": "Dbscan Zh",
+        "file": "output/college.zh/sonnet/html/concept_dbscan_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "decision_tree",
         "label": "Decision Tree",
         "file": "output/research.en/sonnet/html/concept_decision_tree.html",
@@ -3412,6 +3725,13 @@
         "file": "output/intro.en/sonnet/html/concept_decision_tree.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "decision_tree_pruning_zh",
+        "label": "Decision Tree Pruning Zh",
+        "file": "output/college.zh/sonnet/html/concept_decision_tree_pruning_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "decision_tree_zh",
@@ -3447,6 +3767,20 @@
         "file": "output/intro.en/sonnet/html/concept_facial_recognition.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "facial_recognition_zh",
+        "label": "Facial Recognition Zh",
+        "file": "output/college.zh/sonnet/html/concept_facial_recognition_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "gaussian_naive_bayes_zh",
+        "label": "Gaussian Naive Bayes Zh",
+        "file": "output/college.zh/sonnet/html/concept_gaussian_naive_bayes_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "heart_disease_classification",
@@ -3515,6 +3849,20 @@
         "name": "information_entropy_zh",
         "label": "Information Entropy Zh",
         "file": "output/college.zh/sonnet/html/concept_information_entropy_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "information_gain_zh",
+        "label": "Information Gain Zh",
+        "file": "output/college.zh/sonnet/html/concept_information_gain_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "k_means_clustering_zh",
+        "label": "K Means Clustering Zh",
+        "file": "output/college.zh/sonnet/html/concept_k_means_clustering_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -3589,6 +3937,13 @@
         "language": "zh"
       },
       {
+        "name": "logit_function_zh",
+        "label": "Logit Function Zh",
+        "file": "output/college.zh/sonnet/html/concept_logit_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "machine_learning_model",
         "label": "Machine Learning Model",
         "file": "output/research.en/sonnet/html/concept_machine_learning_model.html",
@@ -3624,6 +3979,34 @@
         "language": "zh"
       },
       {
+        "name": "maximum_likelihood_zh",
+        "label": "Maximum Likelihood Zh",
+        "file": "output/college.zh/sonnet/html/concept_maximum_likelihood_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "multicollinearity_zh",
+        "label": "Multicollinearity Zh",
+        "file": "output/college.zh/sonnet/html/concept_multicollinearity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "multiple_linear_regression_zh",
+        "label": "Multiple Linear Regression Zh",
+        "file": "output/college.zh/sonnet/html/concept_multiple_linear_regression_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "multiple_logistic_regression_zh",
+        "label": "Multiple Logistic Regression Zh",
+        "file": "output/college.zh/sonnet/html/concept_multiple_logistic_regression_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "naive_bayes_classifier",
         "label": "Naive Bayes Classifier",
         "file": "output/research.en/sonnet/html/concept_naive_bayes_classifier.html",
@@ -3652,6 +4035,34 @@
         "language": "en"
       },
       {
+        "name": "naive_bayes_classifier_zh",
+        "label": "Naive Bayes Classifier Zh",
+        "file": "output/college.zh/sonnet/html/concept_naive_bayes_classifier_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "odds_zh",
+        "label": "Odds Zh",
+        "file": "output/college.zh/sonnet/html/concept_odds_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "one_hot_encoding_zh",
+        "label": "One Hot Encoding Zh",
+        "file": "output/college.zh/sonnet/html/concept_one_hot_encoding_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "overfitting_zh",
+        "label": "Overfitting Zh",
+        "file": "output/college.zh/sonnet/html/concept_overfitting_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "random_forest",
         "label": "Random Forest",
         "file": "output/research.en/sonnet/html/concept_random_forest.html",
@@ -3678,6 +4089,20 @@
         "file": "output/intro.en/sonnet/html/concept_random_forest.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "random_forest_zh",
+        "label": "Random Forest Zh",
+        "file": "output/college.zh/sonnet/html/concept_random_forest_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "regression_error_measures_zh",
+        "label": "Regression Error Measures Zh",
+        "file": "output/college.zh/sonnet/html/concept_regression_error_measures_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "sigmoid_function",
@@ -3715,6 +4140,13 @@
         "language": "zh"
       },
       {
+        "name": "silhouette_score_zh",
+        "label": "Silhouette Score Zh",
+        "file": "output/college.zh/sonnet/html/concept_silhouette_score_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "spam_filtering",
         "label": "Spam Filtering",
         "file": "output/research.en/sonnet/html/concept_spam_filtering.html",
@@ -3741,6 +4173,13 @@
         "file": "output/intro.en/sonnet/html/concept_spam_filtering.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "spam_filtering_zh",
+        "label": "Spam Filtering Zh",
+        "file": "output/college.zh/sonnet/html/concept_spam_filtering_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "supervised_learning",
@@ -3806,6 +4245,13 @@
         "language": "en"
       },
       {
+        "name": "temperature_prediction_zh",
+        "label": "Temperature Prediction Zh",
+        "file": "output/college.zh/sonnet/html/concept_temperature_prediction_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "training_testing_set",
         "label": "Training Testing Set",
         "file": "output/research.en/sonnet/html/concept_training_testing_set.html",
@@ -3837,6 +4283,27 @@
         "name": "training_testing_set_zh",
         "label": "Training Testing Set Zh",
         "file": "output/college.zh/sonnet/html/concept_training_testing_set_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "true_false_positive_negative_zh",
+        "label": "True False Positive Negative Zh",
+        "file": "output/college.zh/sonnet/html/concept_true_false_positive_negative_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "underfitting_zh",
+        "label": "Underfitting Zh",
+        "file": "output/college.zh/sonnet/html/concept_underfitting_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "unsupervised_learning_zh",
+        "label": "Unsupervised Learning Zh",
+        "file": "output/college.zh/sonnet/html/concept_unsupervised_learning_zh.html",
         "model": "sonnet",
         "language": "zh"
       }
@@ -3991,6 +4458,42 @@
         "file": "output/college.zh/sonnet/html/book_large_language_model_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "generative_art",
+        "file": "output/college.zh/sonnet/html/book_generative_art_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "speech_recognition_tts",
+        "file": "output/college.zh/sonnet/html/book_speech_recognition_tts_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "deepfake",
+        "file": "output/college.zh/sonnet/html/book_deepfake_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "epoch",
+        "file": "output/college.zh/sonnet/html/book_epoch_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "lstm",
+        "file": "output/college.zh/sonnet/html/book_lstm_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "responsible_ai",
+        "file": "output/college.zh/sonnet/html/book_responsible_ai_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
@@ -4030,6 +4533,13 @@
         "language": "zh"
       },
       {
+        "name": "ai_hallucination_zh",
+        "label": "Ai Hallucination Zh",
+        "file": "output/college.zh/sonnet/html/concept_ai_hallucination_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "artificial_intelligence",
         "label": "Artificial Intelligence",
         "file": "output/research.en/sonnet/html/concept_artificial_intelligence.html",
@@ -4061,6 +4571,13 @@
         "name": "artificial_intelligence_zh",
         "label": "Artificial Intelligence Zh",
         "file": "output/college.zh/sonnet/html/concept_artificial_intelligence_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "backpropagation_zh",
+        "label": "Backpropagation Zh",
+        "file": "output/college.zh/sonnet/html/concept_backpropagation_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -4198,6 +4715,13 @@
         "language": "en"
       },
       {
+        "name": "deepfake_zh",
+        "label": "Deepfake Zh",
+        "file": "output/college.zh/sonnet/html/concept_deepfake_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "depth",
         "label": "Depth",
         "file": "output/research.en/sonnet/html/concept_depth.html",
@@ -4229,6 +4753,13 @@
         "name": "depth_zh",
         "label": "Depth Zh",
         "file": "output/college.zh/sonnet/html/concept_depth_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "epoch_zh",
+        "label": "Epoch Zh",
+        "file": "output/college.zh/sonnet/html/concept_epoch_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -4294,6 +4825,20 @@
         "file": "output/intro.en/sonnet/html/concept_generative_art.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "generative_art_zh",
+        "label": "Generative Art Zh",
+        "file": "output/college.zh/sonnet/html/concept_generative_art_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "gradient_descent_zh",
+        "label": "Gradient Descent Zh",
+        "file": "output/college.zh/sonnet/html/concept_gradient_descent_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "large_language_model",
@@ -4362,6 +4907,20 @@
         "name": "layers_zh",
         "label": "Layers Zh",
         "file": "output/college.zh/sonnet/html/concept_layers_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "loss_function_zh",
+        "label": "Loss Function Zh",
+        "file": "output/college.zh/sonnet/html/concept_loss_function_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "lstm_zh",
+        "label": "Lstm Zh",
+        "file": "output/college.zh/sonnet/html/concept_lstm_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -4576,6 +5135,20 @@
         "language": "zh"
       },
       {
+        "name": "recurrent_neural_network_zh",
+        "label": "Recurrent Neural Network Zh",
+        "file": "output/college.zh/sonnet/html/concept_recurrent_neural_network_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "responsible_ai_zh",
+        "label": "Responsible Ai Zh",
+        "file": "output/college.zh/sonnet/html/concept_responsible_ai_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "semantic_segmentation",
         "label": "Semantic Segmentation",
         "file": "output/research.en/sonnet/html/concept_semantic_segmentation.html",
@@ -4639,6 +5212,13 @@
         "language": "en"
       },
       {
+        "name": "speech_recognition_tts_zh",
+        "label": "Speech Recognition Tts Zh",
+        "file": "output/college.zh/sonnet/html/concept_speech_recognition_tts_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "transformer_model",
         "label": "Transformer Model",
         "file": "output/research.en/sonnet/html/concept_transformer_model.html",
@@ -4670,6 +5250,13 @@
         "name": "transformer_model_zh",
         "label": "Transformer Model Zh",
         "file": "output/college.zh/sonnet/html/concept_transformer_model_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "vanishing_exploding_gradient_zh",
+        "label": "Vanishing Exploding Gradient Zh",
+        "file": "output/college.zh/sonnet/html/concept_vanishing_exploding_gradient_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -4929,9 +5516,146 @@
         "file": "output/college.zh/sonnet/html/book_explainable_ai_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "hipaa",
+        "file": "output/college.zh/sonnet/html/book_hipaa_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "ferpa",
+        "file": "output/college.zh/sonnet/html/book_ferpa_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "gdpr_ccpa",
+        "file": "output/college.zh/sonnet/html/book_gdpr_ccpa_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "intellectual_property",
+        "file": "output/college.zh/sonnet/html/book_intellectual_property_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "informed_consent",
+        "file": "output/college.zh/sonnet/html/book_informed_consent_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "regulatory_compliance_officer",
+        "file": "output/college.zh/sonnet/html/book_regulatory_compliance_officer_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "data_sovereignty",
+        "file": "output/college.zh/sonnet/html/book_data_sovereignty_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "data_retention",
+        "file": "output/college.zh/sonnet/html/book_data_retention_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "confidentiality",
+        "file": "output/college.zh/sonnet/html/book_confidentiality_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "anonymous_data",
+        "file": "output/college.zh/sonnet/html/book_anonymous_data_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "hashing",
+        "file": "output/college.zh/sonnet/html/book_hashing_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "k_anonymization",
+        "file": "output/college.zh/sonnet/html/book_k_anonymization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "data_governance_protocols",
+        "file": "output/college.zh/sonnet/html/book_data_governance_protocols_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "outlier_detection",
+        "file": "output/college.zh/sonnet/html/book_outlier_detection_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "cross_validation",
+        "file": "output/college.zh/sonnet/html/book_cross_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "data_source_attribution",
+        "file": "output/college.zh/sonnet/html/book_data_source_attribution_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "accessibility_and_inclusivity",
+        "file": "output/college.zh/sonnet/html/book_accessibility_and_inclusivity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "accessibility_and_inclusivity_zh",
+        "label": "Accessibility And Inclusivity Zh",
+        "file": "output/college.zh/sonnet/html/concept_accessibility_and_inclusivity_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "accurate_representation_zh",
+        "label": "Accurate Representation Zh",
+        "file": "output/college.zh/sonnet/html/concept_accurate_representation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "anonymization_zh",
+        "label": "Anonymization Zh",
+        "file": "output/college.zh/sonnet/html/concept_anonymization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "anonymous_data_zh",
+        "label": "Anonymous Data Zh",
+        "file": "output/college.zh/sonnet/html/concept_anonymous_data_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "autonomy_zh",
+        "label": "Autonomy Zh",
+        "file": "output/college.zh/sonnet/html/concept_autonomy_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "bias",
         "label": "Bias",
@@ -4964,6 +5688,13 @@
         "name": "bias_zh",
         "label": "Bias Zh",
         "file": "output/college.zh/sonnet/html/concept_bias_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "confidentiality_zh",
+        "label": "Confidentiality Zh",
+        "file": "output/college.zh/sonnet/html/concept_confidentiality_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -5003,6 +5734,27 @@
         "language": "zh"
       },
       {
+        "name": "cross_validation_zh",
+        "label": "Cross Validation Zh",
+        "file": "output/college.zh/sonnet/html/concept_cross_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_breach_zh",
+        "label": "Data Breach Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_breach_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_governance_protocols_zh",
+        "label": "Data Governance Protocols Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_governance_protocols_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "data_privacy",
         "label": "Data Privacy",
         "file": "output/research.en/sonnet/html/concept_data_privacy.html",
@@ -5038,6 +5790,62 @@
         "language": "zh"
       },
       {
+        "name": "data_retention_zh",
+        "label": "Data Retention Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_retention_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_security_zh",
+        "label": "Data Security Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_security_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_sharing_zh",
+        "label": "Data Sharing Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_sharing_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_source_attribution_zh",
+        "label": "Data Source Attribution Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_source_attribution_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_sovereignty_zh",
+        "label": "Data Sovereignty Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_sovereignty_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "data_validation_zh",
+        "label": "Data Validation Zh",
+        "file": "output/college.zh/sonnet/html/concept_data_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "digital_divide_zh",
+        "label": "Digital Divide Zh",
+        "file": "output/college.zh/sonnet/html/concept_digital_divide_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "encryption_zh",
+        "label": "Encryption Zh",
+        "file": "output/college.zh/sonnet/html/concept_encryption_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "ethics_in_data_science",
         "label": "Ethics In Data Science",
         "file": "output/research.en/sonnet/html/concept_ethics_in_data_science.html",
@@ -5064,6 +5872,13 @@
         "file": "output/intro.en/sonnet/html/concept_ethics_in_data_science.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "ethics_in_data_science_zh",
+        "label": "Ethics In Data Science Zh",
+        "file": "output/college.zh/sonnet/html/concept_ethics_in_data_science_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "explainable_ai",
@@ -5164,6 +5979,13 @@
         "language": "en"
       },
       {
+        "name": "ferpa_zh",
+        "label": "Ferpa Zh",
+        "file": "output/college.zh/sonnet/html/concept_ferpa_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "gdpr_ccpa",
         "label": "Gdpr Ccpa",
         "file": "output/research.en/sonnet/html/concept_gdpr_ccpa.html",
@@ -5192,6 +6014,20 @@
         "language": "en"
       },
       {
+        "name": "gdpr_ccpa_zh",
+        "label": "Gdpr Ccpa Zh",
+        "file": "output/college.zh/sonnet/html/concept_gdpr_ccpa_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "hashing_zh",
+        "label": "Hashing Zh",
+        "file": "output/college.zh/sonnet/html/concept_hashing_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "hipaa",
         "label": "Hipaa",
         "file": "output/research.en/sonnet/html/concept_hipaa.html",
@@ -5218,6 +6054,41 @@
         "file": "output/intro.en/sonnet/html/concept_hipaa.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "hipaa_zh",
+        "label": "Hipaa Zh",
+        "file": "output/college.zh/sonnet/html/concept_hipaa_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "informed_consent_zh",
+        "label": "Informed Consent Zh",
+        "file": "output/college.zh/sonnet/html/concept_informed_consent_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "intellectual_property_zh",
+        "label": "Intellectual Property Zh",
+        "file": "output/college.zh/sonnet/html/concept_intellectual_property_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "k_anonymization_zh",
+        "label": "K Anonymization Zh",
+        "file": "output/college.zh/sonnet/html/concept_k_anonymization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "outlier_detection_zh",
+        "label": "Outlier Detection Zh",
+        "file": "output/college.zh/sonnet/html/concept_outlier_detection_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "personally_identifiable_information",
@@ -5255,6 +6126,13 @@
         "language": "zh"
       },
       {
+        "name": "pseudonymization_zh",
+        "label": "Pseudonymization Zh",
+        "file": "output/college.zh/sonnet/html/concept_pseudonymization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "regulatory_compliance",
         "label": "Regulatory Compliance",
         "file": "output/research.en/sonnet/html/concept_regulatory_compliance.html",
@@ -5283,6 +6161,20 @@
         "language": "en"
       },
       {
+        "name": "regulatory_compliance_officer_zh",
+        "label": "Regulatory Compliance Officer Zh",
+        "file": "output/college.zh/sonnet/html/concept_regulatory_compliance_officer_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "regulatory_compliance_zh",
+        "label": "Regulatory Compliance Zh",
+        "file": "output/college.zh/sonnet/html/concept_regulatory_compliance_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "transparency",
         "label": "Transparency",
         "file": "output/research.en/sonnet/html/concept_transparency.html",
@@ -5309,6 +6201,20 @@
         "file": "output/intro.en/sonnet/html/concept_transparency.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "transparency_zh",
+        "label": "Transparency Zh",
+        "file": "output/college.zh/sonnet/html/concept_transparency_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "universal_design_principles_zh",
+        "label": "Universal Design Principles Zh",
+        "file": "output/college.zh/sonnet/html/concept_universal_design_principles_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "default_level": "college"
@@ -5461,9 +6367,83 @@
         "file": "output/college.zh/sonnet/html/book_choropleth_graph_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "gis_mapping",
+        "file": "output/college.zh/sonnet/html/book_gis_mapping_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "correlation_heatmap",
+        "file": "output/college.zh/sonnet/html/book_correlation_heatmap_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "three_d_visualization",
+        "file": "output/college.zh/sonnet/html/book_three_d_visualization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "interquartile_range",
+        "file": "output/college.zh/sonnet/html/book_interquartile_range_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "boxplot",
+        "file": "output/college.zh/sonnet/html/book_boxplot_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "histogram",
+        "file": "output/college.zh/sonnet/html/book_histogram_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "time_series_graph",
+        "file": "output/college.zh/sonnet/html/book_time_series_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "binomial_distribution",
+        "file": "output/college.zh/sonnet/html/book_binomial_distribution_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "poisson_distribution",
+        "file": "output/college.zh/sonnet/html/book_poisson_distribution_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "normal_distribution_graph",
+        "file": "output/college.zh/sonnet/html/book_normal_distribution_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "bin_zh",
+        "label": "Bin Zh",
+        "file": "output/college.zh/sonnet/html/concept_bin_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "binomial_distribution_zh",
+        "label": "Binomial Distribution Zh",
+        "file": "output/college.zh/sonnet/html/concept_binomial_distribution_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "bivariate_data",
         "label": "Bivariate Data",
@@ -5491,6 +6471,20 @@
         "file": "output/intro.en/sonnet/html/concept_bivariate_data.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "bivariate_data_zh",
+        "label": "Bivariate Data Zh",
+        "file": "output/college.zh/sonnet/html/concept_bivariate_data_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "boxplot_zh",
+        "label": "Boxplot Zh",
+        "file": "output/college.zh/sonnet/html/concept_boxplot_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "choropleth_graph",
@@ -5528,6 +6522,13 @@
         "language": "zh"
       },
       {
+        "name": "continuous_random_variable_zh",
+        "label": "Continuous Random Variable Zh",
+        "file": "output/college.zh/sonnet/html/concept_continuous_random_variable_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "correlation_coefficient",
         "label": "Correlation Coefficient",
         "file": "output/research.en/sonnet/html/concept_correlation_coefficient.html",
@@ -5556,6 +6557,13 @@
         "language": "en"
       },
       {
+        "name": "correlation_coefficient_zh",
+        "label": "Correlation Coefficient Zh",
+        "file": "output/college.zh/sonnet/html/concept_correlation_coefficient_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "correlation_heatmap",
         "label": "Correlation Heatmap",
         "file": "output/research.en/sonnet/html/concept_correlation_heatmap.html",
@@ -5582,6 +6590,27 @@
         "file": "output/intro.en/sonnet/html/concept_correlation_heatmap.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "correlation_heatmap_zh",
+        "label": "Correlation Heatmap Zh",
+        "file": "output/college.zh/sonnet/html/concept_correlation_heatmap_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "discrete_random_variable_zh",
+        "label": "Discrete Random Variable Zh",
+        "file": "output/college.zh/sonnet/html/concept_discrete_random_variable_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "five_number_summary_zh",
+        "label": "Five Number Summary Zh",
+        "file": "output/college.zh/sonnet/html/concept_five_number_summary_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "geospatial_data",
@@ -5647,6 +6676,13 @@
         "language": "en"
       },
       {
+        "name": "gis_mapping_zh",
+        "label": "Gis Mapping Zh",
+        "file": "output/college.zh/sonnet/html/concept_gis_mapping_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "grid_heatmap",
         "label": "Grid Heatmap",
         "file": "output/research.en/sonnet/html/concept_grid_heatmap.html",
@@ -5673,6 +6709,41 @@
         "file": "output/intro.en/sonnet/html/concept_grid_heatmap.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "grid_heatmap_zh",
+        "label": "Grid Heatmap Zh",
+        "file": "output/college.zh/sonnet/html/concept_grid_heatmap_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "histogram_zh",
+        "label": "Histogram Zh",
+        "file": "output/college.zh/sonnet/html/concept_histogram_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "interquartile_range_zh",
+        "label": "Interquartile Range Zh",
+        "file": "output/college.zh/sonnet/html/concept_interquartile_range_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "median_zh",
+        "label": "Median Zh",
+        "file": "output/college.zh/sonnet/html/concept_median_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "normal_distribution_graph_zh",
+        "label": "Normal Distribution Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_normal_distribution_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "pareto_chart",
@@ -5710,6 +6781,20 @@
         "language": "zh"
       },
       {
+        "name": "poisson_distribution_zh",
+        "label": "Poisson Distribution Zh",
+        "file": "output/college.zh/sonnet/html/concept_poisson_distribution_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "quartiles_zh",
+        "label": "Quartiles Zh",
+        "file": "output/college.zh/sonnet/html/concept_quartiles_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "scatterplot_color_encoding",
         "label": "Scatterplot Color Encoding",
         "file": "output/research.en/sonnet/html/concept_scatterplot_color_encoding.html",
@@ -5736,6 +6821,13 @@
         "file": "output/intro.en/sonnet/html/concept_scatterplot_color_encoding.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "scatterplot_color_encoding_zh",
+        "label": "Scatterplot Color Encoding Zh",
+        "file": "output/college.zh/sonnet/html/concept_scatterplot_color_encoding_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "spatial_heatmap",
@@ -5799,6 +6891,20 @@
         "file": "output/intro.en/sonnet/html/concept_three_d_visualization.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "three_d_visualization_zh",
+        "label": "Three D Visualization Zh",
+        "file": "output/college.zh/sonnet/html/concept_three_d_visualization_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "time_series_graph_zh",
+        "label": "Time Series Graph Zh",
+        "file": "output/college.zh/sonnet/html/concept_time_series_graph_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       },
       {
         "name": "univariate_data",
@@ -5890,9 +6996,121 @@
         "file": "output/college.zh/sonnet/html/book_executive_dashboard_zh.html",
         "model": "sonnet",
         "language": "zh"
+      },
+      {
+        "target": "version_control_system",
+        "file": "output/college.zh/sonnet/html/book_version_control_system_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "alt_text",
+        "file": "output/college.zh/sonnet/html/book_alt_text_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "layered_approach",
+        "file": "output/college.zh/sonnet/html/book_layered_approach_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "implicit_bias",
+        "file": "output/college.zh/sonnet/html/book_implicit_bias_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "r_squared",
+        "file": "output/college.zh/sonnet/html/book_r_squared_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "overfitting",
+        "file": "output/college.zh/sonnet/html/book_overfitting_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "regression_error_measures",
+        "file": "output/college.zh/sonnet/html/book_regression_error_measures_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "aic_bic",
+        "file": "output/college.zh/sonnet/html/book_aic_bic_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "bootstrap_method",
+        "file": "output/college.zh/sonnet/html/book_bootstrap_method_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "confusion_matrix",
+        "file": "output/college.zh/sonnet/html/book_confusion_matrix_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "monte_carlo_simulation",
+        "file": "output/college.zh/sonnet/html/book_monte_carlo_simulation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "peer_feedback",
+        "file": "output/college.zh/sonnet/html/book_peer_feedback_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "actionable_advice",
+        "file": "output/college.zh/sonnet/html/book_actionable_advice_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "target": "leave_one_out_cross_validation",
+        "file": "output/college.zh/sonnet/html/book_leave_one_out_cross_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "generated_concepts": [
+      {
+        "name": "actionable_advice_zh",
+        "label": "Actionable Advice Zh",
+        "file": "output/college.zh/sonnet/html/concept_actionable_advice_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "aic_bic_zh",
+        "label": "Aic Bic Zh",
+        "file": "output/college.zh/sonnet/html/concept_aic_bic_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "alt_text_zh",
+        "label": "Alt Text Zh",
+        "file": "output/college.zh/sonnet/html/concept_alt_text_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "assumption_zh",
+        "label": "Assumption Zh",
+        "file": "output/college.zh/sonnet/html/concept_assumption_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
       {
         "name": "audience",
         "label": "Audience",
@@ -5925,6 +7143,41 @@
         "name": "audience_zh",
         "label": "Audience Zh",
         "file": "output/college.zh/sonnet/html/concept_audience_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "bootstrap_method_zh",
+        "label": "Bootstrap Method Zh",
+        "file": "output/college.zh/sonnet/html/concept_bootstrap_method_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "classification_accuracy_metrics_zh",
+        "label": "Classification Accuracy Metrics Zh",
+        "file": "output/college.zh/sonnet/html/concept_classification_accuracy_metrics_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "confusion_matrix_zh",
+        "label": "Confusion Matrix Zh",
+        "file": "output/college.zh/sonnet/html/concept_confusion_matrix_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "constraint_zh",
+        "label": "Constraint Zh",
+        "file": "output/college.zh/sonnet/html/concept_constraint_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "cross_validation_zh",
+        "label": "Cross Validation Zh",
+        "file": "output/college.zh/sonnet/html/concept_cross_validation_zh.html",
         "model": "sonnet",
         "language": "zh"
       },
@@ -5964,6 +7217,13 @@
         "language": "zh"
       },
       {
+        "name": "documenting_strengths_weaknesses_zh",
+        "label": "Documenting Strengths Weaknesses Zh",
+        "file": "output/college.zh/sonnet/html/concept_documenting_strengths_weaknesses_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "executive_dashboard",
         "label": "Executive Dashboard",
         "file": "output/research.en/sonnet/html/concept_executive_dashboard.html",
@@ -5999,11 +7259,116 @@
         "language": "zh"
       },
       {
+        "name": "executive_summary_zh",
+        "label": "Executive Summary Zh",
+        "file": "output/college.zh/sonnet/html/concept_executive_summary_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "implicit_bias_zh",
+        "label": "Implicit Bias Zh",
+        "file": "output/college.zh/sonnet/html/concept_implicit_bias_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "k_fold_cross_validation_zh",
+        "label": "K Fold Cross Validation Zh",
+        "file": "output/college.zh/sonnet/html/concept_k_fold_cross_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "layered_approach_zh",
+        "label": "Layered Approach Zh",
+        "file": "output/college.zh/sonnet/html/concept_layered_approach_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "leave_one_out_cross_validation_zh",
+        "label": "Leave One Out Cross Validation Zh",
+        "file": "output/college.zh/sonnet/html/concept_leave_one_out_cross_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "measures_of_fit_zh",
+        "label": "Measures Of Fit Zh",
+        "file": "output/college.zh/sonnet/html/concept_measures_of_fit_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "monte_carlo_simulation_zh",
+        "label": "Monte Carlo Simulation Zh",
+        "file": "output/college.zh/sonnet/html/concept_monte_carlo_simulation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "overfitting_zh",
+        "label": "Overfitting Zh",
+        "file": "output/college.zh/sonnet/html/concept_overfitting_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "peer_feedback_zh",
+        "label": "Peer Feedback Zh",
+        "file": "output/college.zh/sonnet/html/concept_peer_feedback_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "r_squared_zh",
+        "label": "R Squared Zh",
+        "file": "output/college.zh/sonnet/html/concept_r_squared_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "regression_error_measures_zh",
+        "label": "Regression Error Measures Zh",
+        "file": "output/college.zh/sonnet/html/concept_regression_error_measures_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "sensitivity_analysis_zh",
+        "label": "Sensitivity Analysis Zh",
+        "file": "output/college.zh/sonnet/html/concept_sensitivity_analysis_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
         "name": "technical_report_structure",
         "label": "Technical Report Structure",
         "file": "output/college.en/sonnet/html/concept_technical_report_structure.html",
         "model": "sonnet",
         "language": "en"
+      },
+      {
+        "name": "technical_report_structure_zh",
+        "label": "Technical Report Structure Zh",
+        "file": "output/college.zh/sonnet/html/concept_technical_report_structure_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "validation_zh",
+        "label": "Validation Zh",
+        "file": "output/college.zh/sonnet/html/concept_validation_zh.html",
+        "model": "sonnet",
+        "language": "zh"
+      },
+      {
+        "name": "version_control_system_zh",
+        "label": "Version Control System Zh",
+        "file": "output/college.zh/sonnet/html/concept_version_control_system_zh.html",
+        "model": "sonnet",
+        "language": "zh"
       }
     ],
     "default_level": "college"

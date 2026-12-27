@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximum Likelihood | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="maximum-likelihood">Maximum Likelihood</h2>
+<p><strong>定义.</strong> 最大似然估计(MLE)是指选取使已观测标签出现概率最大的参数。在逻辑回归中,设 $y_i\in\{0,1\}$,模型预测</p>
+$$p_i=P(y_i=1\mid x_i)=\sigma(wx_i+b),\qquad \sigma(z)=\frac{1}{1+e^{-z}}.$$
+<p>假设各样本相互独立,则<strong>似然函数</strong>为</p>
+$$L(w,b)=\prod_{i=1}^{n}p_i^{\,y_i}(1-p_i)^{1-y_i}.$$
+<p>标签为 1 时乘入 $p_i$,标签为 0 时乘入 $1-p_i$。连乘容易造成数值下溢,因此通常最大化<strong>对数似然</strong>。对数函数单调递增,所以最优点不变:</p>
+$$\ell(w,b)=\sum_{i=1}^{n}\big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\big].$$
+<p>利用 $\sigma'=\sigma(1-\sigma)$ 可得</p>
+$$\frac{\partial \ell}{\partial w}=\sum_i (y_i-p_i)x_i,\qquad \frac{\partial \ell}{\partial b}=\sum_i (y_i-p_i).$$
+<p>$\ell$ 是凹函数,因此任何梯度为零的点都是全局最大值点。该方程一般没有闭式解,需要迭代求解。</p>
+<pre class="mermaid">flowchart LR
+    A["初始化参数"] --> B["计算预测概率"]
+    B --> C["计算对数似然的梯度"]
+    C --> D{"梯度接近零?"}
+    D -- "否" --> E["沿梯度方向更新"]
+    E --> B
+    D -- "是" --> F["得到估计值"]</pre>
+<p><em>图:用梯度上升法求最大似然估计的流程。</em></p>
+<p><strong>例题.</strong> 数据 $(x,y)$ 为 $(-1,0)$、$(1,1)$、$(2,1)$,取 $b=0$。比较 $w=0$ 与 $w=1$。</p>
+<li>$w=0$:每个样本的正确标签概率都是 $0.5$,故 $L=0.5^3=0.125$。</li>
+<li>$w=1$:三个概率约为 $0.731, 0.731, 0.881$,故 $L\approx 0.471$。</li>
+<p>因此 $w=1$ 对数据的解释更好。</p>
+<p><strong>解题应用.</strong></p>
+<p><strong>问题一:</strong> 从 $w=0$ 出发,以学习率 $\eta=0.5$ 做一步梯度上升。</p>
+<p>梯度为 $(-0.5)(-1)+(0.5)(1)+(0.5)(2)=2$,所以 $w_{\text{新}}=0+0.5\times 2=1$,似然由 $0.125$ 升至约 $0.471$。</p>
+<p>注意:这组数据可被 $x=0$ 完全分开,$w$ 越大,$L$ 越接近 1,所以<strong>有限的最大似然估计不存在</strong>。实践中常加入 $L_2$ 正则化来限制参数大小。</p>
+<p><strong>问题二:</strong> 模型只含截距 $b$,10 个样本中有 7 个标签为 1,求 $\hat b$。</p>
+<p>令梯度为零:$\sum(y_i-p)=7-10p=0$,得 $p=0.7$,故</p>
+$$\hat b=\ln\frac{0.7}{0.3}\approx 0.847.$$
+<p>可见,此时最大似然给出的预测概率恰好等于样本中正例的比例。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

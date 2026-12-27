@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hipaa | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="hipaa">Hipaa</h2>
+<p><strong>定义</strong></p>
+<p>HIPAA（《健康保险流通与责任法案》，1996 年）是美国联邦法律。其配套规则要求“受保实体”（医院、医生、保险公司等）及其“业务伙伴”（如云服务商）保护<strong>受保护健康信息</strong>（PHI），即能识别个人身份的健康、治疗或费用信息。其核心内容有三项：</p>
+<li><strong>隐私规则</strong>：规定 PHI 何时可以使用或披露。治疗、支付和医疗运营通常无需患者授权。除治疗等例外情形外，应遵循“最小必要”原则。</li>
+<li><strong>安全规则</strong>：要求对电子 PHI 采取管理、物理和技术三类保障措施。</li>
+<li><strong>违规通知规则</strong>：不安全的 PHI 遭泄露时，须通知受影响者和监管部门。</li>
+<p><strong>实例分析</strong></p>
+<p>某诊所员工把含有患者姓名和诊断结果的表格发到自己的私人邮箱，打算回家加班。分析步骤如下：</p>
+<li><strong>是否为受保实体？</strong> 是，诊所以电子方式处理保险理赔。</li>
+<li><strong>是否为 PHI？</strong> 是，姓名与诊断结合即可识别个人。</li>
+<li><strong>是否合规？</strong> 不合规。私人邮箱未经单位批准，缺少访问控制和审计等保障。</li>
+<li><strong>如何处理？</strong> 立即向隐私官报告，并做风险评估：信息的性质、接收者是谁、是否实际被查看、风险是否已降低。除非能证明信息受损的可能性很低，否则按违规处理，须及时通知患者（最迟在发现后 60 天内）。</li>
+<pre class="mermaid">flowchart TD
+    A["发现信息被使用或披露"] --> B{"是否为受保护健康信息？"}
+    B -->|否| C["不适用此规则"]
+    B -->|是| D{"是否为规则允许的情形？"}
+    D -->|是| E["合规，注意最小必要"]
+    D -->|否| F{"风险评估：受损可能性很低？"}
+    F -->|是| G["记录评估结果"]
+    F -->|否| H["发出违规通知"]</pre>
+<p><em>图：判断一次信息使用或披露是否构成须通知违规的简化流程（未列出全部法定例外）。</em></p>
+<p><strong>解题应用</strong></p>
+<p>问题：研究团队想分析病历，但没有取得患者授权，怎么办？</p>
+<p>一种常用办法是<strong>去标识化</strong>。“安全港”方法要求删除 18 类标识符，例如姓名、电话、病历号、除年份外的日期，以及比州更小的地理单位（邮编前三位在特定人口条件下可保留），且机构不得实际知晓剩余信息能识别个人。</p>
+<pre><code>record = {"name": "张伟", "mrn": "A1023", "birth": "1980-05-17",
+          "state": "CA", "diagnosis": "哮喘"}
+
+safe = {
+    "birth_year": record["birth"][:4],
+    "state": record["state"],
+    "diagnosis": record["diagnosis"],
+}</code></pre>
+<p>注意：年龄超过 89 岁者须归入“90 岁及以上”，相应的出生年份也不能保留。上述代码仅为示意，并未覆盖全部 18 类标识符。</p>
+<p><strong>练习</strong>：护士在电梯里向无关同事谈论某位名人患者的病情，虽未留下任何文件，是否违规？（提示：隐私规则同样保护口头信息。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
