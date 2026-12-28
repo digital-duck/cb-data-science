@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataset | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dataset">Dataset</h2>
+<p><strong>数据集（dataset）</strong>是为分析与解释而组织起来的一组观测。最常见的形式是表格：每一行是一个<strong>观测</strong>（observation），每一列是一个<strong>变量</strong>或<strong>特征</strong>（feature）。含 $n$ 个观测、每个观测有 $d$ 个特征的数据集可记为</p>
+$$D=\{\mathbf{x}_1,\mathbf{x}_2,\dots,\mathbf{x}_n\},\qquad \mathbf{x}_i=(x_{i1},\dots,x_{id})$$
+<p>这里的花括号表示<strong>多重集</strong>：两个观测的取值可以完全相同。若所有特征都是数值，$D$ 可写成矩阵 $X\in\mathbb{R}^{n\times d}$。分析前要先明确三件事：一行代表什么，每列是什么类型（数值或类别），单位是什么。</p>
+<h3 id="例题">例题</h3>
+<p>| 学号 | 班级 | 学习时长（小时） | 成绩 | |---|---|---|---| | 1 | 甲 | 2 | 65 | | 2 | 乙 | 4 | 75 | | 3 | 甲 | 6 | 82 | | 4 | 乙 | 8 | 90 |</p>
+<p>此处 $n=4$。学号只用于识别个体，不作为特征，因此 $d=3$；其中“班级”是类别变量，另两列是数值变量。</p>
+<p>平均时长 $\bar{x}=5$，平均成绩 $\bar{y}=78$。若用直线 $\hat{y}=a+bx$ 描述两者关系，由最小二乘法得</p>
+$$b=\frac{\sum(x_i-\bar{x})(y_i-\bar{y})}{\sum(x_i-\bar{x})^2}=\frac{82}{20}=4.1,\qquad a=\bar{y}-b\bar{x}=57.5$$
+<p>即在这组数据中，学习时长每多 1 小时，成绩平均高约 4.1 分。这只说明二者相关，不能证明因果。</p>
+<h3 id="解题应用-先清理-再计算">解题应用：先清理，再计算</h3>
+<p><strong>问题：</strong>下列记录合并自两个来源，格式为（学号，时长，成绩），满分 100。求平均时长与平均成绩。</p>
+<p>(101, 5 小时, 80)，(102, 300 分钟, 78)，(101, 5 小时, 80)，(103, 缺失, 90)，(104, 4 小时, 720)</p>
+<p><strong>解法：</strong></p>
+<li><strong>查重复：</strong>学号 101 的记录重复录入，删去一条。</li>
+<li><strong>统一单位：</strong>300 分钟 $=5$ 小时。</li>
+<li><strong>查取值范围：</strong>720 超过满分。它可能是 72.0 的误录，但未经核实不能擅改，暂记为缺失。</li>
+<li><strong>处理缺失：</strong>缺失值不等于 0。计算单个变量时，使用该列的全部有效值：</li>
+$$\bar{x}=\frac{5+5+4}{3}\approx 4.67,\qquad \bar{y}=\frac{80+78+90}{3}\approx 82.67$$
+<p>若直接对原始数字求平均，会得到时长 $78.5$、成绩 $209.6$，显然荒谬。</p>
+<p><strong>进一步思考：</strong>若要研究时长与成绩的关系，只能使用两个值都有效的观测，即 101 和 102，此时 $n=2$，而且两者时长相同，无法估计斜率。可见数据集能回答什么问题，不仅取决于行数，还取决于数据是否完整、取值是否有变化。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

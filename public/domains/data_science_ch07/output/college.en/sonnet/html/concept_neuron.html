@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,31 +43,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="neuron">Neuron</h2>
-<p><strong>Definition.</strong> A <em>neuron</em> (or <em>artificial neuron</em>) is the fundamental computational unit of a neural network. Formally, given an input vector $\mathbf{x} = (x_1, x_2, \ldots, x_n)^{\top} \in \mathbb{R}^n$, a weight vector $\mathbf{w} = (w_1, w_2, \ldots, w_n)^{\top} \in \mathbb{R}^n$, a scalar bias $b \in \mathbb{R}$, and a fixed nonlinear function $\sigma : \mathbb{R} \to \mathbb{R}$, the neuron computes a scalar output</p>
-$$y = \sigma\!\left(\mathbf{w}^{\top}\mathbf{x} + b\right) = \sigma\!\left(\sum_{i=1}^{n} w_i x_i + b\right).$$
-<p>The inner product $\mathbf{w}^{\top}\mathbf{x} + b$ accumulates a weighted sum of inputs shifted by the bias; applying $\sigma$ to this quantity introduces nonlinearity, enabling the neuron to represent something beyond a simple linear threshold.</p>
-<p><strong>Worked Example.</strong> Consider a neuron with $n = 2$ inputs, weights $\mathbf{w} = (0.5,\,-1.0)^{\top}$, bias $b = 0.3$, and $\sigma(z) = \max(0, z)$. For input $\mathbf{x} = (2.0,\,1.0)^{\top}$:</p>
-$$z = (0.5)(2.0) + (-1.0)(1.0) + 0.3 = 1.0 - 1.0 + 0.3 = 0.3,$$
-$$y = \max(0,\,0.3) = 0.3.$$
-<p>Now change $x_2$ to $3.0$: the weighted sum becomes $z = 1.0 - 3.0 + 0.3 = -1.7$, so $y = \max(0,-1.7) = 0$. The neuron produces no output — it is <em>silent</em> — demonstrating that the choice of $\sigma$ directly governs which inputs elicit a response.</p>
-<p><strong>Key Theorem (Universal Approximation, informal).</strong> A single hidden layer of neurons with a non-polynomial choice of $\sigma$ can approximate any continuous function $f : [0,1]^n \to \mathbb{R}$ to arbitrary precision, provided the layer is sufficiently wide. This result, due to Cybenko (1989) and Hornik (1991), justifies stacking neuron layers to represent complex mappings without specifying a functional form in advance.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-x1, x2, w1, w2, b = sp.symbols('x1 x2 w1 w2 b', real=True)
-
-z = w1*x1 + w2*x2 + b
-sigma = sp.Piecewise((0, z &lt; 0), (z, True))
-
-vals = {w1: sp.Rational(1,2), w2: -1, b: sp.Rational(3,10),
-        x1: 2, x2: 1}
-print("z =", z.subs(vals))           # 3/10
-print("sigma(z) =", sigma.subs(vals)) # 3/10
-
-# Partial derivative of the output w.r.t. x1
-print("dy/dx1 =", sp.diff(sigma, x1).subs(vals))</code></pre>
+<h3 id="definition">Definition</h3>
+<p>A <strong>neuron</strong> (or <em>unit</em>) is the basic decision-making element of a neural network. It takes inputs $x_1, \dots, x_n$, multiplies each by a weight $w_i$, adds a constant $b$ called the bias, and outputs a yes ($1$) or no ($0$) depending on the sign of the result:</p>
+$$z = \sum_{i=1}^{n} w_i x_i + b = \mathbf{w}\cdot\mathbf{x} + b, \qquad y = \begin{cases} 1 & \text{if } z \ge 0 \\ 0 & \text{if } z < 0 \end{cases}$$
+<p>Each weight sets how strongly, and in which direction, an input influences the output. The bias shifts how easily the neuron outputs $1$.</p>
+<p>The boundary between "yes" and "no" is $\mathbf{w}\cdot\mathbf{x} + b = 0$. With two inputs and at least one nonzero weight, this is a straight line: points on one side (including the line itself) give $1$, and points on the other give $0$.</p>
+<pre class="mermaid">flowchart LR
+    x1["Input x1"] -->|"weight w1"| S["Weighted sum z"]
+    x2["Input x2"] -->|"weight w2"| S
+    b["Bias b"] --> S
+    S --> T["Is z at least 0?"]
+    T --> y["Output y: 1 or 0"]</pre>
+<p><em>A two-input neuron: weighted inputs and a bias are summed, then compared with zero.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A neuron has $w_1 = 2$, $w_2 = -1$, and $b = -1$. For input $(x_1, x_2) = (1.5, 1)$:</p>
+$$z = 2(1.5) + (-1)(1) - 1 = 1$$
+<p>Since $z \ge 0$, the output is $y = 1$. Because $w_2$ is negative, increasing $x_2$ lowers $z$. Raising $x_2$ to $3$ gives $z = -1$, which flips the output to $0$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Design a neuron that computes logical AND for binary inputs.</p>
+<p><strong>Set up constraints.</strong> The output must be $1$ only for $(1,1)$:</p>
+<p>| Input | Requirement | |---|---| | $(0,0)$ | $b < 0$ | | $(1,0)$ | $w_1 + b < 0$ | | $(0,1)$ | $w_2 + b < 0$ | | $(1,1)$ | $w_1 + w_2 + b \ge 0$ |</p>
+<p><strong>Solve.</strong> Choosing $w_1 = w_2 = 1$ and $b = -1.5$ satisfies all four.</p>
+<p><strong>Know the limit.</strong> XOR outputs $1$ only when exactly one input is $1$. It requires $b < 0$, $w_1 + b \ge 0$, $w_2 + b \ge 0$, and $w_1 + w_2 + b < 0$. Adding the middle two gives $w_1 + w_2 + 2b \ge 0$, so $w_1 + w_2 + b \ge -b > 0$. This contradicts the last condition, so no single neuron of this kind can compute XOR.</p>
+<p><strong>Try it:</strong> Find weights and a bias for OR, then for NOT (one input).</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Sample Hypothesis Test Proportions | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="two-sample-hypothesis-test-proportions">Two Sample Hypothesis Test Proportions</h2>
+<h3 id="定义">定义</h3>
+<p><strong>两样本比例假设检验</strong>用来判断两个独立总体的比例 $p_1$ 与 $p_2$ 是否存在显著差异。原假设为 $H_0: p_1=p_2$，备择假设为 $p_1\ne p_2$、$p_1>p_2$ 或 $p_1<p_2$。</p>
+<p>设两组样本量为 $n_1,n_2$，成功次数为 $x_1,x_2$，样本比例为 $\hat p_i=x_i/n_i$。在 $H_0$ 下两总体有相同的比例 $p$，因此应合并数据，得到按样本量加权的<strong>合并估计</strong>：</p>
+$$\hat p=\frac{x_1+x_2}{n_1+n_2}=\frac{n_1\hat p_1+n_2\hat p_2}{n_1+n_2}$$
+<p>由独立性，$\mathrm{Var}(\hat p_1-\hat p_2)=p(1-p)\left(\frac1{n_1}+\frac1{n_2}\right)$。用 $\hat p$ 代替 $p$，当样本足够大时，在 $H_0$ 下近似有：</p>
+$$z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)\left(\frac1{n_1}+\frac1{n_2}\right)}}\sim N(0,1)$$
+<p><strong>适用条件</strong>：两组为随机样本且相互独立；不放回抽样时，样本量不超过总体的 10%；$n_i\hat p$ 与 $n_i(1-\hat p)$ 通常都应不小于 10。</p>
+<h3 id="例题">例题</h3>
+<p>网站测试中，新页面的 1000 名访客有 120 人购买，旧页面的 1000 名访客有 90 人购买。取 $\alpha=0.05$，两者转化率是否不同？</p>
+<li><strong>假设</strong>：$H_0:p_1=p_2$，$H_a:p_1\ne p_2$。</li>
+<li><strong>合并估计</strong>：$\hat p=210/2000=0.105$，满足大样本条件。</li>
+<li><strong>统计量</strong>：</li>
+$$z=\frac{0.12-0.09}{\sqrt{0.105(0.895)(0.002)}}\approx 2.19$$
+<li><strong>P 值</strong>：$2P(Z>2.19)\approx 0.029<0.05$。</li>
+<li><strong>结论</strong>：拒绝 $H_0$，有显著证据表明两种页面的转化率不同。但若取 $\alpha=0.01$，则不能拒绝。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：A 生产线抽检 200 件，有 18 件次品；B 线抽检 300 件，有 15 件次品。能否认为 A 线次品率<strong>更高</strong>（$\alpha=0.05$）？</p>
+<p><strong>分析</strong>：“更高”对应单侧检验 $H_a:p_A>p_B$。此处 $\hat p=33/500=0.066$，</p>
+$$z=\frac{0.09-0.05}{\sqrt{0.066(0.934)(1/200+1/300)}}\approx 1.77$$
+<p>单侧 P 值约为 $0.039$，故拒绝 $H_0$。</p>
+<p><strong>易错点</strong>：</p>
+<li>备择假设必须在看数据之前确定。本题若做双侧检验，P 值约为 $0.078$，结论会改变。</li>
+<li>估计差值的<strong>置信区间</strong>时不假定 $p_1=p_2$，所以标准误不合并：$\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_2(1-\hat p_2)}{n_2}}$。</li>
+<li>统计显著不等于实际影响大，还应报告差值 $\hat p_A-\hat p_B=4$ 个百分点，并结合成本判断。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

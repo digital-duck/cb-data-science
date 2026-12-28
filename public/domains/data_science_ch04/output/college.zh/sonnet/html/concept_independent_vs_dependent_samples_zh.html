@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Independent Vs Dependent Samples | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="independent-vs-dependent-samples">Independent Vs Dependent Samples</h2>
+<p><strong>独立样本</strong>（independent samples）指两组观测之间没有天然的对应关系：一组抽到谁，不影响另一组抽到谁。<strong>相依样本</strong>（dependent samples，又称配对样本）指两组观测能按某种依据一一配对，例如同一人的前后测、双胞胎，或按条件匹配的受试者。</p>
+<p>区分二者很重要，因为均值差的方差取决于两组是否相关。当两组各有 $n$ 个观测时：</p>
+$$
+\operatorname{Var}(\bar X-\bar Y)=\frac{\sigma_X^2+\sigma_Y^2-2\rho\,\sigma_X\sigma_Y}{n}
+$$
+<p>其中 $\rho$ 是同一对内两个观测的相关系数（不同对之间相互独立）。独立样本的 $\rho=0$；配对数据通常 $\rho>0$，方差因而变小，更容易检测出真实差异。</p>
+<h3 id="例题">例题</h3>
+<p>5 名学生参加辅导前后的成绩如下：</p>
+<p>| 学生 | A | B | C | D | E | |---|---|---|---|---|---| | 辅导前 | 70 | 65 | 80 | 75 | 60 | | 辅导后 | 74 | 68 | 85 | 78 | 65 | | 差值 $d$ | 4 | 3 | 5 | 3 | 5 |</p>
+<p>同一学生有两个成绩，因此应使用<strong>配对 $t$ 检验</strong>，检验 $H_0:\mu_d=0$（双侧，$\alpha=0.05$）。假定差值近似服从正态分布。</p>
+<p>由数据得 $\bar d=4$，$s_d=1$，故</p>
+$$
+t=\frac{\bar d}{s_d/\sqrt n}=\frac{4}{1/\sqrt5}\approx 8.94,\qquad df=4
+$$
+<p>因 $8.94>2.776$，拒绝 $H_0$：成绩有显著变化。</p>
+<p>若<strong>错误地</strong>当作独立样本（$s_X^2=62.5$，$s_Y^2=63.5$）：</p>
+$$
+t=\frac{74-70}{\sqrt{62.5/5+63.5/5}}\approx 0.80
+$$
+<p>结果远不显著。原因是学生之间的水平差异掩盖了每个人的进步，而配对分析通过作差消除了这种差异。</p>
+<h3 id="解题应用">解题应用</h3>
+<p>判断时依次问：</p>
+<li>第一组的某个观测，能否依据研究设计指出它在第二组中的唯一“搭档”？</li>
+<li>能：计算差值，对差值做单样本推断。</li>
+<li>不能：使用双样本方法，如 Welch $t$ 检验。</li>
+<p><strong>练习</strong>：判断下列设计的类型。</p>
+<li>(a) 随机抽取 30 名男生和 30 名女生，比较身高。</li>
+<li>(b) 测量 20 人的左手与右手握力。</li>
+<li>(c) 按年龄和体重将病人两两匹配，每对中随机一人用新药，另一人用安慰剂。</li>
+<p><strong>答案</strong>：(a) 独立；(b) 相依；(c) 相依。</p>
+<p>注意 (a)：两组人数相等<strong>不代表</strong>可以配对。配对关系必须来自数据收集方式，不能在事后随意排列组合。此外，因辅导例题没有对照组，显著结果只说明成绩提高了，不能证明提高完全由辅导造成。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

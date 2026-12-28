@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Independent Dependent Events | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="independent-dependent-events">Independent Dependent Events</h2>
+<h3 id="定义">定义</h3>
+<p>若两个事件 $A$、$B$ 满足</p>
+$$P(A\cap B)=P(A)\,P(B)$$
+<p>则称它们<strong>相互独立</strong>；否则称为<strong>相依事件</strong>。当 $P(A)>0$ 时，独立条件等价于 $P(B\mid A)=P(B)$，即得知 $A$ 发生并不改变 $B$ 的概率。</p>
+<p>对任意事件（$P(A)>0$），都有乘法公式 $P(A\cap B)=P(A)\,P(B\mid A)$。</p>
+<p><strong>重要性质</strong>：若 $A$、$B$ 独立，则 $A$ 与 $B$ 的对立事件 $B^c$ 也独立。证明如下：</p>
+$$P(A\cap B^c)=P(A)-P(A\cap B)=P(A)\,[1-P(B)]=P(A)\,P(B^c)$$
+<p>注意“独立”不等于“互斥”。互斥意味着 $P(A\cap B)=0$，因此两个概率均为正的互斥事件一定相依。</p>
+<h3 id="例题">例题</h3>
+<p>袋中有 5 个红球和 3 个蓝球，依次取两个。记 $R_i$ 为“第 $i$ 次取到红球”，求两次都是红球的概率。</p>
+<p><strong>有放回</strong>：第二次取球前，袋中组成复原，故 $R_1$、$R_2$ 独立：</p>
+$$P(R_1\cap R_2)=\frac58\cdot\frac58=\frac{25}{64}$$
+<p><strong>无放回</strong>：若第一次取到红球，则剩下的 7 个球中有 4 个红球：</p>
+$$P(R_1\cap R_2)=\frac58\cdot\frac47=\frac{5}{14}$$
+<p>此时 $P(R_2\mid R_1)=\frac47$，而由全概率公式得 $P(R_2)=\frac58$。两者不相等，所以 $R_1$、$R_2$ 相依。</p>
+<h3 id="解题应用-备用系统的可靠性">解题应用：备用系统的可靠性</h3>
+<p><strong>问题 1</strong>：每台服务器故障的概率为 0.1，且各自独立。至少需要几台并联，才能使系统可用概率不低于 0.9999？（只要有一台正常，系统即可用。）</p>
+<p><strong>思路</strong>：“至少一台正常”的对立事件是“全部故障”。因此要求</p>
+$$1-0.1^n\ge 0.9999 \iff 0.1^n\le 10^{-4} \iff n\ge 4$$
+<p><strong>问题 2</strong>：两台服务器共用一个电源，电源故障概率为 0.05。电源故障时两台都停机；电源正常时，两台仍各自以 0.1 的概率独立故障。求系统可用概率。</p>
+<p><strong>思路</strong>：两台服务器的故障现在因共用电源而相依，应先对电源状态分情况讨论：</p>
+$$P(\text{可用})=0.95\times(1-0.1^2)=0.9405$$
+<p>它明显低于完全独立时的 0.99。即使增加再多服务器，可用概率也无法超过 0.95。</p>
+<p><strong>解题要点</strong>：相乘之前，先问“这些事件为什么独立？”。如果存在共同原因或无放回抽样，应改用条件概率。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

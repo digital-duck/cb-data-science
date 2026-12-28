@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Api | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="api">Api</h2>
+<p><strong>API</strong>（应用程序编程接口，Application Programming Interface）是软件之间约定好的"服务窗口"：它规定<strong>可以请求什么、请求怎么写、会返回什么</strong>。调用者只需遵守约定，不必了解对方的内部实现。</p>
+<p>常见的 Web API 通过 HTTP 通信，一次调用包含：</p>
+<li><strong>端点（endpoint）</strong>：资源的地址，如 <code>/students/42</code></li>
+<li><strong>方法</strong>：<code>GET</code> 读取、<code>POST</code> 新建、<code>PUT</code> 更新、<code>DELETE</code> 删除</li>
+<li><strong>参数与认证</strong>：查询条件和身份凭证</li>
+<li><strong>响应</strong>：状态码与数据（常为 JSON）。<code>200</code> 表示成功，<code>404</code> 表示资源不存在，<code>429</code> 表示请求过于频繁</li>
+<h3 id="示例">示例</h3>
+<p>向一个虚构的成绩系统查询 42 号学生：</p>
+<pre><code>GET /students/42 HTTP/1.1
+Host: api.example.com
+Authorization: Bearer &lt;令牌&gt;</code></pre>
+<p>服务器返回 <code>200</code>，内容为：</p>
+<pre><code>{"id": 42, "name": "小林", "score": 91}</code></pre>
+<p>客户端无需知道数据存放在哪种数据库中。只要接口约定不变，服务器就可以自由更换内部实现。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：需要下载 $23000$ 条记录。接口每页最多返回 $100$ 条，每个固定的 1 分钟窗口最多接受 $60$ 次请求。至少需要多久？</p>
+<p><strong>分析</strong>：请求次数为</p>
+$$n=\left\lceil \frac{23000}{100} \right\rceil = 230$$
+<p>这些请求至少占用 $\lceil 230/60 \rceil = 4$ 个窗口。若忽略网络耗时，并在每个窗口开始时立即发送请求，则第 4 个窗口在第 $3$ 分钟开启，所以理论下限约为 $3$ 分钟。</p>
+<p><strong>实现</strong>：要处理分页、限流和错误。</p>
+<pre><code>import time
+import requests
+
+def fetch_all(url, token):
+    items, page = [], 1
+    headers = {"Authorization": f"Bearer {token}"}
+    while True:
+        r = requests.get(url, headers=headers, timeout=10,
+                         params={"page": page, "limit": 100})
+        if r.status_code == 429:  # 被限流：等待后重试同一页
+            time.sleep(int(r.headers.get("Retry-After", 60)))
+            continue
+        r.raise_for_status()      # 其他错误直接抛出
+        body = r.json()           # 约定格式：{"data": [...], "total": N}
+        items.extend(body["data"])
+        if not body["data"] or len(items) &gt;= body["total"]:
+            return items
+        page += 1</code></pre>
+<p><strong>举一反三</strong>：使用任何 API 前，先查文档确认四件事：如何认证、数据格式、分页与限流规则、出错时如何响应。思考：若下载途中有新记录插入，按页码分页可能造成重复或遗漏。改用"游标"（从上次最后一条记录之后继续读取）可以缓解这一问题。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

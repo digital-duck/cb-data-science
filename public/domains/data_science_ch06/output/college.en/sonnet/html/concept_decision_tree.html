@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,27 +43,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="decision-tree">Decision Tree</h2>
-<p><strong>Definition.</strong> A <em>decision tree</em> is a rooted, directed acyclic graph $T = (V, E)$ in which every internal node $v \in V_{\text{int}}$ is associated with a <em>split function</em> $\phi_v : \mathcal{X} \to \{1, \ldots, k_v\}$, each leaf $\ell \in V_{\text{leaf}}$ carries a prediction $\hat{y}_\ell \in \mathcal{Y}$, and every input $\mathbf{x} \in \mathcal{X}$ follows a unique root-to-leaf path determined by evaluating successive split functions. For axis-aligned binary trees — the most common case — each split function takes the form $\phi_v(\mathbf{x}) = \mathbf{1}[x_j \leq \theta]$ for some feature index $j$ and threshold $\theta \in \mathbb{R}$, partitioning the feature space $\mathcal{X} \subseteq \mathbb{R}^d$ into a collection of non-overlapping rectangular regions $R_1, \ldots, R_M$. The tree's prediction is then $f(\mathbf{x}) = \sum_{m=1}^{M} \hat{y}_m \,\mathbf{1}[\mathbf{x} \in R_m]$.</p>
-<p><strong>Worked Example.</strong> Consider a dataset of students with two features: study hours $x_1$ and prior GPA $x_2$, and a binary label $y \in \{0, 1\}$ (fail/pass). Suppose a depth-2 tree first splits on $x_1 \leq 3$: students studying three or fewer hours go left, the rest go right. The right branch then splits on $x_2 \leq 2.5$. This produces three leaf regions: $R_1 = \{x_1 \leq 3\}$, $R_2 = \{x_1 > 3,\, x_2 \leq 2.5\}$, and $R_3 = \{x_1 > 3,\, x_2 > 2.5\}$, with predictions $\hat{y} = 0, 0, 1$ respectively.</p>
-<p><strong>Key Theorem (CART Greedy Optimality).</strong> At each node $v$ containing sample set $S_v$, the CART algorithm selects the split $(j^<em>, \theta^</em>)$ minimising the weighted impurity reduction:</p>
-$$\Delta I(j,\theta) = I(S_v) - \frac{|S_L|}{|S_v|} I(S_L) - \frac{|S_R|}{|S_v|} I(S_R),$$
-<p>where $S_L, S_R$ are the left and right child subsets and $I$ denotes an impurity measure (Gini: $I(S) = 1 - \sum_c p_c^2$; entropy: $I(S) = -\sum_c p_c \log p_c$). Although this greedy criterion does not guarantee a globally optimal tree — finding the minimum-depth consistent tree is NP-hard — it yields strong empirical performance in $O(dn \log n)$ time per level.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Piecewise, And
-
-x1, x2 = symbols('x1 x2', real=True)
-
-predict = Piecewise(
-    (0, x1 &lt;= 3),
-    (0, And(x1 &gt; 3, x2 &lt;= 2.5)),
-    (1, True)
-)
-
-# Evaluate for a student with x1=4, x2=3.0
-print(predict.subs({x1: 4, x2: 3.0}))   # expected: 1</code></pre>
-<p>Running this cell confirms that the symbolic piecewise expression correctly encodes the tree's three decision regions, illustrating how a decision tree is, at its core, a structured partition of input space.</p>
+<p>A <strong>decision tree</strong> is a model that predicts a label by asking a sequence of questions about an example's features. Each internal node tests a feature, each branch is an outcome of the test, and each leaf gives a prediction.</p>
+<p>Trees are usually built top-down and <strong>greedily</strong>: choose the test that best separates the labels, split the data, and repeat on each subset. A node stops splitting when it is pure (one label) or meets a stopping rule, such as a maximum depth.</p>
+<p>To measure how mixed a set $S$ is, let $p_k$ be the fraction of examples in class $k$. <strong>Entropy</strong> is</p>
+$$H(S) = -\sum_k p_k \log_2 p_k$$
+<p>The <strong>information gain</strong> of a test $A$, which splits $S$ into subsets $S_v$, is</p>
+$$IG(S,A) = H(S) - \sum_v \frac{|S_v|}{|S|}H(S_v)$$
+<h3 id="worked-example">Worked Example</h3>
+<p>Of 10 students, 6 passed and 4 failed, so $H(S) \approx 0.971$. Which question should be the root?</p>
+<p>| Test | "Yes" branch (pass, fail) | "No" branch (pass, fail) | Information gain | |---|---|---|---| | Studied ≥ 3 h? | (5, 0) | (1, 4) | $0.971 - [0.5(0) + 0.5(0.722)] = 0.610$ | | Slept ≥ 7 h? | (4, 2) | (2, 2) | $0.971 - [0.6(0.918) + 0.4(1)] = 0.020$ |</p>
+<p>Studying is far more informative, so it becomes the root. Its "yes" branch is already a pure "pass" leaf; the "no" branch can be split further.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Find the best threshold for study hours, given (hours, result) pairs: (1,F), (2,F), (3,F), (5,P), (6,F), (8,P).</p>
+<p><strong>Strategy:</strong> Use <strong>Gini impurity</strong>, $G(S) = 1 - \sum_k p_k^2$, a common alternative to entropy. Sort the values and test midpoints where the label changes. Choose the lowest weighted impurity.</p>
+<p>| Threshold | Weighted Gini | |---|---| | 4 | $\frac{3}{6}(0) + \frac{3}{6}(0.444) = 0.222$ | | 5.5 | $\frac{4}{6}(0.375) + \frac{2}{6}(0.5) = 0.417$ | | 7 | $\frac{5}{6}(0.320) + \frac{1}{6}(0) = 0.267$ |</p>
+<p>Split at <strong>4 hours</strong>.</p>
+<p><strong>Check your model:</strong> With distinct feature vectors, an unrestricted tree can often memorize every training example, including noise. This is <strong>overfitting</strong>. If training accuracy is 100% but test accuracy is 70%, try limiting depth, requiring more examples per leaf, or pruning weak branches. Select these settings using validation data, keeping the test set for final evaluation.</p>
+<p>Greedy splitting is efficient, but it does not guarantee the smallest or most accurate tree. For example, in XOR data, neither feature helps alone, although both together determine the label perfectly.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

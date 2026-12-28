@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observational Data | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="observational-data">Observational Data</h2>
+<p><strong>定义</strong>：<strong>观察数据</strong>（observational data）是研究者只进行系统观察与记录、不主动干预而得到的数据。研究者<strong>不分配</strong>处理（treatment）：谁接受处理 $T$，由个体自身或环境决定。与之相对，随机实验用抛硬币式的机制决定 $T$。</p>
+<p>这一区别决定了能得出什么结论。记 $Y(1)$、$Y(0)$ 为同一个体接受与不接受处理时的潜在结果，我们关心平均处理效应 $E[Y(1)-Y(0)]$。假定两组人数都不为零，观察到的组间差异可分解为：</p>
+$$
+\begin{aligned}
+E[Y\mid T=1]-E[Y\mid T=0] ={}& \underbrace{E[Y(1)-Y(0)\mid T=1]}_{\text{处理组的平均效应}}\\
+&+\underbrace{E[Y(0)\mid T=1]-E[Y(0)\mid T=0]}_{\text{选择偏差}}
+\end{aligned}
+$$
+<p>随机分配使 $T$ 独立于 $(Y(0),Y(1))$，选择偏差为零；观察数据没有这一保证。同时影响 $T$ 和 $Y$ 的变量称为<strong>混杂变量</strong>。</p>
+<p><strong>例题</strong>：某校记录学生是否参加补习以及考试是否及格。</p>
+<p>| 基础 | 补习：及格/人数 | 未补习：及格/人数 | |---|---|---| | 较弱 | 40/80（50%） | 8/20（40%） | | 较好 | 18/20（90%） | 64/80（80%） | | 合计 | 58/100（58%） | 72/100（72%） |</p>
+<p>合计看，补习组及格率低 14 个百分点；但在每个基础层内，补习组都高 10 个百分点。这就是<strong>辛普森悖论</strong>：基础弱的学生更倾向于补习，也更难及格。</p>
+<p><strong>解题应用</strong>：若“基础”是唯一的混杂变量 $Z$（即给定 $Z$ 后，$T$ 与潜在结果独立），且每层都有两类学生，可用<strong>分层标准化</strong>：</p>
+$$E[Y(t)]=\sum_z E[Y\mid T=t,Z=z]\,P(Z=z)$$
+<p>两层各占总体一半，因此：</p>
+<li>全员补习：$0.5\times 50\%+0.5\times 90\%=70\%$</li>
+<li>全员不补习：$0.5\times 40\%+0.5\times 80\%=60\%$</li>
+<p>估计效应为 $+10$ 个百分点，与直接比较的 $-14$ 方向相反。</p>
+<p><strong>做题步骤</strong>：</p>
+<li>判断 $T$ 是否由研究者分配。</li>
+<li>列出可能的混杂变量。</li>
+<li>分层或标准化后再比较。</li>
+<li>谨慎下结论：未测量的混杂（如学习动机）仍可能扭曲结果。</li>
+<p><strong>自测</strong>：数据显示常喝咖啡者心脏病发病率较高。能否断定咖啡致病？（提示：考虑吸烟这一变量，应如何分层？）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

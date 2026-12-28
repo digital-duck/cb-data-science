@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interquartile Range | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="interquartile-range-四分位距">Interquartile Range（四分位距）</h2>
+<h3 id="定义">定义</h3>
+<p>将数据从小到大排序后，三个四分位数把它大致分成四等份：第一四分位数 $Q_1$（约 25% 的数据不超过它）、中位数 $Q_2$，以及第三四分位数 $Q_3$（约 75% 的数据不超过它）。<strong>四分位距</strong>定义为</p>
+$$\mathrm{IQR}=Q_3-Q_1$$
+<p>它表示<strong>中间约 50% 数据</strong>的跨度。IQR 越大，中间部分越分散。由于计算时不直接使用两端的数值，IQR 对极端值不敏感（稳健），常与中位数搭配，用来描述偏态分布。</p>
+<h3 id="例题">例题</h3>
+<p>11 名学生完成一项任务所用的时间（分钟）如下：</p>
+$$12,\ 15,\ 17,\ 19,\ 20,\ 22,\ 24,\ 25,\ 28,\ 30,\ 60$$
+<li><strong>中位数</strong>：第 6 个数，即 $22$。</li>
+<li><strong>$Q_1$</strong>：下半部分 $12,15,17,19,20$ 的中位数，即 $17$。</li>
+<li><strong>$Q_3$</strong>：上半部分 $24,25,28,30,60$ 的中位数，即 $28$。</li>
+<li><strong>结果</strong>：$\mathrm{IQR}=28-17=11$ 分钟。</li>
+<p>对比之下，极差为 $60-12=48$。若把 $60$ 改成 $600$，极差会剧增，IQR 仍然是 $11$。</p>
+<p>注意：这里采用的约定是，当数据个数为奇数时，两半都不包含中位数。不同软件的四分位数算法可能不同，结果会略有差异。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>应用一：识别离群值。</strong> 常用的 $1.5\times\mathrm{IQR}$ 准则规定，落在以下两个界限之外的数据是潜在离群值：</p>
+$$\text{下界}=Q_1-1.5\,\mathrm{IQR},\qquad \text{上界}=Q_3+1.5\,\mathrm{IQR}$$
+<p>本例中，下界为 $17-16.5=0.5$，上界为 $28+16.5=44.5$，因此 $60$ 是潜在离群值。它应当先被核查（是记录错误，还是确实耗时很长？），而不是直接删除。</p>
+<p><strong>应用二：做决策。</strong> 两条上学路线的通勤时间（分钟）如下：</p>
+<p>| 路线 | $Q_1$ | 中位数 | $Q_3$ | IQR | |---|---|---|---|---| | A | 28 | 30 | 33 | 5 | | B | 20 | 27 | 38 | 18 |</p>
+<p>如果必须在 35 分钟内到校，应选哪条？B 的中位数更小，但它的 $Q_3=38>35$，超时风险较高；A 的 $Q_3=33<35$，说明至少约 75% 的行程能按时到达。因此 A 更可靠。</p>
+<p><strong>应用三：单位换算。</strong> 若每个数据都作变换 $y=ax+b$，则 $\mathrm{IQR}_y=|a|\,\mathrm{IQR}_x$。平移量 $b$ 不改变离散程度。例如把分钟换成秒，本例的 IQR 变为 $60\times 11=660$ 秒。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

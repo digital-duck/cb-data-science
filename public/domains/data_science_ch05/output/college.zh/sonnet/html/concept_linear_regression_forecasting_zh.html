@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Regression Forecasting | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="linear-regression-forecasting">Linear Regression Forecasting</h2>
+<p><strong>线性回归预测</strong>把时间序列 $\{y_t\}_{t=1}^{n}$ 建模为时间的线性函数，再将拟合出的直线外推到未来：</p>
+$$y_t=\beta_0+\beta_1 t+\varepsilon_t$$
+<p>其中 $\beta_1$ 是每期的平均变化量，$\varepsilon_t$ 是随机误差，通常假设它们相互独立且服从 $N(0,\sigma^2)$。</p>
+<p><strong>最小二乘法</strong>选取使 $S=\sum (y_t-\beta_0-\beta_1 t)^2$ 最小的系数。令 $\partial S/\partial\beta_0=0$、$\partial S/\partial\beta_1=0$，解得</p>
+$$\hat\beta_1=\frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2},\qquad \hat\beta_0=\bar y-\hat\beta_1\bar t$$
+<p>未来时刻 $t_0$ 的点预测为 $\hat y_{t_0}=\hat\beta_0+\hat\beta_1 t_0$。在上述假设下，其 $95\%$ <strong>预测区间</strong>为</p>
+$$\hat y_{t_0}\pm t_{0.975,\,n-2}\; s\sqrt{1+\frac1n+\frac{(t_0-\bar t)^2}{\sum(t-\bar t)^2}}$$
+<p>其中 $s^2=\text{SSE}/(n-2)$，$\text{SSE}$ 为残差平方和。</p>
+<h3 id="例题">例题</h3>
+<p>某店连续 5 个月的销量为 $12, 15, 16, 19, 23$（百件）。预测第 6 个月的销量。</p>
+<li><strong>均值</strong>：$\bar t=3$，$\bar y=17$。</li>
+<li><strong>系数</strong>：$\sum(t-\bar t)(y_t-\bar y)=26$，$\sum(t-\bar t)^2=10$，故 $\hat\beta_1=2.6$，$\hat\beta_0=17-2.6\times3=9.2$。</li>
+<li><strong>点预测</strong>：$\hat y_6=9.2+2.6\times6=24.8$。</li>
+<li><strong>残差</strong>：$0.2,\ 0.6,\ -1,\ -0.6,\ 0.8$，故 $\text{SSE}=2.4$，$s=\sqrt{2.4/3}\approx0.894$。</li>
+<li><strong>区间</strong>：$24.8\pm3.182\times0.894\times\sqrt{2.1}\approx24.8\pm4.1$，即约 $[20.7,\ 28.9]$。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：按此趋势，月销量预计何时超过 35（百件）？这个结论有多可靠？</p>
+<p><strong>求解</strong>：由 $9.2+2.6t>35$ 得 $t>9.92$，即预计在第 10 个月超过。</p>
+<p><strong>评估</strong>：$t_0=10$ 时点预测为 $35.2$，但预测区间约为 $[28.2,\ 42.2]$。区间明显变宽，是因为 $(t_0-\bar t)^2$ 随外推距离增大。因此不能断言第 10 个月一定超过 35。而且该区间还以“线性趋势持续不变”为前提，并未计入趋势改变的风险。</p>
+<p><strong>解题检查清单</strong>：</p>
+<li><strong>先画散点图</strong>：确认趋势大致为直线。</li>
+<li><strong>检查残差</strong>：若呈“正—负—正”的弯曲形状，应考虑非线性模型；若有周期起伏，应加入季节项。</li>
+<li><strong>警惕自相关</strong>：相邻残差高度相关时，上述区间往往过窄，可改用 ARIMA 类模型。</li>
+<li><strong>不迷信 $R^2$</strong>：本例 $R^2=1-2.4/70\approx0.97$，只说明历史数据拟合得好，不保证未来预测准确。</li>
+<p><strong>练习</strong>：若第 6 个月实际销量为 $28$，请用 6 个数据点重新拟合，并比较斜率的变化。（答案：$\hat\beta_1=107/35\approx3.06$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

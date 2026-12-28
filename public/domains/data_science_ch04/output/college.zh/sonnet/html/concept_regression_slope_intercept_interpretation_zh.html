@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression Slope Intercept Interpretation | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="regression-slope-intercept-interpretation">Regression Slope Intercept Interpretation</h2>
+<p><strong>定义</strong></p>
+<p>简单线性回归用直线描述解释变量 $x$ 与响应变量 $y$ 的关系：</p>
+$$\hat{y}=b_0+b_1x,\qquad b_1=r\frac{s_y}{s_x},\qquad b_0=\bar{y}-b_1\bar{x}$$
+<p>其中 $\hat{y}$ 是预测值，$r$ 是相关系数，$s_x, s_y$ 是标准差。</p>
+<li><strong>斜率 $b_1$</strong>：$x$ 每增加 1 个单位，$y$ 的预测值（平均值）变化 $b_1$ 个单位。这是因为 $\hat{y}(x+1)-\hat{y}(x)=b_1$。</li>
+<li><strong>截距 $b_0$</strong>：当 $x=0$ 时 $y$ 的预测平均值。只有当 $x=0$ 有实际意义、且位于数据范围内或附近时，这一解释才可靠。</li>
+<p><strong>例题</strong></p>
+<p>研究学习时间 $x$（小时/周，观测范围 1–9）与考试成绩 $y$（分）的关系。已知 $\bar{x}=5$，$\bar{y}=70$，$s_x=2$，$s_y=10$，$r=0.8$。</p>
+$$b_1=0.8\times\frac{10}{2}=4,\qquad b_0=70-4\times5=50$$
+<p>回归方程为 $\hat{y}=50+4x$。</p>
+<li>斜率：每周多学 1 小时，预测成绩平均<strong>高</strong> 4 分。</li>
+<li>截距：完全不学习的学生，预测平均成绩为 50 分。但 $x=0$ 略超出观测范围，属于外推，应谨慎对待。</li>
+<p>注意：观察性数据只能说明<strong>关联</strong>。不能断言“多学 1 小时会<em>使</em>成绩提高 4 分”，因为基础、动机等混杂变量可能同时影响两者。</p>
+<p><strong>解题应用</strong></p>
+<p>某地房价模型为 $\hat{y}=35+1.2x$，$x$ 为面积（平方米，范围 50–150），$y$ 为总价（万元）。</p>
+<p><strong>问题 1：</strong> 两套房面积相差 20 平方米，预测价格相差多少？</p>
+<p>$\Delta\hat{y}=1.2\times20=24$ 万元。计算差值时截距会抵消。</p>
+<p><strong>问题 2：</strong> 截距 35 是否表示“0 平方米的房子值 35 万元”？</p>
+<p>不应这样解释。面积为 0 没有实际意义，且远离数据范围；这里的截距主要用于确定直线的位置。</p>
+<p><strong>问题 3：</strong> 若价格单位改为元，方程如何变化？</p>
+<p>$y$ 乘以 10000，两个系数同样乘以 10000：$\hat{y}=350000+12000x$。斜率数值变大并不代表关系变强。</p>
+<p><strong>解题清单：</strong> 解释系数时，写明 ① 变量和单位；② “预测”或“平均”；③ 斜率的方向；④ $x=0$ 是否合理；⑤ 避免无依据的因果表述。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R Language | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="r-language">R Language</h2>
+<p><strong>Definition.</strong> R is an open-source programming language and environment built for statistical computing and graphics. Its basic data object is the <strong>vector</strong>, and most operations act on whole vectors at once. A table, called a <strong>data frame</strong>, is a list of equal-length vectors (columns). This design lets code closely mirror statistical notation. For data $x_1, \dots, x_n$, the sample mean and variance are</p>
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i, \qquad s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2$$
+<p>and R computes them as <code>mean(x)</code> and <code>var(x)</code>.</p>
+<p><strong>Worked example.</strong> Five quiz scores are 6, 7, 8, 9, and 10.</p>
+<pre><code>x &lt;- c(6, 7, 8, 9, 10)   # create a vector
+d &lt;- x - mean(x)         # vectorized: subtracts 8 from every element
+sum(d^2) / (length(x) - 1)   # 2.5
+var(x)                       # 2.5</code></pre>
+<p>By hand, the deviations are $-2, -1, 0, 1, 2$, so $s^2 = 10/4 = 2.5$. No explicit loop is needed. The work is still $O(n)$, but it runs in R's compiled internals, which is typically much faster than looping in R itself.</p>
+<p><strong>Problem-solving application.</strong> Suppose you want to predict exam score from hours studied, and flag students who did much worse than predicted.</p>
+<pre><code>study &lt;- data.frame(hours = c(1, 2, 3, 4, 5),
+                    score = c(52, 60, 71, 55, 90))
+model &lt;- lm(score ~ hours, data = study)
+coef(model)                      # intercept 44.5, slope 7.0
+study[resid(model) &lt; -10, ]      # row 4: hours = 4, score = 55
+plot(score ~ hours, data = study)
+abline(model)</code></pre>
+<p>The formula <code>score ~ hours</code> means "model score as a function of hours." The function <code>lm</code> finds the line $\hat{y} = b_0 + b_1 x$ that minimizes $\sum (y_i - \hat{y}_i)^2$. Here each additional hour is associated with 7 more points. Student 4 was predicted to score $44.5 + 7(4) = 72.5$ but scored 55, a residual of $-17.5$.</p>
+<p>The general strategy is to <strong>store</strong> data in vectors or data frames, <strong>transform</strong> it with vectorized expressions, <strong>model</strong> it, and then <strong>check</strong> the result graphically. That last step matters: a single unusual point can strongly affect a least-squares line, especially in small samples.</p>
+<p><strong>Try it.</strong> Remove row 4 using <code>study[-4, ]</code>, refit the model, and compare slopes. Before running it, consider this: student 4's hours lie above the mean of 3 and their score falls below the line. Should deleting that point raise or lower the slope?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

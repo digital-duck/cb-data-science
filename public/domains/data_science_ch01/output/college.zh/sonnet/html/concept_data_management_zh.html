@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Management | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-management">Data Management</h2>
+<p><strong>数据管理</strong>（data management）是对数据的采集、组织、存储、保护、访问直至删除的全过程管理。存储方式经历了从<strong>本地存储</strong>（单台电脑的硬盘）到<strong>网络存储</strong>（局域网内共享），再到<strong>云存储</strong>（服务商跨多台服务器、多个机房保存数据）的演变。无论采用哪种方式，都要回答同样的问题：数据放得下吗？需要时能读到吗？出错后能恢复吗？</p>
+<p>衡量“能否读到”的指标是<strong>可用性</strong>。设单个副本可用的概率为 $p$，共有 $n$ 个副本，且各副本<strong>独立</strong>发生故障，则至少一个副本可用的概率为</p>
+$$A = 1-(1-p)^n$$
+<p>其中 $(1-p)^n$ 是所有副本同时失效的概率。</p>
+<h3 id="例题">例题</h3>
+<p>某校成绩库原本只存在一台服务器上，$p=0.99$。改为云端三副本后，可用性提高多少？</p>
+<li><strong>单副本</strong>：$A=0.99$，每年预期不可用时间为 $0.01\times 8760=87.6$ 小时。</li>
+<li><strong>三副本</strong>：$A=1-(0.01)^3=0.999999$，每年约为 $10^{-6}\times 8760\times 3600\approx 31.5$ 秒。</li>
+<p>注意前提是“独立”。如果三个副本放在同一机房，一次停电就能让它们同时失效，上述公式便会严重高估可用性。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：一家摄影工作室现有 2 TB 照片，每月新增 100 GB。单个副本的 $p=0.98$，要求可用性至少为 $99.999\%$。请规划未来一年的存储方案（$1\text{ TB}=1000\text{ GB}$）。</p>
+<p><strong>第一步：确定副本数。</strong> 要求 $1-(0.02)^n \ge 0.99999$，即 $(0.02)^n \le 10^{-5}$。两边取对数，由于 $\ln 0.02<0$，不等号需要反向：</p>
+$$n \ge \frac{\ln 10^{-5}}{\ln 0.02}\approx 2.94$$
+<p>因此取 $n=3$。</p>
+<p><strong>第二步：估算容量。</strong> 一年后的原始数据量为 $2000+12\times100=3200$ GB，三副本共需 $3\times 3200=9600$ GB，即 <strong>9.6 TB</strong>。</p>
+<p><strong>第三步：检查恢复能力。</strong> 副本不等于备份：误删一张照片，删除操作通常会同步到所有副本。因此还需保留独立的历史版本备份，其容量应在 9.6 TB 之外另行计算。若每 24 小时备份一次，最坏情况下会丢失近 24 小时的新数据。如果工作室最多只能接受丢失 1 小时的数据，备份间隔就应不超过 1 小时。</p>
+<p><strong>解题要点</strong>：先明确需求（容量、可用性、可容忍的数据损失），再选择技术方案，最后检验假设是否成立。“上云”可以简化副本的部署，但权限设置、备份策略和成本控制仍需用户自己负责。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

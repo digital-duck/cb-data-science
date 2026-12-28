@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R Language | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="r-language">R Language</h2>
+<p><strong>R 语言</strong>是一种专为统计计算与图形绘制设计的开源编程语言。它的基本数据单位是<strong>向量</strong>，运算默认逐元素进行（称为<strong>向量化</strong>），因此许多计算无需编写循环。常用结构还有数据框（data frame），即每列是一个变量、每行是一条观测的表格。</p>
+<h3 id="示例-描述一组成绩">示例：描述一组成绩</h3>
+<p>六名学生的成绩为 72、85、90、68、95、80。求平均值与样本标准差：</p>
+<pre><code>score &lt;- c(72, 85, 90, 68, 95, 80)
+mean(score)          # 81.67
+sd(score)            # 10.41
+score - mean(score)  # 向量化：一次得到全部离差</code></pre>
+<p><code>sd()</code> 计算的是<strong>样本</strong>标准差，分母为 $n-1$：</p>
+$$s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}=\sqrt{\frac{541.33}{5}}\approx 10.41$$
+<p>若要求总体标准差（分母为 $n$），需自行换算：<code>sd(score) * sqrt((n-1)/n)</code>，其中 <code>n &lt;- length(score)</code>。</p>
+<h3 id="解题应用-用学习时间预测成绩">解题应用：用学习时间预测成绩</h3>
+<p><strong>问题：</strong> 上述六人的学习时间依次为 2、4、5、1、6、3 小时。学习 4.5 小时的学生预计得多少分？</p>
+<p><strong>第一步：作图</strong>，检查关系是否大致呈线性。</p>
+<p><strong>第二步：拟合</strong>模型 $y=\beta_0+\beta_1x+\varepsilon$。</p>
+<p><strong>第三步：预测</strong>并评估拟合效果。</p>
+<pre><code>hours &lt;- c(2, 4, 5, 1, 6, 3)
+df &lt;- data.frame(hours, score)
+
+plot(score ~ hours, data = df)
+model &lt;- lm(score ~ hours, data = df)
+abline(model)
+
+coef(model)               # 截距 62.27，斜率 5.54
+predict(model, data.frame(hours = 4.5))  # 87.21
+summary(model)$r.squared  # 0.993</code></pre>
+<p><code>lm()</code> 使用最小二乘法，斜率估计为</p>
+$$\hat{\beta}_1=\frac{\sum(x_i-\bar{x})(y_i-\bar{y})}{\sum(x_i-\bar{x})^2}=\frac{97}{17.5}\approx 5.54$$
+<p><strong>解读：</strong> 学习时间每增加 1 小时，预测成绩平均提高约 5.54 分；$R^2\approx0.993$ 表示模型解释了约 99.3% 的成绩变异。但这不能证明因果关系，且样本很小；对 1 至 6 小时以外的情形做外推尤其不可靠。</p>
+<p><strong>自测：</strong> 若某个成绩缺失（记为 <code>NA</code>），<code>mean(score)</code> 会返回 <code>NA</code>。应改用 <code>mean(score, na.rm = TRUE)</code>，同时思考数据为何缺失，因为直接删除可能造成偏差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

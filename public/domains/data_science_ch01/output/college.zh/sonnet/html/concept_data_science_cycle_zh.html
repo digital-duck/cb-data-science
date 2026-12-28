@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science Cycle | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-science-cycle">Data Science Cycle</h2>
+<h3 id="定义-数据科学周期">定义：数据科学周期</h3>
+<p><strong>数据科学周期</strong>是完成数据科学任务的流程，包括五个阶段：</p>
+<li><strong>问题定义</strong>：明确要支持什么决策，以及怎样算成功。</li>
+<li><strong>数据收集</strong>：获取与问题相关的数据。</li>
+<li><strong>数据准备</strong>：处理缺失值、错误值和格式不一致。</li>
+<li><strong>数据分析</strong>：探索规律、建立模型并评估效果。</li>
+<li><strong>结果报告</strong>：说明结论、局限和行动建议。</li>
+<p>它称为“周期”，是因为后面的发现常常要求返回前面的阶段。例如，分析时发现缺少关键变量，就需要重新收集数据。</p>
+<h3 id="例题-食堂周一应备多少份午餐">例题：食堂周一应备多少份午餐？</h3>
+<p><strong>问题定义</strong>：预测周一午餐需求量，要求平均绝对误差（MAE）不超过 10 份。</p>
+<p><strong>数据收集</strong>：调取过去 6 个周一的销量：210、198、缺失、204、2050、188。</p>
+<p><strong>数据准备</strong>：经核对原始单据，2050 是录入错误，但正确值已无法找回，因此将它与缺失记录一并剔除。注意，异常值不能仅因“看起来很大”就删除。</p>
+<p><strong>数据分析</strong>：以历史均值作为基准模型：</p>
+$$\hat{y}=\frac{210+198+204+188}{4}=200$$
+<p>随后 4 个周一的实际销量为 196、207、193、212，用这些未参与建模的数据检验：</p>
+$$\text{MAE}=\frac{1}{n}\sum_{i=1}^{n}\lvert y_i-\hat{y}\rvert=\frac{4+7+7+12}{4}=7.5$$
+<p><strong>结果报告</strong>：$7.5\le 10$，达到目标，建议以 200 份作为需求预测值。同时说明样本很小，且未考虑考试、节假日等因素，应持续记录并更新模型。</p>
+<h3 id="解题应用-准确率高-模型就好吗">解题应用：准确率高，模型就好吗？</h3>
+<p><strong>情境</strong>：某平台想找出可能流失的用户并发放优惠券。1000 名用户中有 50 人流失。某模型预测“所有人都不会流失”，报告称准确率为 95%。问题出在哪里？</p>
+<p><strong>第一步：检验数字。</strong> 准确率为 $950/1000=95\%$，计算无误。</p>
+<p><strong>第二步：对照目标。</strong> 目标是找出流失者，应考察召回率：</p>
+$$\text{召回率}=\frac{\text{正确识别的流失人数}}{\text{实际流失人数}}=\frac{0}{50}=0$$
+<p>模型一个目标用户也没找到。</p>
+<p><strong>第三步：回溯周期。</strong> 根源在问题定义阶段：成功指标没有反映业务目标。应改用召回率，并同时考察精确率（预测会流失的人中，实际流失的比例），以免滥发优惠券；然后重新建模和评估。</p>
+<p><strong>解题要领</strong>：遇到可疑结果时，不要只调整模型，应依次追问：问题和指标对吗？数据有代表性吗？清洗合理吗？评估是否使用了新数据？结论是否超出了证据？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

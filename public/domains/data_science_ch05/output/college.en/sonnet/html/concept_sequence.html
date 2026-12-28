@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sequence | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sequence">Sequence</h2>
+<p>A <strong>sequence</strong> is an ordered list of numbers, measurements, or other data. Each entry is a <strong>term</strong>, and $a_n$ denotes the term in position $n$. Formally, an infinite sequence of real numbers is a function $a : \mathbb{N} \to \mathbb{R}$, where $\mathbb{N} = \{1, 2, 3, \dots\}$. A finite sequence uses only the positions $1$ through $N$.</p>
+<p>Order matters: $1, 2, 3$ and $3, 2, 1$ are different sequences. Repeats are also allowed, as in $4, 4, 4, \dots$</p>
+<p>A sequence can be described in two main ways:</p>
+<li>An <strong>explicit formula</strong> gives $a_n$ directly from $n$, such as $a_n = n^2$.</li>
+<li>A <strong>recursive formula</strong> gives starting values and a rule based on earlier terms, such as $a_1 = 1$, $a_n = a_{n-1} + 2n - 1$ for $n \ge 2$.</li>
+<p>Both examples produce $1, 4, 9, 16, \dots$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p><strong>Problem:</strong> For $5, 8, 11, 14, \dots$, assume the pattern continues. Find $a_{50}$ and determine whether $100$ is a term.</p>
+<p>A finite list does not determine a unique continuation, so the assumption matters. Here we take the constant difference of $3$ to persist. Starting at $5$ and adding $3$ a total of $n-1$ times gives</p>
+$$a_n = 5 + 3(n-1) = 3n + 2.$$
+<p>Therefore $a_{50} = 152$. To test $100$, solve $3n + 2 = 100$, which gives $n = 98/3$. Since positions must be positive integers, $100$ is <strong>not</strong> a term.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A patient takes $200$ mg of a drug at regular intervals. In this simplified model, $60\%$ of the drug remains when the next dose arrives. Which dose first raises the amount in the body above $450$ mg?</p>
+<p><strong>Model it.</strong> Let $d_n$ be the amount just after dose $n$:</p>
+$$d_1 = 200, \qquad d_{n+1} = 0.6\,d_n + 200.$$
+<p>The first terms are $200, 320, 392, 435.2, \dots$</p>
+<p><strong>Find an explicit formula.</strong> A level $L$ that stays unchanged satisfies $L = 0.6L + 200$, so $L = 500$. Subtracting this equation from the recursion gives</p>
+$$d_{n+1} - 500 = 0.6\,(d_n - 500).$$
+<p>Each gap from $500$ is $0.6$ times the previous one, so</p>
+$$d_n = 500 - 300(0.6)^{n-1}.$$
+<p><strong>Solve.</strong> The condition $d_n > 450$ means $(0.6)^{n-1} < \tfrac{1}{6}$. Taking logarithms, and reversing the inequality because $\ln 0.6 < 0$, gives</p>
+$$n - 1 > \frac{\ln(1/6)}{\ln 0.6} \approx 3.51.$$
+<p>The smallest such integer is $n = 5$, the <strong>fifth dose</strong> ($d_5 \approx 461$ mg).</p>
+<p><strong>Interpret.</strong> Because $(0.6)^{n-1} \to 0$, the terms approach $500$ mg but never reach it. Recursion describes how the system changes, while the explicit formula lets you predict its behavior without computing every term.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

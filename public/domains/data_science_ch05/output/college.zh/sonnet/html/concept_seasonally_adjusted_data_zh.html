@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seasonally Adjusted Data | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="seasonally-adjusted-data">Seasonally Adjusted Data</h2>
+<p><strong>定义</strong></p>
+<p><strong>季节调整数据</strong>（seasonally adjusted data）是从原始时间序列中剔除估计出的季节成分后得到的序列。在加法分解模型中，</p>
+$$y_t = T_t + S_t + R_t$$
+<p>其中 $T_t$ 为趋势-循环成分，$S_t$ 为季节成分，$R_t$ 为余项。用 $\hat S_t$ 表示季节成分的估计值，则季节调整值为</p>
+$$A_t = y_t - \hat S_t \approx T_t + R_t$$
+<p>若季节波动的幅度随序列水平成比例变化，应改用乘法模型 $y_t = T_t \times S_t \times R_t$，此时用除法调整：</p>
+$$A_t = y_t / \hat S_t \approx T_t \times R_t$$
+<p>注意，$A_t$ 接近趋势-循环曲线，但<strong>并不等于</strong>它：$A_t$ 仍保留余项，因此通常比 $T_t$ 曲折。</p>
+<p><strong>例题</strong></p>
+<p>某商店的季度销售额（单位：万元）服从加法模型，四个季度的季节成分估计为 $(-20,\ 0,\ -10,\ 30)$，其总和为零。已知去年第四季度销售额为 250，今年第一季度为 212。销售状况是否恶化了？</p>
+$$A_{\text{Q4}} = 250 - 30 = 220,\qquad A_{\text{Q1}} = 212 - (-20) = 232$$
+<p>原始数据下降了 38（约 $15.2\%$），但季节调整后反而上升了 12（约 $5.5\%$）。可见下降源于“第四季度旺、第一季度淡”的常规规律；扣除这一规律后，经营表现其实在改善。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>1. 分离余项。</strong> 若今年第一季度的趋势-循环估计为 $\hat T = 229$，则 $\hat R = A - \hat T = 232 - 229 = 3$，即有 3 万元的波动无法由趋势或季节解释。</p>
+<p><strong>2. 还原预测。</strong> 若预测今年第四季度的季节调整值为 240，则实际销售额的预测应把季节成分加回：$\hat y = 240 + 30 = 270$。备货和排班应依据 270，而非 240。</p>
+<p><strong>3. 乘法情形。</strong> 若某月观测值为 300，季节指数为 1.25（比通常水平高 $25\%$），则 $A = 300/1.25 = 240$。直接用 $300 - 1.25$ 是常见错误，因为指数是比例，而不是金额。</p>
+<p><strong>解题要点：</strong> 先判断模型是加法还是乘法；比较相邻时期时看 $A_t$；预测实际数值时要把季节成分加回（或乘回）。还需记住，$\hat S_t$ 只是估计值，加入新数据后，过去的季节调整值可能被修订。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

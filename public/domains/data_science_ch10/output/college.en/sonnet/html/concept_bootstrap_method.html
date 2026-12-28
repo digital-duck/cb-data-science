@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrap Method | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bootstrap-method">Bootstrap Method</h2>
+<p><strong>Definition.</strong> The bootstrap estimates the variability of a statistic, including a model's test performance, by resampling the observed data. Given a dataset $D$ of $n$ points, draw $n$ points <em>with replacement</em> to form a bootstrap sample $D^{<em>b}$, for $b = 1, \dots, B$. Train on $D^{</em>b}$ and evaluate on the points it missed, called the <strong>out-of-bag (OOB)</strong> set.</p>
+<p>The probability that a particular point is never drawn is</p>
+$$\left(1-\frac{1}{n}\right)^{n} \xrightarrow{n\to\infty} e^{-1} \approx 0.368,$$
+<p>so each sample contains about $63.2\%$ of the distinct original points, leaving about $36.8\%$ for testing.</p>
+<p>With score $s_b$ from replicate $b$:</p>
+$$\bar{s} = \frac{1}{B}\sum_{b=1}^{B} s_b, \qquad \widehat{SE} = \sqrt{\frac{1}{B-1}\sum_{b=1}^{B}(s_b-\bar{s})^2}.$$
+<p>Because each model trains on fewer distinct points, OOB error tends to be pessimistic. The <strong>.632 estimator</strong> corrects this by blending it with the optimistic training error of a model fit on all of $D$:</p>
+$$\text{Err}_{.632} = 0.368\,\text{Err}_{\text{train}} + 0.632\,\text{Err}_{\text{OOB}}.$$
+<p>It can still be optimistic for models that severely overfit; the .632+ estimator addresses this.</p>
+<p><strong>Worked example.</strong> Let $D = \{A,B,C,D,E\}$. One draw gives $D^{<em>1} = (B, D, B, A, D)$, so the OOB set is $\{C, E\}$. If the model trained on $D^{</em>1}$ classifies $C$ correctly and $E$ incorrectly, then $s_1 = 0.5$. Repeating this many times (often $B \ge 200$) and averaging gives a far more stable estimate than this single two-point test.</p>
+<p><strong>Problem-solving application.</strong> A classifier has training error $0.04$ and mean OOB error $0.20$. Then</p>
+$$\text{Err}_{.632} = 0.368(0.04) + 0.632(0.20) \approx 0.141.$$
+<p>To get a 95% percentile interval for OOB error, sort the $B = 1000$ replicate errors and take approximately the 25th and 975th values. This describes resampling variability and is only an approximate confidence interval.</p>
+<pre><code>import numpy as np
+from sklearn.base import clone
+
+def bootstrap_oob(model, X, y, B=1000, seed=0):
+    rng, n, errs = np.random.default_rng(seed), len(y), []
+    for _ in range(B):
+        idx = rng.integers(0, n, n)              # with replacement
+        oob = np.setdiff1d(np.arange(n), idx)
+        if oob.size == 0:
+            continue
+        m = clone(model).fit(X[idx], y[idx])
+        errs.append(1 - m.score(X[oob], y[oob])) # classifier
+    return np.mean(errs), np.percentile(errs, [2.5, 97.5])</code></pre>
+<p>The cost is $B$ model fits. Resample <em>before</em> any preprocessing that learns from data (for example, by passing a pipeline as <code>model</code>), or information leaks into the OOB set. Ordinary bootstrapping also assumes independent observations; for time series or grouped data, resample blocks or whole groups.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

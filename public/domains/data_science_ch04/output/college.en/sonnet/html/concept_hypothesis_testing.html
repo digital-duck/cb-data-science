@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,24 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="hypothesis-testing">Hypothesis Testing</h2>
-<p><strong>Definition.</strong> A <em>hypothesis test</em> is a formal decision procedure that uses sample data to evaluate a claim about a population parameter. The procedure is built from four components that together constitute a single new object: (1) a <em>null hypothesis</em> $H_0$, representing the default position; (2) an <em>alternative hypothesis</em> $H_1$, representing the claim we seek evidence for; (3) a <em>test statistic</em> $T = T(X_1, \ldots, X_n)$ computed from the sample; and (4) a <em>rejection region</em> $\mathcal{R}$ such that $H_0$ is rejected whenever $T \in \mathcal{R}$. The <em>significance level</em> $\alpha \in (0,1)$ calibrates the size of $\mathcal{R}$ by bounding the probability of incorrectly rejecting a true null hypothesis:</p>
-$$\alpha = P(T \in \mathcal{R} \mid H_0 \text{ true}).$$
-<p><strong>Worked Example.</strong> A beverage manufacturer claims its cans contain $\mu_0 = 355\,\text{mL}$ on average. A quality inspector draws $n = 36$ cans and finds $\bar{x} = 352\,\text{mL}$ with known population standard deviation $\sigma = 9\,\text{mL}$. We test $H_0{:}\;\mu = 355$ against $H_1{:}\;\mu < 355$ at level $\alpha = 0.05$. Because $\sigma$ is known and $n$ is large, the test statistic</p>
-$$Z = \frac{\bar{X} - \mu_0}{\sigma/\sqrt{n}} = \frac{352 - 355}{9/6} = -2.00$$
-<p>follows a standard normal distribution under $H_0$. The rejection region for a left-tailed test at $\alpha = 0.05$ is $\mathcal{R} = \{Z < -1.645\}$. Since $-2.00 < -1.645$, we reject $H_0$ and conclude there is significant evidence that the true mean fill is below $355\,\text{mL}$.</p>
-<p><strong>Key Theorem (Neyman–Pearson Lemma).</strong> Among all tests of $H_0{:}\;\theta = \theta_0$ versus $H_1{:}\;\theta = \theta_1$ at level $\alpha$, the <em>likelihood ratio test</em>, which rejects when</p>
-$$\Lambda = \frac{L(\theta_1 \mid \mathbf{x})}{L(\theta_0 \mid \mathbf{x})} > k_\alpha,$$
-<p>is the <em>most powerful</em> test; no other level-$\alpha$ test achieves higher power $1 - \beta = P(T \in \mathcal{R} \mid H_1)$ for the same sample size.</p>
-<pre><code>from scipy import stats
-
-x_bar, mu_0, sigma, n = 352, 355, 9, 36
-z_stat = (x_bar - mu_0) / (sigma / n**0.5)
-p_value = stats.norm.cdf(z_stat)          # left-tailed
-print(f"z = {z_stat:.4f},  p = {p_value:.4f}")
-# Reject H0 if p &lt;= 0.05
-print("Reject H0:", p_value &lt;= 0.05)</code></pre>
+<p>A <strong>hypothesis test</strong> uses sample data to decide whether there is enough evidence against a claim about a population parameter. The <strong>null hypothesis</strong> $H_0$ is the claim being tested, such as $\mu=\mu_0$. The <strong>alternative</strong> $H_a$ is what you seek evidence for ($\mu<\mu_0$, $\mu>\mu_0$, or $\mu\neq\mu_0$).</p>
+<p>A <strong>test statistic</strong> measures how far the data fall from what $H_0$ predicts. For a mean with known population standard deviation $\sigma$, using a normal population or a large sample,</p>
+$$z=\frac{\bar{x}-\mu_0}{\sigma/\sqrt{n}}.$$
+<p>The <strong>p-value</strong> is the probability, computed assuming $H_0$ is true, of a statistic at least as extreme as the one observed, in the direction of $H_a$. Reject $H_0$ if $p\le\alpha$, where the <strong>significance level</strong> $\alpha$ is chosen <em>before</em> seeing the data. For a continuous test statistic and $H_0: \mu=\mu_0$, $P(p\le\alpha)=\alpha$, so $\alpha$ is the probability of a <strong>Type I error</strong> (rejecting a true $H_0$). A <strong>Type II error</strong> is failing to reject a false $H_0$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A machine should fill bottles with a mean of 500 mL, with $\sigma=8$ mL. A sample of 64 bottles averages 497.5 mL. Is the machine off target at $\alpha=0.05$?</p>
+<li><strong>Hypotheses:</strong> $H_0:\mu=500$ and $H_a:\mu\neq500$.</li>
+<li><strong>Statistic:</strong> $z=\dfrac{497.5-500}{8/\sqrt{64}}=-2.50$.</li>
+<li><strong>p-value:</strong> $p=2P(Z\le-2.50)\approx0.0124$.</li>
+<li><strong>Decision:</strong> Since $0.0124\le0.05$, reject $H_0$. The data provide evidence that the mean fill differs from 500 mL.</li>
+<p>At $\alpha=0.01$, you would <em>not</em> reject. Note that $p$ is not the probability that $H_0$ is true.</p>
+<h3 id="problem-solving-application-planning-a-test">Problem-Solving Application: Planning a Test</h3>
+<p>An inspector will test $H_0:\mu=500$ against $H_a:\mu<500$ at $\alpha=0.05$. How many bottles are needed for a 95% chance of detecting a true mean of 497 mL? This chance is the test's <strong>power</strong>.</p>
+<p>First, find the rejection region:</p>
+$$\bar{x}\le 500-1.645\frac{8}{\sqrt{n}}.$$
+<p>Next, require this event to have probability 0.95 when $\mu=497$. That means the cutoff must lie 1.645 standard errors above 497:</p>
+$$500-1.645\frac{8}{\sqrt{n}}=497+1.645\frac{8}{\sqrt{n}}$$
+$$n=\left(\frac{(1.645+1.645)(8)}{3}\right)^2\approx76.97$$
+<p>Round up to <strong>77 bottles</strong>.</p>
+<p><strong>Try it:</strong> How would $n$ change if the inspector needed to detect a mean of 498.5 mL? Halving the difference quadruples the unrounded sample size, giving $n\approx307.9$, or 308 bottles. Small effects require much more data.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

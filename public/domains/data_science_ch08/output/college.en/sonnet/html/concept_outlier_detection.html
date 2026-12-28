@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outlier Detection | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="outlier-detection">Outlier Detection</h2>
+<p><strong>Definition.</strong> An <em>outlier</em> is an observation that deviates so markedly from the rest of the data that it suggests a different generating process, such as an error, a rare event, or a different population. <em>Outlier detection</em> is a rule that assigns each point a score measuring its distance from "typical" and flags scores beyond a threshold.</p>
+<p>Two common rules for one-dimensional data are:</p>
+<li><strong>z-score:</strong> $z_i = (x_i - \bar{x})/s$, where $\bar{x}$ is the mean and $s$ the sample standard deviation. Flag $|z_i| > 3$.</li>
+<li><strong>Tukey's fences:</strong> with quartiles $Q_1, Q_3$ and $\text{IQR} = Q_3 - Q_1$, flag points outside $[\,Q_1 - 1.5\,\text{IQR},\; Q_3 + 1.5\,\text{IQR}\,]$.</li>
+<p>The z-score has a built-in limit, because an extreme point inflates both $\bar{x}$ and $s$. <strong>Samuelson's inequality</strong> states that in any sample of size $n$,</p>
+$$|z_i| \le \frac{n-1}{\sqrt{n}}.$$
+<p><em>Proof.</em> Let $d_i = x_i - \bar{x}$. Since $\sum_j d_j = 0$, the other deviations sum to $-d_i$. By Cauchy–Schwarz, $\sum_{j \ne i} d_j^2 \ge d_i^2/(n-1)$. Therefore $(n-1)s^2 = \sum_j d_j^2 \ge d_i^2 \, \frac{n}{n-1}$, which rearranges to the bound. $\square$</p>
+<p><strong>Worked example.</strong> Seven sensor readings are $10, 11, 12, 12, 13, 14, 40$.</p>
+<p><em>z-score:</em> $\bar{x} = 16$ and $s \approx 10.63$, so $z_{40} = 24/10.63 \approx 2.26$. The value is <strong>not</strong> flagged. In fact, with $n = 7$ no point can exceed $6/\sqrt{7} \approx 2.27$.</p>
+<p><em>Tukey:</em> Taking quartiles as the medians of the lower and upper halves (excluding the overall median), $Q_1 = 11$ and $Q_3 = 14$. The fences are $[6.5,\ 18.5]$, so $40$ <strong>is</strong> flagged.</p>
+<p>This failure is called <em>masking</em>: the outlier distorts the very statistics meant to expose it.</p>
+<p><strong>Problem-solving application.</strong> A robust alternative is the <em>modified z-score</em>, built from the median $\tilde{x}$ and the median absolute deviation, $\text{MAD} = \text{median}\,|x_i - \tilde{x}|$:</p>
+$$M_i = \frac{0.6745\,(x_i - \tilde{x})}{\text{MAD}}, \qquad \text{flag } |M_i| > 3.5.$$
+<p>The constant $0.6745$ makes $\text{MAD}/0.6745$ estimate $\sigma$ for normal data.</p>
+<p>Here $\tilde{x} = 12$. The absolute deviations, sorted, are $0, 0, 1, 1, 2, 2, 28$, so $\text{MAD} = 1$ and $M_{40} \approx 18.9$. The point is clearly flagged.</p>
+<p>When solving a problem, follow these steps:</p>
+<li>Plot the data.</li>
+<li>Choose a robust rule if the sample is small or skewed. For strong skew, consider transforming first, for example with logarithms.</li>
+<li>Investigate each flagged point before acting. Correct or remove verified errors, but keep and report genuine extremes, which may be the most important finding.</li>
+<p><strong>Try it:</strong> Change $40$ to $19$. Which of the three rules flag it?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

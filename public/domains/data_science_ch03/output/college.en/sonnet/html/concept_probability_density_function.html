@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Density Function | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="probability-density-function">Probability Density Function</h2>
+<p>A continuous random variable $X$, such as a waiting time or a length, can take any value in an interval. A <strong>probability density function (PDF)</strong> is a function $f$ that assigns probabilities to intervals through area:</p>
+$$P(a \le X \le b) = \int_a^b f(x)\,dx$$
+<p>A valid PDF satisfies two conditions:</p>
+<li>$f(x) \ge 0$ for all $x$</li>
+<li>$\displaystyle\int_{-\infty}^{\infty} f(x)\,dx = 1$</li>
+<p>Note that $f(x)$ is <strong>not</strong> a probability. It is probability <em>per unit of $x$</em>, so it can exceed 1. Any single point has zero width, so $P(X=a)=\int_a^a f(x)\,dx=0$. Therefore $<$ and $\le$ give the same answer.</p>
+<p>The <strong>cumulative distribution function</strong> $F(x)=P(X\le x)=\int_{-\infty}^{x} f(t)\,dt$ accumulates this area. Wherever $f$ is continuous, $F'(x)=f(x)$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $f(x)=kx(2-x)$ on $[0,2]$ and $0$ elsewhere. Find $k$ and $P(X\le 0.5)$.</p>
+<p><strong>Normalize</strong> so the total area is 1:</p>
+$$\int_0^2 kx(2-x)\,dx = k\left[x^2-\frac{x^3}{3}\right]_0^2=\frac{4k}{3}=1 \quad\Rightarrow\quad k=\frac34$$
+<p><strong>Integrate</strong> over the requested interval:</p>
+$$P(X\le 0.5)=\frac34\left[x^2-\frac{x^3}{3}\right]_0^{0.5}=\frac{5}{32}\approx 0.156$$
+<p>The interval covers 25% of the range but holds only about 16% of the probability, because the density is low near the endpoints.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>The time $T$ (in minutes) until the next customer arrives is modeled by the exponential density $f(t)=\lambda e^{-\lambda t}$ for $t\ge0$, with a mean of $1/\lambda = 5$ minutes. So $\lambda=0.2$.</p>
+<p><strong>What is the chance of waiting more than 10 minutes?</strong></p>
+$$P(T>10)=\int_{10}^{\infty}0.2e^{-0.2t}\,dt=e^{-2}\approx 0.135$$
+<p><strong>What waiting time is exceeded only 5% of the time?</strong> Here the probability is known and the boundary is unknown:</p>
+$$P(T>c)=e^{-0.2c}=0.05 \quad\Rightarrow\quad c=5\ln 20\approx 14.98 \text{ minutes}$$
+<p><strong>Strategy:</strong> (1) identify the support, where $f>0$; (2) use total area $=1$ to find unknown constants; (3) translate the question into an interval; (4) integrate, or solve for the boundary.</p>
+<p><strong>Try it:</strong> For the arrival model, find the median waiting time $m$, where $F(m)=0.5$. You should get $5\ln 2\approx 3.47$ minutes. It is less than the mean because the long right tail pulls the mean upward.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="level">Level</h2>
+<p><strong>定义。</strong> 当时间序列没有显著的长期上升或下降时，可以用一个常数来估计它的趋势，这个常数称为<strong>水平</strong>（level）。对观测值 $y_1,\dots,y_n$，模型为</p>
+$$y_t = L + \varepsilon_t,\qquad \hat L=\bar y=\frac1n\sum_{t=1}^{n}y_t$$
+<p>其中 $\varepsilon_t$ 是围绕水平的随机波动。此模型对任意未来时刻的预测都相同：$\hat y_{n+h}=\bar y$。</p>
+<p><strong>为什么用均值？</strong> 均值使误差平方和 $S(c)=\sum(y_t-c)^2$ 最小。证明如下：把 $y_t-c$ 写成 $(y_t-\bar y)+(\bar y-c)$，展开后交叉项因 $\sum(y_t-\bar y)=0$ 而消失，于是</p>
+$$S(c)=\sum_{t=1}^{n}(y_t-\bar y)^2+n(\bar y-c)^2$$
+<p>第二项非负，且仅当 $c=\bar y$ 时为零。∎</p>
+<p><strong>例题。</strong> 某店连续 6 个月的销量为 $52, 48, 50, 53, 47, 50$。</p>
+<li>水平：$\hat L=300/6=50$</li>
+<li>残差 $e_t=y_t-\hat L$：$2,-2,0,3,-3,0$</li>
+<li>误差平方和：$S=26$</li>
+<li>第 7 个月及以后的预测值均为 $50$</li>
+<p>残差正负交错，看不出系统性走势，水平模型是合理的。</p>
+<p><strong>解题应用：先判断，再使用。</strong> 另一序列为 $20,22,25,27,30,32$。直接计算可得 $\bar y=26$，但残差为 $-6,-4,-1,1,4,6$，先负后正且持续增大，说明均值遗漏了趋势。</p>
+<p>要定量判断，可拟合直线 $y_t=a+bt$，并检验 $H_0:b=0$：</p>
+$$\hat b=\frac{\sum(t-\bar t)(y_t-\bar y)}{\sum(t-\bar t)^2},\qquad t^*=\frac{\hat b}{\mathrm{SE}(\hat b)},\qquad \mathrm{SE}(\hat b)=\sqrt{\frac{\mathrm{SSE}/(n-2)}{\sum(t-\bar t)^2}}$$
+<p>这里 SSE 是拟合直线后的误差平方和。在误差独立、同方差且服从正态分布的假设下，取显著性水平 $0.05$，自由度为 $4$，临界值为 $2.776$。</p>
+<p>| 序列 | $\hat b$ | $t^*$（约） | 结论 | |---|---|---|---| | 销量序列 | $-0.29$ | $-0.48$ | 趋势不显著，可用水平模型 | | 第二个序列 | $2.46$ | $35$ | 趋势显著，应改用趋势模型 |</p>
+<p>对第二个序列，若仍用水平模型，会预测下一期为 $26$，甚至低于最近三期的所有观测值。</p>
+<p><strong>解题步骤：</strong> ① 按时间顺序作图；② 检查趋势是否显著；③ 若不显著，计算均值；④ 检查残差是否仍有规律（如周期性）。注意，“没有显著趋势”并不等于“水平模型一定适用”：季节性波动或水平突然跳变，都需要另行建模。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

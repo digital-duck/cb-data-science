@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jupyter Notebook | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="jupyter-notebook">Jupyter Notebook</h2>
+<p><strong>定义。</strong> Jupyter Notebook 是一种基于网页的交互式计算环境。一个笔记本文件（<code>.ipynb</code>，JSON 格式）由一系列<strong>单元格</strong>组成：代码单元格用于运行程序，Markdown 单元格用于书写文字与公式，代码的输出（文本、表格、图像）直接显示在单元格下方。代码由一个独立的后台进程执行，称为<strong>内核</strong>（kernel）。内核在各单元格之间保留变量状态，因此决定结果的是单元格的<strong>实际执行顺序</strong>，而不是它们在页面上的排列顺序。单元格左侧的 <code>In [n]</code> 记录了这一顺序。</p>
+<p><strong>示例。</strong> 用数值方法研究自由落体 $h(t)=h_0-\tfrac12 gt^2$，取 $h_0=20\,\text{m}$，$g=9.8\,\text{m/s}^2$。</p>
+<pre><code># 单元格 1：参数
+h0, g = 20.0, 9.8</code></pre>
+<pre><code># 单元格 2：计算与绘图
+import numpy as np
+import matplotlib.pyplot as plt
+
+t_land = np.sqrt(2 * h0 / g)
+t = np.linspace(0, t_land, 100)
+plt.plot(t, h0 - 0.5 * g * t**2)
+plt.xlabel("t (s)")
+plt.ylabel("h (m)")
+print(f"落地时间：{t_land:.2f} s")</code></pre>
+<p>输出为“落地时间：2.02 s”，下方同时显示抛物线。</p>
+<pre class="mermaid">flowchart LR
+    A["浏览器中的单元格"] -->|发送代码| B["内核执行"]
+    B -->|读写| C["内存中的变量"]
+    B -->|返回结果| D["单元格下方的输出"]</pre>
+<p><em>图：代码在内核中执行，变量保存在内存里，结果返回到页面。</em></p>
+<p><strong>解题应用。</strong> <em>问题：</em> 单元格 A 为 <code>x = 10</code>，单元格 B 为 <code>x = x * 2</code>，单元格 C 为 <code>print(x)</code>。某同学按 A、B、B、C 的顺序运行，输出是什么？</p>
+<p><em>分析：</em> 逐步追踪内核状态：</p>
+$$x:\ 10 \xrightarrow{B} 20 \xrightarrow{B} 40$$
+<p>因此输出 <code>40</code>，而按页面顺序从头运行应得 <code>20</code>。原因是 B 依赖自身的旧值，重复运行会累积效果。</p>
+<p><em>解决方法：</em></p>
+<li>提交或分享前，执行“Restart Kernel and Run All”（重启内核并全部运行），验证结果可复现。</li>
+<li>避免原地修改变量，改写为 <code>y = x * 2</code>，使 B 无论运行多少次结果都相同。</li>
+<p><strong>练习。</strong> 若删除单元格 A 但不重启内核，C 还能运行吗？（能，因为 <code>x</code> 仍在内存中；但重启后全部运行时，B 会抛出 <code>NameError</code>。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

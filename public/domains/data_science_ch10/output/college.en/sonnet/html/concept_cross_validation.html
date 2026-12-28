@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cross Validation | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cross-validation">Cross Validation</h2>
+<p><strong>Cross validation</strong> estimates how well a modeling procedure predicts unseen data by repeatedly splitting one dataset into training and testing parts. In <strong>$k$-fold cross validation</strong>, the $n$ observations are partitioned into disjoint folds $F_1,\dots,F_k$ of nearly equal size. For each $j$, a model $\hat f^{(-j)}$ is trained without $F_j$ and then tested on it:</p>
+$$E_j=\frac{1}{|F_j|}\sum_{i\in F_j} L\big(y_i,\hat f^{(-j)}(x_i)\big),\qquad \text{CV}_k=\sum_{j=1}^{k}\frac{|F_j|}{n}E_j$$
+<p>Here $L$ is a loss function, such as squared error $(y-\hat y)^2$. Every observation is tested exactly once, by a model that never saw it. Training error much lower than $\text{CV}_k$ signals <strong>overfitting</strong>. The case $k=n$ is called <strong>leave-one-out</strong> cross validation.</p>
+<pre class="mermaid">flowchart LR
+    D["Dataset"] --> S["Split into k folds"]
+    S --> T["Train on k-1 folds"]
+    T --> V["Test on held-out fold"]
+    V -->|"next fold, k times"| T
+    V --> A["Average the k errors"]</pre>
+<p><em>Each fold serves once as the test set, and the errors are then averaged.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Predict $y$ using only the mean of the training $y$-values. The data are $y = 2, 4, 6, 8, 10, 12$, with folds $\{2,8\}$, $\{4,10\}$, $\{6,12\}$.</p>
+<p>| Test fold | Training mean | Squared errors | $E_j$ | |---|---|---|---| | $\{2,8\}$ | $8$ | $36, 0$ | $18$ | | $\{4,10\}$ | $7$ | $9, 9$ | $9$ | | $\{6,12\}$ | $6$ | $0, 36$ | $18$ |</p>
+<p>Thus $\text{CV}_3 = (18+9+18)/3 = 15$. By comparison, fitting the mean $(7)$ to all six points gives a training error of $70/6 \approx 11.67$. The training figure is optimistic because each point helped determine its own prediction.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> You are choosing a polynomial degree and obtain these mean squared errors:</p>
+<p>| Degree | Training error | $\text{CV}_5$ | |---|---|---| | 1 | 24.0 | 26.1 | | 2 | 9.2 | 10.8 | | 8 | 3.1 | 31.5 |</p>
+<p><strong>Solution.</strong> Degree 1 has high error on both measures, which indicates <strong>underfitting</strong>. Degree 8 has the lowest training error but a large gap $(31.5-3.1=28.4)$, which indicates overfitting. Choose degree 2, the minimizer of $\text{CV}_5$, then refit it on all the data.</p>
+<p><strong>Watch for these traps:</strong></p>
+<li><strong>Data leakage:</strong> Scaling, feature selection, and other data-dependent steps must be recomputed inside each training split.</li>
+<li><strong>Selection bias:</strong> The winning score $10.8$ was used to make a choice, so it tends to be optimistic. For an honest final estimate, use an untouched test set or <strong>nested cross validation</strong>.</li>
+<li><strong>Dependent data:</strong> For time series, train on the past and test on the future. For repeated measurements, keep each subject within one fold.</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

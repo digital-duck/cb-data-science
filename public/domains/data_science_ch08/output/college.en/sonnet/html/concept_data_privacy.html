@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="data-privacy">Data Privacy</h2>
-<p><strong>Definition.</strong> <em>Data privacy</em> refers to the set of mathematical and computational guarantees that control what information an adversary can infer about an individual from a published dataset or query result. The most rigorous modern formulation is <em>differential privacy</em> (Dwork, 2006). A randomized mechanism $\mathcal{M}: \mathcal{D} \to \mathcal{R}$ is said to be $(\varepsilon, \delta)$-differentially private if, for every pair of <em>neighboring</em> datasets $D, D' \in \mathcal{D}$ differing in exactly one record, and for every measurable output set $S \subseteq \mathcal{R}$,</p>
-$$\Pr[\mathcal{M}(D) \in S] \;\leq\; e^{\varepsilon}\,\Pr[\mathcal{M}(D') \in S] + \delta.$$
-<p>When $\delta = 0$ the guarantee is called <em>pure</em> differential privacy. The parameter $\varepsilon > 0$ is the <em>privacy budget</em>: smaller values impose stricter privacy at the cost of greater output noise.</p>
-<p><strong>Worked Example.</strong> Suppose a hospital wishes to publish the mean age $\mu$ of its $n = 1000$ patients, where each age lies in $[0, 120]$. The <em>sensitivity</em> of the mean query is</p>
-$$\Delta f = \frac{120 - 0}{n} = \frac{120}{1000} = 0.12,$$
-<p>because replacing one record can shift the mean by at most $0.12$ years. The <em>Laplace mechanism</em> releases $\tilde{\mu} = \mu + \mathrm{Lap}(0,\, \Delta f / \varepsilon)$. Setting $\varepsilon = 0.5$ yields noise drawn from $\mathrm{Lap}(0, 0.24)$, whose standard deviation is $0.24\sqrt{2} \approx 0.34$ years — a clinically negligible perturbation that nonetheless satisfies $(0.5, 0)$-differential privacy.</p>
-<p><strong>Key Theorem (Composition).</strong> If $\mathcal{M}_1$ is $(\varepsilon_1, \delta_1)$-DP and $\mathcal{M}_2$ is $(\varepsilon_2, \delta_2)$-DP, then their sequential composition $(\mathcal{M}_1, \mathcal{M}_2)$ is $(\varepsilon_1 + \varepsilon_2,\, \delta_1 + \delta_2)$-DP. This <em>sequential composition theorem</em> implies that privacy budgets accumulate across queries, so practitioners must track total expenditure $\sum_i \varepsilon_i$ across the lifetime of a dataset.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import numpy as np
-from sympy import symbols, exp, integrate, oo, Rational
-
-# Verify Laplace CDF integrates to 1
-x, b = symbols('x b', positive=True)
-pdf = exp(-x / b) / (2 * b)          # half of symmetric Laplace
-total = integrate(pdf, (x, 0, oo))
-print("Half-integral =", total)       # expects 1/2
-
-# Simulate the hospital example
-rng = np.random.default_rng(42)
-true_mean = 45.3                      # years
-sensitivity, epsilon = 0.12, 0.5
-noise = rng.laplace(scale=sensitivity / epsilon, size=10_000)
-print(f"Mean released value: {true_mean + noise.mean():.4f}")
-print(f"Std of noise:        {noise.std():.4f}  (theory: {sensitivity/epsilon*2**0.5:.4f})")</code></pre>
+<p><strong>Definition.</strong> <em>Data privacy</em> is the assurance that individual data is collected, processed, and stored securely, with respect for people's rights and preferences. <em>Security</em> asks who can break in. Privacy also asks what <em>authorized</em> users may do, and what published results reveal.</p>
+<p>Removing names is not enough, because <strong>quasi-identifiers</strong> (ZIP code, birth date, sex) can be linked with outside records. A table is <strong>$k$-anonymous</strong> if every record shares its quasi-identifier values with at least $k-1$ others.</p>
+<p>A stronger, mathematical guarantee is <strong>$\varepsilon$-differential privacy</strong>. A randomized algorithm $M$ satisfies it if, for all datasets $D, D'$ differing in one person's record, and every set of outputs $S$:</p>
+$$\Pr[M(D)\in S] \le e^{\varepsilon}\,\Pr[M(D')\in S]$$
+<p>Smaller $\varepsilon$ means stronger privacy. For a numerical query $f$ with sensitivity $\Delta f = \max_{D,D'} |f(D)-f(D')|$, the <strong>Laplace mechanism</strong> releases $f(D)+\text{Lap}(\Delta f/\varepsilon)$.</p>
+<p><strong>Why it works.</strong> With $b=\Delta f/\varepsilon$, the noise density is $\frac{1}{2b}e^{-|z|/b}$. For any output $y$, the triangle inequality gives</p>
+$$\frac{p_D(y)}{p_{D'}(y)} = e^{(|y-f(D')|-|y-f(D)|)/b} \le e^{|f(D)-f(D')|/b} \le e^{\varepsilon}.$$
+<p>Integrating over $S$ completes the proof.</p>
+<p><strong>Worked example.</strong> A clinic publishes how many patients have diabetes; the true count is $120$. Adding or removing one patient changes it by at most $1$, so $\Delta f = 1$. With $\varepsilon = 0.5$, the noise scale is $b = 2$. The noise has standard deviation $\sqrt{2}\,b \approx 2.83$, and</p>
+$$\Pr(|\text{noise}| > t) = e^{-t/b}.$$
+<p>So the chance the released count is off by more than $6$ is $e^{-3} \approx 0.05$. The statistic remains useful, while any one patient's presence is masked.</p>
+<p><strong>Problem-solving application.</strong> The clinic now wants to answer $10$ such counting queries with total budget $\varepsilon = 1$. By <strong>sequential composition</strong>, privacy losses add: $\varepsilon_{\text{total}} = \sum_i \varepsilon_i$.</p>
+<li>Split the budget equally: $\varepsilon_i = 0.1$.</li>
+<li>Compute each noise scale: $b = 1/0.1 = 10$.</li>
+<li>Check accuracy: the 95% error bound is $t = b\ln 20 \approx 30$.</li>
+<p>An error of $30$ on a count of $120$ is large. Options include asking fewer questions, accepting a larger $\varepsilon$, or querying disjoint groups (such as age brackets). In the last case, <strong>parallel composition</strong> applies: each person affects only one group, so every count can use the full $\varepsilon = 1$, giving $t \approx 3$. Good privacy design therefore depends on choosing <em>which questions to ask</em>, as well as how much noise to add.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

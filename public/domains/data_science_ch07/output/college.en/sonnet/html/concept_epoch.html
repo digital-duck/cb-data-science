@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epoch | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="epoch">Epoch</h2>
+<p><strong>Definition.</strong> An <strong>epoch</strong> is one complete pass of the learning algorithm through the entire training set, so that every example contributes to the parameter updates. The data is usually split into <strong>mini-batches</strong>, and each processed batch triggers one update, called an <strong>iteration</strong>. With $N$ training examples and batch size $B$, when the final partial batch is kept,</p>
+$$\text{iterations per epoch} = \left\lceil \frac{N}{B} \right\rceil, \qquad \text{total updates after } E \text{ epochs} = E\left\lceil \frac{N}{B} \right\rceil$$
+<p>In each iteration, the network predicts outputs, measures the loss $L$, computes gradients by backpropagation, and updates each weight and bias $\theta$ using learning rate $\eta$:</p>
+$$\theta \leftarrow \theta - \eta \nabla_\theta L$$
+<p>An epoch is therefore usually many updates, not one. Only <strong>full-batch</strong> gradient descent ($B = N$) makes exactly one update per epoch.</p>
+<p><strong>Worked example.</strong> Fit $\hat{y} = wx$ to the data $(1, 2)$ and $(2, 4)$ with $B = 1$, $\eta = 0.1$, initial $w = 0$, and loss $L = (wx - y)^2$. The gradient is $\dfrac{dL}{dw} = 2x(wx - y)$.</p>
+<p>| Iteration | Example | Gradient | New $w$ | |---|---|---|---| | 1 | $(1,2)$ | $2(1)(0-2) = -4$ | $0.4$ | | 2 | $(2,4)$ | $2(2)(0.8-4) = -12.8$ | $1.68$ |</p>
+<p>One epoch (two iterations) moves $w$ from $0$ to $1.68$, close to the ideal value $2$. A second epoch reuses the same data and gives $w = 1.744$ and then $w = 1.9488$.</p>
+<pre class="mermaid">flowchart TD
+    A[Start epoch: shuffle data] --> B[Take next mini-batch]
+    B --> C[Forward pass and loss]
+    C --> D[Backpropagation]
+    D --> E[Update weights and biases]
+    E --> F{Batches left?}
+    F -->|Yes| B
+    F -->|No| G[Epoch complete: check validation loss]</pre>
+<p><em>One epoch repeats the update loop until every mini-batch has been used.</em></p>
+<p><strong>Problem-solving application.</strong> You have $N = 50{,}000$ images, $B = 128$, and a budget of $10{,}000$ updates. How many full epochs can you run?</p>
+<li>Iterations per epoch: $\lceil 50{,}000/128 \rceil = \lceil 390.625 \rceil = 391$.</li>
+<li>Full epochs: $\lfloor 10{,}000/391 \rfloor = 25$, using $9{,}775$ updates.</li>
+<p>Should you use all 25? More epochs are not automatically better. Suppose validation loss (measured on held-out data) reads $0.61, 0.44, 0.39, 0.42, 0.47$ at epochs 5, 10, 15, 20, 25, while training loss keeps falling. This pattern signals <strong>overfitting</strong>. <strong>Early stopping</strong> keeps the weights saved at epoch 15, the lowest validation loss measured. Conversely, if both losses were still falling at epoch 25, the model would likely benefit from more training.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

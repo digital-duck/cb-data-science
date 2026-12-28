@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,26 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="regulatory-compliance">Regulatory Compliance</h2>
-<p><strong>Definition.</strong> Regulatory compliance is the state in which a system, process, or entity satisfies all constraints imposed by an external governing authority within a specified operational domain. Formally, let $\mathcal{S}$ denote a system described by a state vector $\mathbf{x} \in \mathcal{X} \subseteq \mathbb{R}^n$, and let $\mathcal{R} = \{g_1, g_2, \ldots, g_m\}$ be a finite set of regulatory constraints, where each $g_i : \mathcal{X} \to \mathbb{R}$ is a measurable function. The system is said to be <em>compliant</em> if and only if</p>
-$$g_i(\mathbf{x}) \leq 0 \quad \forall\, i \in \{1, 2, \ldots, m\}.$$
-<p>The <em>feasible compliance region</em> is the set $\mathcal{F} = \{\mathbf{x} \in \mathcal{X} \mid g_i(\mathbf{x}) \leq 0,\ \forall i\}$. Compliance analysis then reduces to verifying that the operational trajectory $\mathbf{x}(t)$ remains within $\mathcal{F}$ for all $t$ in the relevant time horizon.</p>
-<p><strong>Worked Example.</strong> A pharmaceutical manufacturer must ensure that active-ingredient concentration $c$ (mg/L) satisfies $80 \leq c \leq 120$. Expressing this as two inequality constraints: $g_1(c) = 80 - c \leq 0$ and $g_2(c) = c - 120 \leq 0$. A batch yields $c = 95\,\text{mg/L}$. Since $g_1(95) = -15 < 0$ and $g_2(95) = -25 < 0$, the batch lies strictly inside $\mathcal{F}$ and is compliant. A batch with $c = 125\,\text{mg/L}$ violates $g_2$ and must be rejected.</p>
-<p><strong>Theorem (Feasibility of Linear Compliance Regions).</strong> If every constraint $g_i$ is affine—that is, $g_i(\mathbf{x}) = \mathbf{a}_i^\top \mathbf{x} - b_i$ for some $\mathbf{a}_i \in \mathbb{R}^n$, $b_i \in \mathbb{R}$—then $\mathcal{F}$ is a convex polytope. Consequently, membership testing is decidable in polynomial time via linear programming, and the distance from any point $\mathbf{x}_0$ to $\mathcal{F}$ is computable as $d(\mathbf{x}_0, \mathcal{F}) = \min_{\mathbf{x} \in \mathcal{F}} \|\mathbf{x} - \mathbf{x}_0\|_2$, which is a convex quadratic program.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, solve, Rational
-
-c = symbols('c', real=True)
-lower, upper = 80, 120
-
-g1 = lower - c   # &lt;= 0 means c &gt;= 80
-g2 = c - upper   # &lt;= 0 means c &lt;= 120
-
-for batch in [95, 125]:
-    status = "COMPLIANT" if g1.subs(c, batch) &lt;= 0 and g2.subs(c, batch) &lt;= 0 \
-             else "NON-COMPLIANT"
-    print(f"c = {batch}: g1 = {g1.subs(c,batch)}, g2 = {g2.subs(c,batch)} → {status}")</code></pre>
+<p><strong>Regulatory compliance</strong> means identifying every law and industry rule that applies to a data gathering project, then designing the project so that it meets them. These obligations come from three main sources:</p>
+<li><strong>Federal law</strong>, often specific to a sector or group. HIPAA covers health information held by healthcare providers, insurers, and their business associates. COPPA covers online collection from children under 13. FERPA covers student education records at federally funded schools.</li>
+<li><strong>State law</strong>, such as the California Consumer Privacy Act (CCPA), which gives residents rights over personal information held by businesses that meet certain thresholds.</li>
+<li><strong>Industry standards</strong>, such as PCI DSS for payment card data. These are usually enforced through contracts rather than statutes.</li>
+<p>Laws outside the U.S., such as the EU's GDPR, may also apply. Several rules can govern the same dataset at once, so ask four questions: <em>Who</em> are the subjects? <em>What</em> data is collected? <em>Who</em> is collecting it? <em>Where</em> are the subjects located?</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A company plans a public fitness app that records names, ages, heart rates, and subscription payments. Users may be as young as 11.</p>
+<p>| Project feature | Rule to check | Design response | |---|---|---| | Users under 13 | COPPA | Obtain verifiable parental consent before collecting | | Card payments | PCI DSS | Use a payment processor so card numbers never reach company servers | | California users | CCPA, if thresholds are met | Provide notice, access, deletion, and opt-out processes | | Heart rates | HIPAA, only for covered entities or business associates | Likely not covered here, but check state health privacy laws |</p>
+<p>Health data does not automatically trigger HIPAA. The collector's role matters.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The team's signup code saves each user's full profile and <em>then</em> asks for age. What is wrong, and how would you fix it?</p>
+<p><strong>Solution:</strong> Data from a child could be stored before any parental consent exists. Screen for age first, and collect only what is needed to request consent.</p>
+<pre><code>def signup(age, parent_consent_verified):
+    if age &lt; 13 and not parent_consent_verified:
+        return "request_parental_consent"  # store no profile yet
+    return "collect_profile"</code></pre>
+<p>The age question should be neutral, without hinting which answer unlocks access. The team should also record when and how consent was verified, limit how long data is kept, and repeat the compliance review whenever the project adds a new data type, audience, or location. For a real launch, qualified legal counsel should confirm the analysis, since regulations change and exceptions matter.</p>
+<p><strong>Try it:</strong> Suppose a school district adopts the app for gym class. Which of the four questions now have new answers, and which additional law should you investigate?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

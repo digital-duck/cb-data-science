@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correlation Significance Test | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="correlation-significance-test">Correlation Significance Test</h2>
+<p>A <strong>correlation significance test</strong> asks whether a sample correlation $r$ is strong enough to show that the population correlation $\rho$ is not zero. Even when $\rho = 0$, random sampling rarely gives exactly $r = 0$. The test measures how surprising your $r$ would be in that case.</p>
+<p>The hypotheses are usually $H_0: \rho = 0$ and $H_a: \rho \neq 0$.</p>
+<p><strong>Theorem.</strong> Suppose $n$ independent pairs come from a bivariate normal population with $\rho = 0$. Then</p>
+$$t = \frac{r\sqrt{n-2}}{\sqrt{1-r^2}}$$
+<p>follows a $t$-distribution with $n-2$ degrees of freedom.</p>
+<p><em>Why:</em> This expression is algebraically identical to the $t$-statistic for testing whether a least-squares regression slope is zero. Under these conditions, that statistic has a $t_{n-2}$ distribution. Two degrees of freedom are used to estimate the intercept and slope.</p>
+<p>Reject $H_0$ if the p-value is at most the significance level $\alpha$. Before testing, check a scatterplot for a roughly linear pattern and influential outliers.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A random sample of 12 students gives $r = 0.65$ between weekly study hours and exam score. Test at $\alpha = 0.05$, assuming the conditions hold.</p>
+$$t = \frac{0.65\sqrt{10}}{\sqrt{1-0.65^2}} \approx 2.71$$
+<p>With 10 degrees of freedom, the two-sided critical value is $t^<em> = 2.228$. Since $|2.71| > 2.228$ (p-value $\approx 0.022$), reject $H_0$. There is significant evidence of a linear relationship between study hours and exam score. This does <strong>not</strong> show that studying </em>causes* higher scores.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> How large must $|r|$ be to reach significance when $n = 12$? When $n = 100$?</p>
+<p><strong>Strategy:</strong> Set $|t| = t^*$ and solve for $r$:</p>
+$$r_{\text{crit}} = \frac{t^*}{\sqrt{(t^*)^2 + n - 2}}$$
+<p>For $n = 12$:</p>
+$$r_{\text{crit}} = \frac{2.228}{\sqrt{2.228^2 + 10}} \approx 0.576$$
+<p>For $n = 100$, where $t^* \approx 1.984$:</p>
+$$r_{\text{crit}} = \frac{1.984}{\sqrt{1.984^2 + 98}} \approx 0.197$$
+<p><strong>Interpretation:</strong> A correlation of $r = 0.25$ would be significant with 100 observations but not with 12. However, $r^2 = 0.0625$, so a linear model would explain only about 6% of the variation in the response. <strong>Statistical significance is not the same as practical importance.</strong> Report $r$, $n$, and the p-value together.</p>
+<p><strong>Try it:</strong> For $n = 27$ and $r = -0.40$, compute $t$ and decide at $\alpha = 0.05$ using $t^* = 2.060$. (You should get $t \approx -2.18$, so reject $H_0$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomy | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="autonomy">Autonomy</h2>
+<p><strong>Autonomy</strong> in data ethics is the ideal that individuals control decisions about whether their data is collected, how it is used, and who receives it. Clicking "I agree" does not by itself establish that control. A choice respects autonomy when it meets four conditions:</p>
+<li><strong>Informed:</strong> the person can understand what will happen.</li>
+<li><strong>Voluntary:</strong> refusing carries no unfair penalty.</li>
+<li><strong>Specific:</strong> permission covers a stated purpose, not any future use.</li>
+<li><strong>Revocable:</strong> the person can change their mind, and the system acts on it.</li>
+<p>Autonomy differs from <strong>security</strong>. A company can encrypt your location history perfectly and still violate your autonomy by selling it without your meaningful permission.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A flashlight app shows this screen at first launch:</p>
+<p>> "To use this app, accept our Terms." The terms, 14 pages long, allow collection of precise location for "business purposes" and sharing with "partners." The only button is <strong>Accept</strong>.</p>
+<p>Test each condition:</p>
+<p>| Condition | Met? | Reason | |---|---|---| | Informed | No | Key facts are buried, and "partners" are unnamed. | | Voluntary | No | A flashlight does not need location, yet refusal blocks the app. | | Specific | No | "Business purposes" permits almost anything. | | Revocable | No | No withdrawal method is offered. |</p>
+<p>The user clicked a button but exercised almost no control.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> You are designing a fitness app. It needs GPS to map runs, and your company also wants to sell route data to advertisers. Design a consent process that preserves autonomy.</p>
+<p><strong>Step 1: Separate the purposes.</strong> Mapping a run and selling routes are different decisions, so each gets its own choice.</p>
+<p><strong>Step 2: Set protective defaults.</strong> Request GPS when the user first starts mapping. Leave data sale <strong>off</strong> unless the user turns it on.</p>
+<p><strong>Step 3: Explain at the moment of choice.</strong> For example: "Share your routes with advertisers? They may reveal where you live. The app works the same if you say no."</p>
+<p><strong>Step 4: Make withdrawal work.</strong> Provide a settings switch as easy to use as the original opt-in. Turning it off must stop future sales and trigger deletion requests to prior recipients.</p>
+<p><strong>Step 5: Check the result.</strong> Ask whether a user who refuses keeps run mapping, and whether one who later withdraws is actually honored. Both answers must be yes.</p>
+<p><strong>Your turn:</strong> A school requires students to use a learning platform that records keystrokes. Which condition is hardest to satisfy, and what could the school change? Start with voluntariness: if students cannot realistically opt out of the platform, can they still decline the keystroke recording?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

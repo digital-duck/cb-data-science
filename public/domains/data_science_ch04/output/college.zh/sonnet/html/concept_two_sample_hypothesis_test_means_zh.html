@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Sample Hypothesis Test Means | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="two-sample-hypothesis-test-means">Two Sample Hypothesis Test Means</h2>
+<p><strong>定义。</strong> 双样本均值假设检验用于判断两个<strong>独立</strong>总体的均值差 $\mu_1-\mu_2$ 是否等于某个设定值 $\Delta_0$（通常为 0）。原假设为 $H_0:\mu_1-\mu_2=\Delta_0$，备择假设可取 $\ne$、$>$ 或 $<$。总体标准差未知时，用样本标准差 $s_1,s_2$ 代替，得到 Welch 检验统计量：</p>
+$$t=\frac{(\bar x_1-\bar x_2)-\Delta_0}{\sqrt{s_1^2/n_1+s_2^2/n_2}}$$
+<p>在 $H_0$ 下，$t$ 近似服从 $t$ 分布，自由度由 Welch–Satterthwaite 公式给出：</p>
+$$\nu=\frac{(s_1^2/n_1+s_2^2/n_2)^2}{\dfrac{(s_1^2/n_1)^2}{n_1-1}+\dfrac{(s_2^2/n_2)^2}{n_2-1}}$$
+<p>适用条件：随机抽样，两组相互独立，总体近似正态或样本量较大。若有理由认为两总体方差相等，可改用合并方差检验（$\nu=n_1+n_2-2$）；若数据成对（如同一人的前后测量），则应使用配对 $t$ 检验。</p>
+<p><strong>例题。</strong> 比较两种教学法的考试成绩：A 组 $n_1=12,\ \bar x_1=78,\ s_1=8$；B 组 $n_2=15,\ \bar x_2=72,\ s_2=6$。取 $\alpha=0.05$，检验两者均值是否不同。</p>
+<li><strong>假设：</strong> $H_0:\mu_1=\mu_2$，$H_1:\mu_1\ne\mu_2$。</li>
+<li><strong>标准误：</strong> $SE=\sqrt{64/12+36/15}\approx 2.781$。</li>
+<li><strong>统计量：</strong> $t=6/2.781\approx 2.16$。</li>
+<li><strong>自由度：</strong> $\nu\approx 19.95$，临界值 $t_{0.025}\approx 2.086$。</li>
+<li><strong>结论：</strong> $|t|>2.086$，拒绝 $H_0$。有证据表明两种教学法的平均成绩不同。</li>
+<p>对应的 95% 置信区间为 $6\pm 2.086\times 2.781\approx[0.20,\ 11.80]$。区间不含 0，与检验结论一致；但下限接近 0，说明实际差异可能很小。</p>
+<p><strong>解题应用。</strong> 厂商声称新电池比旧电池平均续航<strong>多出 2 小时以上</strong>。新电池：$n_1=10,\ \bar x_1=25,\ s_1=2$；旧电池：$n_2=10,\ \bar x_2=22,\ s_2=2.5$。</p>
+<p>关键在于把“多出 2 小时以上”写进备择假设：$H_0:\mu_1-\mu_2\le 2$，$H_1:\mu_1-\mu_2>2$。</p>
+$$t=\frac{3-2}{\sqrt{0.4+0.625}}\approx 0.99,\qquad \nu\approx 17.2$$
+<p>单侧临界值 $t_{0.05}\approx 1.74$。由于 $0.99<1.74$，不能拒绝 $H_0$，数据不足以支持厂商的说法。</p>
+<p>注意：若误设 $\Delta_0=0$，会得到 $t\approx 2.96$ 并拒绝原假设，但这只能说明“新电池更耐用”，不能说明“多出 2 小时以上”。解题时应先明确要证明的结论，再确定 $\Delta_0$ 和检验方向。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

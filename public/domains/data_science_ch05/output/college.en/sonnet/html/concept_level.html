@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="level">Level</h2>
+<p><strong>Definition.</strong> The <strong>level</strong> of a time series is a constant estimate of its trend, equal to the mean of all observations. For data $y_1, y_2, \dots, y_T$,</p>
+$$\hat{L} = \bar{y} = \frac{1}{T}\sum_{t=1}^{T} y_t .$$
+<p>It corresponds to the model $y_t = L + \varepsilon_t$, where $\varepsilon_t$ is random fluctuation around a fixed value $L$. It is appropriate when the series shows no significant long-term rise or fall. Every future period receives the same forecast, $\hat{y}_{T+h} = \bar{y}$.</p>
+<p><strong>Why the mean?</strong> It is the constant $c$ that minimizes the sum of squared errors $S(c) = \sum (y_t - c)^2$. Setting $S'(c) = -2\sum (y_t - c) = 0$ gives $c = \bar{y}$, and $S''(c) = 2T > 0$ confirms a minimum.</p>
+<p><strong>Worked example.</strong> A shop's weekly sales over six weeks are $52, 48, 50, 53, 47, 50$.</p>
+<p>The level is $\hat{L} = 300/6 = 50$ units, so the forecast for week 7 is 50.</p>
+<p>The residuals $y_t - \bar{y}$ are $2, -2, 0, 3, -3, 0$. They sum to zero, and their squares sum to $26$. The sample standard deviation, $s = \sqrt{26/5} \approx 2.28$, measures the typical scatter around the level.</p>
+<p><strong>Problem-solving application: is a level enough?</strong> Always check for a trend before using the mean. Fit the line $y_t = a + bt + \varepsilon_t$ and test $H_0: b = 0$, using</p>
+$$b = \frac{\sum (t-\bar{t})(y_t-\bar{y})}{\sum (t-\bar{t})^2}, \qquad t^* = \frac{b}{\mathrm{SE}(b)}, \qquad \mathrm{SE}(b) = \sqrt{\frac{\mathrm{SSE}/(T-2)}{\sum (t-\bar{t})^2}},$$
+<p>where SSE is the sum of squared residuals from the fitted line. With $T = 6$, the two-sided 5% critical value is $2.776$ (4 degrees of freedom).</p>
+<li><strong>Shop sales:</strong> $b \approx -0.29$ and $t^<em> \approx -0.48$. Since $|t^</em>| < 2.776$, there is no significant trend, and the level of 50 is a reasonable forecast.</li>
+<li><strong>Another series,</strong> $20, 22, 21, 25, 27, 29$: $b \approx 1.83$ and $t^* \approx 6.53$. The trend is significant. The mean, $24$, lies below each of the last three observations and would likely underforecast week 7. Use a trend model instead.</li>
+<p><strong>Caution.</strong> Failing to reject $H_0$ does not prove the trend is zero, especially with short series. The test also assumes independent, roughly normal errors with constant variance. Plot the data as well: a sudden jump or a rise followed by a fall can make a single overall mean misleading even when a straight-line test misses the problem.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

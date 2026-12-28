@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numeric Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="numeric-data-数值数据">Numeric Data（数值数据）</h2>
+<h3 id="定义">定义</h3>
+<p><strong>数值数据</strong>是用数字表示可测量或可计数量的数据，后面常带单位。一个测量值写作</p>
+$$Q = \{Q\}\times[Q]$$
+<p>其中 $\{Q\}$ 是数值，$[Q]$ 是单位。例如 $9.8\ \mathrm{m/s^2}$。计数（如 $35$ 人）没有物理单位。邮政编码、学号虽由数字组成，但求平均毫无意义，因此不算数值数据。</p>
+<p>数值数据分两类：<strong>离散型</strong>取可数的值（如人数）；<strong>连续型</strong>原则上可取区间内任意实数（如身高），但记录值总受仪器精度限制。</p>
+<p>运算须遵守<strong>量纲齐次性</strong>：只有量纲相同的量才能相加、相减或比较；乘除时，单位随数值一同运算。</p>
+<pre class="mermaid">flowchart TD
+    A["带数字的数据"] --> B{"数值运算有实际意义吗"}
+    B -- "否" --> C["标识符或类别编码"]
+    B -- "是" --> D{"取值方式"}
+    D -- "可数" --> E["离散型"]
+    D -- "连续区间" --> F["连续型"]</pre>
+<p><em>判断数据是否为数值数据及其类型的流程。</em></p>
+<h3 id="例题">例题</h3>
+<p>三段路程记录为 $1.2\ \mathrm{km}$、$850\ \mathrm{m}$、$0.45\ \mathrm{km}$，总用时 $20\ \mathrm{min}$。求平均速率（单位 $\mathrm{m/s}$）。</p>
+<p><strong>第一步：统一单位。</strong></p>
+$$d = 1200 + 850 + 450 = 2500\ \mathrm{m},\qquad t = 20\times 60 = 1200\ \mathrm{s}$$
+<p><strong>第二步：计算并保留单位。</strong></p>
+$$v=\frac{d}{t}=\frac{2500\ \mathrm{m}}{1200\ \mathrm{s}}\approx 2.1\ \mathrm{m/s}$$
+<p><strong>第三步：检验。</strong> 步行速率约 $1.4\ \mathrm{m/s}$，结果相当于快走或慢跑，数量级合理。若直接相加 $1.2+850+0.45$，就会得到毫无意义的结果。</p>
+<h3 id="解题应用">解题应用</h3>
+<p>程序读入的常是 <code>"850 m"</code> 这样的字符串，需要先拆分数值与单位，再换算：</p>
+<pre><code>FACTOR = {"m": 1, "km": 1000, "cm": 0.01}
+
+def to_meters(text):
+    value, unit = text.split()
+    return float(value) * FACTOR[unit]   # 未知单位会报错，避免静默出错
+
+records = ["1.2 km", "850 m", "0.45 km"]
+total = sum(to_meters(r) for r in records)
+print(f"{total / (20 * 60):.1f} m/s")    # 2.1 m/s</code></pre>
+<p>处理数值数据时，可依次自问：</p>
+<li>这个数字做算术有意义吗？</li>
+<li>单位是否齐全、一致？</li>
+<li>精度是否合理？</li>
+<li>结果的量纲和数量级对吗？</li>
+<p><strong>练习：</strong> 某容器装有 $1.5\ \mathrm{L}$ 液体，质量为 $1200\ \mathrm{g}$，求密度（单位 $\mathrm{kg/m^3}$）。提示：$1\ \mathrm{L}=10^{-3}\ \mathrm{m^3}$。（答案：$800\ \mathrm{kg/m^3}$）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

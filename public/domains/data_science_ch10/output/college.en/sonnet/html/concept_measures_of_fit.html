@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measures Of Fit | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="measures-of-fit">Measures Of Fit</h2>
+<p>A <strong>measure of fit</strong> is a number summarizing how closely a model's predictions $\hat{y}_i$ match observed values $y_i$. For numerical outcomes, start with the <strong>residuals</strong> $e_i = y_i - \hat{y}_i$:</p>
+$$\text{SSE}=\sum_{i=1}^n e_i^2,\qquad \text{RMSE}=\sqrt{\frac{\text{SSE}}{n}},\qquad R^2 = 1-\frac{\text{SSE}}{\text{SST}}$$
+<p>Here $\text{SST}=\sum (y_i-\bar{y})^2$ is the error from always predicting the mean $\bar{y}$. RMSE gives a typical error size in the units of $y$. $R^2$ gives the proportional improvement over the mean-only baseline. For classification, <strong>accuracy</strong> is the fraction of predictions that are correct.</p>
+<p><strong>Theorem.</strong> For least-squares linear regression with an intercept, evaluated on its fitting data, $0\le R^2\le 1$ (assuming $\text{SST}>0$).</p>
+<p><strong>Proof.</strong> Write $y_i-\bar{y} = (\hat{y}_i-\bar{y}) + e_i$, then square and sum. Least squares makes the residuals sum to zero and be orthogonal to the fitted values, so the cross term vanishes:</p>
+$$\text{SST}=\sum(\hat{y}_i-\bar{y})^2+\text{SSE}$$
+<p>Both terms are nonnegative, so $0\le\text{SSE}\le\text{SST}$. $\blacksquare$</p>
+<p>Outside these conditions, such as on new data, $R^2$ can be negative: the model is doing worse than predicting that dataset's mean.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Observed values are $(2,4,6,8)$ and predictions are $(2.5,3.5,6.5,7.5)$.</p>
+<li>Residuals are $(-0.5, 0.5, -0.5, 0.5)$, so $\text{SSE}=1$.</li>
+<li>Since $\bar{y}=5$, $\text{SST}=9+1+1+9=20$.</li>
+<li>Therefore $R^2 = 1-\frac{1}{20}=0.95$ and $\text{RMSE}=\sqrt{1/4}=0.5$.</li>
+<p>The model removes 95% of the baseline's squared error, and its typical miss is 0.5 units.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A disease affects 20 of 1,000 patients. Which screening model is better?</p>
+<p>| Model | True positives | False negatives | False positives | True negatives | |---|---|---|---|---| | A (always "healthy") | 0 | 20 | 0 | 980 | | B | 16 | 4 | 40 | 940 |</p>
+<p>Accuracy favors A: $98\%$ versus $95.6\%$. But <strong>recall</strong>, the fraction of sick patients detected, is $0$ for A and $16/20=80\%$ for B.</p>
+<p>Suppose a missed case costs 50 units and a false alarm costs 1:</p>
+$$C_A = 50(20)=1000,\qquad C_B = 50(4)+1(40)=240$$
+<p>B is far better for this purpose, although its <strong>precision</strong> is only $16/56\approx 29\%$, meaning most alarms are false.</p>
+<p><strong>Strategy:</strong> choose the measure that reflects the consequences of errors, compare against a simple baseline, and evaluate on data not used for fitting. A high training score may only show that a flexible model has memorized noise.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

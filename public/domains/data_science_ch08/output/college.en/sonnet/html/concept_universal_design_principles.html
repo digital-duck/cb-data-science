@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Design Principles | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="universal-design-principles">Universal Design Principles</h2>
+<p><strong>Universal design</strong> means creating products, environments, and systems that as many people as possible can use, regardless of age or ability, without needing later adaptation or a separate "special" version. In 1997, a team at North Carolina State University that included architect Ronald Mace set out seven principles:</p>
+<p>| Principle | Design question | |---|---| | 1. Equitable use | Can everyone use it in the same or an equivalent way, without stigma? | | 2. Flexibility in use | Can users choose how to use it (left or right hand, voice or touch)? | | 3. Simple and intuitive use | Is it understandable regardless of experience or language skill? | | 4. Perceptible information | Does essential information reach users through more than one sense or format? | | 5. Tolerance for error | Are mistakes prevented, harmless, or reversible? | | 6. Low physical effort | Can it be used comfortably with little fatigue? | | 7. Size and space | Is there room to reach and operate it, whether seated, standing, or using a mobility device? |</p>
+<p>Accessibility codes set enforceable minimums. Universal design is a broader goal: meeting a code does not guarantee an equally good experience for everyone.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A library entrance sits $24$ inches above the sidewalk. The plan shows stairs at the front and a wheelchair ramp at the back.</p>
+<p><strong>Diagnose.</strong> The separate back route violates equitable use. Stairs also demand more physical effort and exclude many wheelchair users.</p>
+<p><strong>Redesign.</strong> Provide one gently sloped front walkway for everyone. Under U.S. ADA standards, a walking surface with a running slope no steeper than $1{:}20$ is not classified as a ramp. The minimum horizontal length is</p>
+$$L = 24 \text{ in} \times 20 = 480 \text{ in} = 40 \text{ ft}.$$
+<p>A $1{:}12$ ramp, the steepest generally allowed for new construction, would need only $24$ ft but requires handrails at this height. The longer walkway is easier to climb but uses more space and increases travel distance, so the designer should check both effort and site layout.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>Use a four-step method: <strong>identify the task, find who is excluded, match each barrier to a principle, and test the fix with diverse users.</strong></p>
+<p>Try it on this case: a ticket kiosk has a high touchscreen, shows errors only by flashing red, and resets after $15$ seconds of inactivity.</p>
+<li><strong>High screen:</strong> violates size and space. Lower the controls to within seated reach.</li>
+<li><strong>Red flash:</strong> violates perceptible information. Add a text message, an icon, and an audio cue.</li>
+<li><strong>Short timeout:</strong> works against flexibility and error tolerance. Warn users, let them extend the time, and preserve their entries.</li>
+<p>Now check for new barriers. Audio may be inaudible in a noisy station or may reveal private information, so offer a headphone jack and keep the visual message. Good universal design is iterative: each solution must be tested, not merely matched to a checklist.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Visualization | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-visualization">Data Visualization</h2>
+<p><strong>数据可视化</strong>（data visualization）是用图表、图形和地图呈现数据的方法。它的本质是<strong>视觉编码</strong>：把数据值映射为位置、长度、面积、颜色等视觉属性，使读者能直接“看出”比较、趋势与关系。</p>
+<p>选择图表时，先明确要回答的问题：</p>
+<p>| 问题 | 常用图表 | |---|---| | 比较各类别的大小 | 条形图 | | 观察随时间的变化 | 折线图 | | 考察两个变量的关系 | 散点图 | | 了解数值的分布 | 直方图、箱线图 | | 展示地理差异 | 地图 |</p>
+<p>人眼判断位置和长度通常比判断面积或颜色深浅更准确，因此重要的比较应优先用位置或长度来编码。</p>
+<h3 id="例题-绘制条形图">例题：绘制条形图</h3>
+<p>某店四个季度的销售额为 120、150、90、180（万元）。绘图区高 300 像素，各条形应画多高？</p>
+<p>条形图用长度表示数值，纵轴应从 0 开始。设数值为 $v$，条形高度为线性比例尺</p>
+$$h(v)=\frac{v}{v_{\max}}\times H$$
+<p>代入 $v_{\max}=180$、$H=300$，四个高度依次为 200、250、150、300 像素。可以看出，第三季度的条形恰为第四季度的一半，与数据之比 $90/180$ 一致。</p>
+<h3 id="解题应用-识别并修正失真">解题应用：识别并修正失真</h3>
+<p><strong>问题一：截断的坐标轴。</strong> 产品甲、乙的得分为 50 和 55，但条形图纵轴从 45 开始。两条高度之比变为 $(55-45):(50-45)=2:1$，而实际仅为 $1.1:1$。可用“失真因子”（lie factor）量化：</p>
+$$\text{失真因子}=\frac{\text{图形显示的相对变化}}{\text{数据的相对变化}}=\frac{100\%}{10\%}=10$$
+<p>理想值约为 1。修正方法是让纵轴从 0 开始。</p>
+<p><strong>问题二：气泡大小。</strong> A 市人口 100 万，用半径 10 像素的圆表示；B 市人口 400 万，半径应是多少？</p>
+<p>若把半径放大 4 倍，面积会变为 16 倍。正确做法是让<strong>面积</strong>与数值成正比，即 $\pi r^2 \propto v$，所以 $r \propto \sqrt{v}$：</p>
+$$r_B=10\sqrt{\frac{400}{100}}=20\ \text{像素}$$
+<p><strong>检查清单：</strong> 解读或制作任何图表时，依次确认：图表类型是否匹配问题？坐标轴、单位和数据来源是否标明？视觉上的比例是否忠实于数据中的比例？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

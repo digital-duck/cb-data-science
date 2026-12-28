@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Series Analysis | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="time-series-analysis">Time Series Analysis</h2>
+<p>A <strong>time series</strong> is a sequence of observations $y_1, y_2, \dots, y_n$ indexed in time order, usually at equal intervals. <strong>Time series analysis</strong> models how these values depend on time and on one another, in order to explain the past and forecast the future. A standard starting point is the <strong>additive decomposition</strong></p>
+$$y_t = T_t + S_t + R_t$$
+<p>where $T_t$ is the long-run <strong>trend</strong>, $S_t$ is a <strong>seasonal</strong> pattern with period $m$ (so $S_{t+m} = S_t$, with the effects in one period summing to zero), and $R_t$ is the <strong>remainder</strong>, or irregular variation.</p>
+<p>To estimate the trend, average over one full season so the seasonal effects cancel. For quarterly data ($m=4$), the <strong>centered moving average</strong> is</p>
+$$\hat T_t = \frac{1}{4}\left(\tfrac12 y_{t-2} + y_{t-1} + y_t + y_{t+1} + \tfrac12 y_{t+2}\right)$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A shop records quarterly sales (in thousands of dollars) over two years:</p>
+$$114,\ 103,\ 97,\ 126,\ 130,\ 119,\ 113,\ 142$$
+<p><strong>Step 1: Trend.</strong> For $t=3$:</p>
+$$\hat T_3 = \tfrac14(57 + 103 + 97 + 126 + 65) = 112$$
+<p>Similarly, $\hat T_4, \hat T_5, \hat T_6 = 116, 120, 124$. The trend rises by 4 per quarter, so $\hat T_t = 100 + 4t$.</p>
+<p><strong>Step 2: Seasonality.</strong> Compute $y_t - \hat T_t$ for $t = 3, \dots, 6$. This gives Q3 $=-15$, Q4 $=+10$, Q1 $=+10$, and Q2 $=-5$, which sum to zero.</p>
+<p><strong>Step 3: Forecast.</strong> Quarter $t=9$ is a Q1, so $\hat y_9 = 136 + 10 = 146$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>Suppose actual sales at $t=9$ turn out to be 154, leaving a remainder $R_9 = 8$. Should this surprise change your next forecast?</p>
+<p>It should if remainders are correlated. A common model is the first-order autoregression, AR(1):</p>
+$$R_t = \phi R_{t-1} + \varepsilon_t, \qquad |\phi| < 1$$
+<p>where the $\varepsilon_t$ are uncorrelated shocks with mean 0 and variance $\sigma^2$, independent of past values. The condition $|\phi|<1$ permits a <strong>stationary</strong> process, one whose mean and autocovariances do not change over time. Its variance $v$ must satisfy $v = \phi^2 v + \sigma^2$, so $v = \sigma^2/(1-\phi^2)$.</p>
+<p>Applying the recursion $h$ times and taking the expected value gives the forecast $\hat R_{n+h} = \phi^h R_n$. With $\phi = 0.5$:</p>
+$$\hat y_{10} = (140 - 5) + 0.5(8) = 139$$
+$$\hat y_{11} = (144 - 15) + 0.25(8) = 131$$
+<p>The surprise's influence fades geometrically, while trend and seasonality persist.</p>
+<p><strong>Your turn:</strong> Forecast $y_{12}$. Then explain how your forecasts would differ if $\phi = 0$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

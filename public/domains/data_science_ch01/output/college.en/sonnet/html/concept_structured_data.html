@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structured Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="structured-data">Structured Data</h2>
+<p><strong>Structured data</strong> is a dataset whose items all follow the same predefined <strong>schema</strong>: a fixed set of named attributes, each with a specified domain (the values it allows). A table is the standard example, where each row is an item and each column is an attribute.</p>
+<p>Formally, given attributes $A_1, \dots, A_k$ with domains $D_1, \dots, D_k$, a table that follows this schema is a finite collection of records</p>
+$$R \subseteq D_1 \times D_2 \times \cdots \times D_k.$$
+<p>Each record is a $k$-tuple $(a_1, \dots, a_k)$ with $a_i \in D_i$. Strictly, $R$ is a set, so it has no duplicate rows and no inherent row order. Practical tables, such as spreadsheets, may relax both rules.</p>
+<p>The payoff of a shared schema is that one operation can apply uniformly to every record. You can filter, sort, or summarize by attribute name without first working out what each item contains.</p>
+<pre class="mermaid">flowchart TD
+    S["Schema: id (integer), name (text), score (integer, 0 to 100)"]
+    S --> R1["Row: 1, Ana, 91"]
+    S --> R2["Row: 2, Ben, 78"]
+    S --> R3["Row: 3, Chi, 85"]</pre>
+<p><em>One schema defines the shape of every row in the table.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Using the three rows above, find the mean score of students scoring at least 80.</p>
+<li><strong>Keep</strong> the rows satisfying $\text{score} \ge 80$: Ana (91) and Chi (85).</li>
+<li><strong>Read</strong> the score in each of those rows: $91, 85$.</li>
+<li><strong>Average</strong> them: $\bar{x} = (91 + 85)/2 = 88$.</li>
+<p>The schema guarantees that every row has a numeric <code>score</code>, so the same steps work whether the table has three rows or a million.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A school receives three new records to add to the table above. Which ones follow the schema?</p>
+<li>(4, Dev, 88)</li>
+<li>(5, Eli, "ninety")</li>
+<li>(6, Fay)</li>
+<p><strong>Analysis.</strong> Check that each record has exactly three values, then check each value against its domain.</p>
+<li>(4, Dev, 88) has all three values, each in its domain. <strong>Accept.</strong></li>
+<li>(5, Eli, "ninety") puts text where an integer from 0 to 100 is required. <strong>Reject</strong>, or convert it to 90 after confirming that is what was meant.</li>
+<li>(6, Fay) has no score. <strong>Reject</strong> under this schema. Entering 0 would be misleading, because 0 is a real score and would lower any average that includes it.</li>
+<p><strong>Your turn.</strong> Classify each as structured or not: (a) a CSV file of sensor readings with columns <code>time</code> and <code>temperature</code>, where every row follows those types; (b) a folder of handwritten letters. Then ask what schema you could <em>extract</em> from (b), such as sender, date, and recipient, and which information that schema would leave out.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

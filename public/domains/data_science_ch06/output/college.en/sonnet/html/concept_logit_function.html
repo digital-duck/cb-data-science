@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logit Function | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="logit-function">Logit Function</h2>
+<h3 id="definition">Definition</h3>
+<p>For a probability $p$, the <strong>odds</strong> of the event are $\frac{p}{1-p}$. The <strong>logit function</strong> is the natural logarithm of the odds:</p>
+$$\operatorname{logit}(p) = \ln\left(\frac{p}{1-p}\right), \qquad 0 < p < 1$$
+<p>It is the inverse of the <strong>sigmoid function</strong> $\sigma(z) = \frac{1}{1+e^{-z}}$. To see why, set $p = \sigma(z)$ and solve for $z$:</p>
+$$p = \frac{e^z}{1+e^z} \;\Rightarrow\; p = (1-p)\,e^z \;\Rightarrow\; z = \ln\left(\frac{p}{1-p}\right)$$
+<p>The sigmoid maps any real number into $(0,1)$, while the logit maps $(0,1)$ back onto $(-\infty, \infty)$. Note that $\operatorname{logit}(0.5) = 0$ and $\operatorname{logit}(1-p) = -\operatorname{logit}(p)$. The function is undefined at $p=0$ and $p=1$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A team has probability $p = 0.8$ of winning.</p>
+<li><strong>Odds:</strong> $\frac{0.8}{0.2} = 4$, or 4 to 1 in favor.</li>
+<li><strong>Logit:</strong> $\ln 4 \approx 1.386$.</li>
+<li><strong>Check:</strong> $\sigma(1.386) = \frac{1}{1+1/4} = 0.8$.</li>
+<p>For the opposing outcome, $p = 0.2$, the logit is $-1.386$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A probability cannot be modeled reliably with a straight line, because a line eventually goes below 0 or above 1. The logit can take any real value, so <strong>logistic regression</strong> models it linearly:</p>
+$$\operatorname{logit}(p) = \beta_0 + \beta_1 x$$
+<p><strong>Problem.</strong> A fitted model for passing an exam after $x$ hours of study is $\operatorname{logit}(p) = -4 + 0.8x$.</p>
+<p><strong>(a) What is the pass probability after 6 hours?</strong> The logit is $-4 + 0.8(6) = 0.8$, so $p = \sigma(0.8) \approx 0.69$.</p>
+<p><strong>(b) How many hours give a 90% chance of passing?</strong> Apply the logit to the target probability, then solve the linear equation:</p>
+$$\ln 9 = -4 + 0.8x \;\Rightarrow\; x = \frac{2.197 + 4}{0.8} \approx 7.75 \text{ hours}$$
+<p><strong>(c) What does the coefficient 0.8 mean?</strong> Each additional hour adds 0.8 to the log-odds, so it multiplies the odds by $e^{0.8} \approx 2.23$. It does <em>not</em> add a fixed amount to the probability. Going from 5 to 6 hours raises $p$ from 0.50 to about 0.69, but going from 9 to 10 hours raises it only from about 0.97 to 0.98.</p>
+<p><strong>Strategy:</strong> Do linear algebra on the logit scale, then use the sigmoid to convert back to probability.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

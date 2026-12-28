@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias Variance Tradeoff | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bias-variance-tradeoff">Bias Variance Tradeoff</h2>
+<p><strong>Definition.</strong> Suppose $y = f(x) + \varepsilon$, where $\mathbb{E}[\varepsilon]=0$ and $\mathrm{Var}(\varepsilon)=\sigma^2$. We fit a model $\hat f$ to a random training set and predict a new observation at a fixed point $x$, whose noise is independent of that set. Let $\bar f(x)=\mathbb{E}[\hat f(x)]$ be the average prediction over all possible training sets. Then</p>
+$$\mathbb{E}\big[(y-\hat f(x))^2\big] = \underbrace{\big(f(x)-\bar f(x)\big)^2}_{\text{bias}^2} + \underbrace{\mathbb{E}\big[(\hat f(x)-\bar f(x))^2\big]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{irreducible noise}}$$
+<p><strong>Why it holds.</strong> Write the error as $(f-\bar f) + (\bar f-\hat f) + \varepsilon$ and square it. All cross terms have expectation zero because $\mathbb{E}[\varepsilon]=0$, $\mathbb{E}[\bar f-\hat f]=0$, and $\varepsilon$ is independent of $\hat f$.</p>
+<p><strong>Bias</strong> measures systematic error; <strong>variance</strong> measures sensitivity to the particular training sample. Making a model more flexible typically lowers bias but raises variance. This is a common tendency, not a law: a better model or more data can improve one without worsening the other.</p>
+<p><strong>Worked example.</strong> Let $\bar y$ be the mean of $n=4$ measurements with true mean $\mu=2$ and $\sigma^2=4$. Estimate $\mu$ using $c\,\bar y$, where $c$ controls shrinkage toward zero. Since $\mathrm{Var}(\bar y)=\sigma^2/n=1$, the mean squared error of the estimate is</p>
+$$\text{MSE}(c) = \underbrace{4(1-c)^2}_{\text{bias}^2} + \underbrace{c^2}_{\text{variance}}$$
+<p>| $c$ | Bias² | Variance | MSE | |---|---|---|---| | 0 | 4 | 0 | 4 | | 0.5 | 1 | 0.25 | 1.25 | | 0.8 | 0.16 | 0.64 | <strong>0.80</strong> | | 1 | 0 | 1 | 1 |</p>
+<p>Setting the derivative $-8(1-c)+2c$ to zero gives $c=0.8$. A little bias buys a larger reduction in variance. In practice, $\mu$ is unknown, so $c$ must be chosen using data.</p>
+<p><strong>Problem-solving application.</strong> You fit polynomials to data with known noise variance $\sigma^2 = 4$:</p>
+<p>| Degree | Training MSE | Validation MSE | |---|---|---| | 1 | 9.8 | 10.1 | | 3 | 3.8 | 4.4 | | 12 | 1.5 | 9.0 |</p>
+<li><strong>Degree 1:</strong> Both errors are high and close together. This indicates high bias (underfitting), so add flexibility.</li>
+<li><strong>Degree 12:</strong> Training error is below the noise level, while validation error is much higher. The model is fitting noise (high variance). Reduce complexity, add regularization, or collect more data.</li>
+<li><strong>Degree 3:</strong> Validation error is lowest and near the noise floor, so choose this model.</li>
+<p>When $\sigma^2$ is unknown, compare validation errors (ideally by cross-validation) and examine the gap between training and validation error. Keep a separate test set for the final performance estimate.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

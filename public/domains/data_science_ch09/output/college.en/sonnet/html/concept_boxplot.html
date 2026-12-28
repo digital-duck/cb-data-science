@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boxplot | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="boxplot">Boxplot</h2>
+<p>A <strong>boxplot</strong> (box-and-whisker plot) is a graph of a dataset's <strong>five-number summary</strong>: minimum, first quartile $Q_1$, median, third quartile $Q_3$, and maximum. A box runs from $Q_1$ to $Q_3$, with a line at the median. The box length is the <strong>interquartile range</strong>,</p>
+$$\text{IQR} = Q_3 - Q_1,$$
+<p>which measures the spread of the middle half of the data. A common rule flags a value $x$ as a potential <strong>outlier</strong> if</p>
+$$x < Q_1 - 1.5(\text{IQR}) \quad \text{or} \quad x > Q_3 + 1.5(\text{IQR}).$$
+<p>The whiskers extend to the most extreme values that are <em>not</em> outliers, and outliers are plotted as individual points.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Eleven commute times on Route A, in minutes, are:</p>
+$$12,\ 15,\ 17,\ 18,\ 20,\ 22,\ 23,\ 25,\ 28,\ 31,\ 52$$
+<li><strong>Median:</strong> the 6th ordered value is $22$.</li>
+<li><strong>Quartiles:</strong> excluding the median, the lower half has median $Q_1 = 17$ and the upper half has median $Q_3 = 28$. (Software may use other quartile conventions and give slightly different results.)</li>
+<li><strong>Spread:</strong> $\text{IQR} = 28 - 17 = 11$.</li>
+<li><strong>Fences:</strong> $17 - 1.5(11) = 0.5$ and $28 + 1.5(11) = 44.5$.</li>
+<li><strong>Plot:</strong> the value $52$ is an outlier. Draw the box from $17$ to $28$, mark $22$, extend the whiskers to $12$ and $31$, and plot $52$ separately.</li>
+<p>The median sits near the center of the box, so the middle half is roughly symmetric. The high outlier, however, indicates a longer tail to the right.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>Route B has this five-number summary: $18,\ 22,\ 25,\ 27,\ 32$. You must arrive within $35$ minutes. Which route should you choose?</p>
+<p><strong>Compare centers.</strong> Route A is typically faster, with a median of $22$ versus $25$ minutes.</p>
+<p><strong>Compare variability.</strong> Route B's IQR is $27 - 22 = 5$, less than half of Route A's $11$. Its fences are $14.5$ and $34.5$, so it has no outliers.</p>
+<p><strong>Decide.</strong> Every observed Route B trip took at most $32$ minutes, while Route A had one trip of $52$ minutes. For a firm deadline, Route B is the better-supported choice. If occasional lateness is acceptable and you want a shorter typical trip, Route A is reasonable.</p>
+<p>Before concluding, investigate the $52$: an outlier may be a recording error or a real event, such as a crash, and should not be deleted automatically. Also remember that a boxplot hides sample size and clusters, so use a histogram or dot plot when those matter.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

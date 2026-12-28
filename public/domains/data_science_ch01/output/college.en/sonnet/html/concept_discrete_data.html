@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discrete Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="discrete-data">Discrete Data</h2>
+<p><strong>Discrete data</strong> are numeric data whose possible values are separated by gaps. A common source is fixed precision: if values are recorded only to the nearest step $\delta > 0$, every value is a multiple of $\delta$. If the values are also confined to a range $[a, b]$, the set of possibilities is finite:</p>
+$$S = \{a,\ a+\delta,\ a+2\delta,\ \dots,\ b\}$$
+<p>Both conditions matter. Counts such as $0, 1, 2, \dots$ are discrete, but with no upper bound they form a countably infinite set.</p>
+<p><strong>Counting theorem.</strong> If $(b-a)/\delta$ is an integer, then</p>
+$$|S| = \frac{b-a}{\delta} + 1$$
+<p><em>Proof.</em> Each element of $S$ has the form $a + k\delta$ for an integer $k$. The condition $a \le a+k\delta \le b$ is equivalent to $0 \le k \le (b-a)/\delta$. Distinct values of $k$ give distinct elements, so counting from $0$ through $(b-a)/\delta$ gives the formula. $\blacksquare$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A thermometer reports temperatures from $-40.0$ to $60.0\,^\circ\text{C}$ in steps of $0.1$. How many readings are possible?</p>
+$$|S| = \frac{60.0 - (-40.0)}{0.1} + 1 = 1001$$
+<p>The "$+1$" counts both endpoints. Although physical temperature is modeled as continuous, the <em>recorded</em> data are discrete.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> The thermometer logs one reading per second for a day. How can you store the log compactly, and must any reading repeat?</p>
+<p><strong>Step 1: Encode.</strong> Replace each temperature $x$ with its integer index:</p>
+$$k = \frac{x - a}{\delta}, \qquad x = a + k\delta$$
+<p>For $x = 23.7$, we get $k = 637$.</p>
+<p><strong>Step 2: Find the bits needed.</strong> A code of $n$ bits distinguishes $2^n$ values, so we need $2^n \ge 1001$:</p>
+$$n = \lceil \log_2 1001 \rceil = 10$$
+<p><strong>Step 3: Compute storage.</strong> A day has $86{,}400$ seconds, so the log needs $864{,}000$ bits, or $108{,}000$ bytes. Storing each reading as a 32-bit floating-point number would take $345{,}600$ bytes. Indexing saves $68.75\%$ without losing any recorded information.</p>
+<p><strong>Step 4: Check for repeats.</strong> There are $86{,}400$ readings but only $1001$ possible values. By the pigeonhole principle, some value must occur at least</p>
+$$\left\lceil \frac{86{,}400}{1001} \right\rceil = 87 \text{ times.}$$
+<p><strong>Strategy.</strong> For bounded, fixed-precision data, first identify $a$, $b$, and $\delta$. Then count the possible values. That one number tells you how many bits each value needs and when repetitions are unavoidable.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,29 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="lag">Lag</h2>
-<p><strong>Definition.</strong> Let $\{x_t\}$ be a discrete-time sequence indexed by integers $t \in \mathbb{Z}$. The <em>lag-$k$ operator</em> $L^k$ is defined by</p>
-$$L^k x_t = x_{t-k}, \qquad k \in \mathbb{Z}.$$
-<p>When $k > 0$ the operator shifts the sequence backward in time (a <em>delay</em>); when $k < 0$ it shifts forward (a <em>lead</em>). The special case $L^1$ is called the <em>backshift operator</em> and is frequently denoted $B$ in the time-series literature. Lag is a purely algebraic construction: it does not depend on stationarity or any probabilistic assumptions, making it well-defined for arbitrary real- or complex-valued sequences.</p>
-<p><strong>Worked Example.</strong> Consider the weekly sales figures $x = (3, 7, 2, 9, 5)$ for $t = 1, 2, 3, 4, 5$. Applying the lag-2 operator yields</p>
-$$L^2 x_t = x_{t-2},$$
-<p>so the lagged series is $(\text{undefined}, \text{undefined}, 3, 7, 2)$ for $t = 1, \ldots, 5$. In practice one pads the first $k$ positions with <code>NaN</code> or discards them, depending on the application. The <em>first difference</em> of the original series is $\Delta x_t = x_t - x_{t-1} = (1 - L)x_t$, demonstrating that lag operators compose with ordinary polynomial algebra: $(1 - L)$ is a degree-one <em>lag polynomial</em>.</p>
-<p><strong>Key Theorem (Lag Polynomial Factorisation).</strong> Let $\Phi(L) = 1 - \phi_1 L - \cdots - \phi_p L^p$ be a lag polynomial with roots $z_1, \ldots, z_p$ (solutions to $\Phi(z) = 0$). The autoregressive process $\Phi(L)x_t = \varepsilon_t$ is <em>stationary</em> if and only if every root satisfies $|z_i| > 1$, i.e., all roots lie strictly outside the unit circle in the complex plane. This geometric condition on the roots underpins the stability analysis of AR, ARMA, and state-space models alike.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, factor, Rational
-
-L, z = symbols('L z')
-
-# Lag polynomial for AR(2): 1 - 0.5L - 0.25L^2
-Phi = 1 - Rational(1,2)*L - Rational(1,4)*L**2
-print("Phi(L) =", Phi)
-
-# Check roots (substitute z for L, solve Phi(z)=0)
-from sympy import solve
-roots = solve(Phi.subs(L, z), z)
-print("Roots:", roots)
-print("All outside unit circle?", all(abs(complex(r)) &gt; 1 for r in roots))</code></pre>
+<p>The <strong>lag</strong> $k$ is the number of time steps by which a time series is shifted before being compared with itself. At lag $k$, each observation $y_t$ is paired with $y_{t-k}$, the value $k$ steps earlier. If observations are spaced $\Delta t$ apart, lag $k$ corresponds to an elapsed time of $k\,\Delta t$. For daily data, $k=7$ means "one week earlier."</p>
+<p>A series of $n$ observations has only $n-k$ pairs at lag $k$, because the first $k$ values have no earlier partner. Comparisons at large lags therefore rest on less evidence.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take the series $2,4,6,4,2,4,6,4$, where $n=8$. To see how well it matches itself at a given lag, line up each pair and find the gap $|y_t-y_{t-k}|$. Smaller gaps mean a closer match.</p>
+<p>| Lag $k$ | Pairs $(y_t,\ y_{t-k})$ | Gaps | Average gap | |---|---|---|---| | 1 | (4,2), (6,4), (4,6), (2,4), (4,2), (6,4), (4,6) | 2, 2, 2, 2, 2, 2, 2 | 2 | | 2 | (6,2), (4,4), (2,6), (4,4), (6,2), (4,4) | 4, 0, 4, 0, 4, 0 | 2 | | 4 | (2,2), (4,4), (6,6), (4,4) | 0, 0, 0, 0 | 0 |</p>
+<p>At lag 2, peaks line up with troughs. At lag 4, peaks line up with peaks and every pair matches exactly, showing that the pattern repeats every four steps.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A shop records two weeks of daily sales, starting on a Monday:</p>
+<li><strong>Week 1:</strong> 20, 22, 21, 25, 30, 48, 35</li>
+<li><strong>Week 2:</strong> 21, 23, 22, 24, 31, 50, 36</li>
+<p>Which is the better guide to a day's sales: the previous day or the same day last week? What would you forecast for next Monday?</p>
+<p><strong>Solution.</strong> Compare lag 1 with lag 7 over the same seven days, those in Week 2.</p>
+<li><strong>Lag 1 gaps:</strong> 14, 2, 1, 2, 7, 19, 14, for an average of about $8.4$.</li>
+<li><strong>Lag 7 gaps:</strong> 1, 1, 1, 1, 1, 2, 1, for an average of about $1.1$.</li>
+<p>Lag 7 matches far better, which points to a weekly cycle. A simple forecast uses the value one full period earlier:</p>
+$$\hat{y}_{t}=y_{t-7}$$
+<p>Next Monday is day 15, so the forecast is $y_8=21$. Using Sunday's value of 36 would ignore the weekly pattern.</p>
+<p><strong>Strategy.</strong> Compare several lags, look for those with unusually small gaps, and convert them into real time using $k\,\Delta t$. A steady upward or downward trend can obscure a cycle. In that case, first replace each value with its change from the previous step, $y_t-y_{t-1}$, and then compare lags.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

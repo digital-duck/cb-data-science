@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lstm | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="lstm">Lstm</h2>
+<p>A <strong>long short-term memory (LSTM)</strong> network is a recurrent neural network (RNN) built around one new idea, the <strong>gate</strong>: a vector of values between 0 and 1 that multiplies a signal to control how much passes through. A value of 0 blocks the signal, and 1 passes it unchanged.</p>
+<p>Like a simple RNN, an LSTM has a hidden state $h_t$ (output). It also carries a memory vector $c_t$, called the cell state. Three gates control what this memory forgets ($f_t$), writes ($i_t$) and reveals ($o_t$). With input $x_t$, $z_t=[h_{t-1},x_t]$, logistic function $\sigma$ and elementwise product $\odot$:</p>
+$$f_t=\sigma(W_f z_t+b_f),\quad i_t=\sigma(W_i z_t+b_i),\quad o_t=\sigma(W_o z_t+b_o)$$
+$$\tilde{c}_t=\tanh(W_c z_t+b_c)$$
+$$c_t=f_t\odot c_{t-1}+i_t\odot\tilde{c}_t,\qquad h_t=o_t\odot\tanh(c_t)$$
+<p>Here $\tilde{c}_t$ is the candidate information to be written.</p>
+<p><strong>Why it helps.</strong> In a simple RNN, the gradient across many steps is a repeated product of derivative matrices, which can shrink or grow exponentially. In an LSTM, the direct path through the cell state gives</p>
+$$\left.\frac{\partial c_T}{\partial c_k}\right|_{\text{direct}}=\prod_{t=k+1}^{T}\operatorname{diag}(f_t)$$
+<p>When $f_t\approx 1$, this gradient survives over long spans. This mitigates vanishing gradients but does not eliminate them. Gradients can also still explode through other paths.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Take a one-unit LSTM with $c_{t-1}=2$. Suppose $f_t=0.9$, $i_t=0.2$, $o_t=0.6$ and $\tilde{c}_t=0.5$.</p>
+<li><strong>Update memory:</strong> $c_t=(0.9)(2)+(0.2)(0.5)=1.9$</li>
+<li><strong>Produce output:</strong> $h_t=0.6\tanh(1.9)\approx 0.574$</li>
+<p>The cell keeps most of its old memory, adds a little new information, and exposes only part of the result.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A model must retain at least half of a stored signal for 50 steps. Assume nothing new is written and the forget gate is constant. What value must it have?</p>
+<p><strong>Solution.</strong> After 50 steps, $c_{t+50}=f^{50}c_t$, so we need</p>
+$$f^{50}\ge 0.5\;\Rightarrow\; f\ge 0.5^{1/50}\approx 0.9862$$
+<p>By comparison, $f=0.9$ retains only $0.9^{50}\approx 0.005$, or 0.5%.</p>
+<p>If the weighted inputs to the gate are approximately zero, then $f=\sigma(b_f)$. Solving for the bias:</p>
+$$b_f\ge\ln\frac{0.9862}{1-0.9862}\approx 4.27$$
+<p><strong>Takeaway.</strong> Small changes in $f$ near 1 have large effects on memory length. This is why $b_f$ is often initialized to a positive value such as 1, which encourages remembering early in training. Training can then adjust the gate for each input.</p>
+<p><strong>Try it:</strong> How large must $f$ be to retain half the signal for 200 steps?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

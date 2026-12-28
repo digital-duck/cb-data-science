@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trimmed Mean | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="trimmed-mean">Trimmed Mean</h2>
+<p>A <strong>trimmed mean</strong> is the arithmetic mean of the values that remain after removing a fixed proportion of the smallest and largest observations. Sort the data so that $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, choose a trimming proportion $\alpha$ with $0 \le \alpha < 0.5$, and let $k = \lfloor \alpha n \rfloor$ be the number of values removed from <strong>each</strong> end. Then</p>
+$$\bar{x}_\alpha = \frac{1}{n-2k}\sum_{i=k+1}^{n-k} x_{(i)}.$$
+<p>Setting $\alpha = 0$ gives the ordinary mean, while $\alpha$ close to $0.5$ gives the median. The trimmed mean is therefore a compromise: it uses more of the data than the median but resists outliers better than the mean. (Rounding conventions for non-integer $\alpha n$ vary; here we round down.)</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Find the 10% trimmed mean of these quiz completion times (minutes):</p>
+$$12,\ 15,\ 11,\ 14,\ 13,\ 58,\ 12,\ 16,\ 14,\ 3$$
+<li><strong>Sort:</strong> $3, 11, 12, 12, 13, 14, 14, 15, 16, 58$</li>
+<li><strong>Count the trim:</strong> $k = \lfloor 0.10 \times 10 \rfloor = 1$</li>
+<li><strong>Remove</strong> one value from each end: $3$ and $58$.</li>
+<li><strong>Average</strong> the remaining eight:</li>
+$$\bar{x}_{0.10} = \frac{107}{8} = 13.375$$
+<p>The ordinary mean is $168/10 = 16.8$, which exceeds nine of the ten times. The single value $58$ distorts it, while the trimmed mean describes a typical student.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Seven judges score a dive: $7.5, 8.0, 8.0, 8.5, 8.5, 9.0, x$. The highest and lowest scores are dropped. How much can the unknown score $x$ affect the result?</p>
+<p><strong>Solution:</strong> Consider where $x$ falls after sorting.</p>
+<li>If $x \le 7.5$, then $x$ and $9.0$ are dropped: $\bar{x} = 40.5/5 = 8.1$.</li>
+<li>If $x \ge 9.0$, then $7.5$ and the larger of $x$ and $9.0$ are dropped: $\bar{x} = 42/5 = 8.4$.</li>
+<li>If $7.5 < x < 9.0$, then $7.5$ and $9.0$ are dropped: $\bar{x} = (33 + x)/5$, which varies from $8.1$ to $8.4$.</li>
+<p>So no matter how extreme $x$ is, the result stays in $[8.1,\ 8.4]$. The ordinary mean, $(49.5 + x)/7$, can be moved without limit.</p>
+<p>This illustrates the <strong>breakdown point</strong>: a trimmed mean can tolerate up to $k$ arbitrarily extreme values without becoming arbitrarily large or small. With $k+1$ such values on the same side, at least one survives trimming, so choose $\alpha$ large enough to cover the contamination you realistically expect.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

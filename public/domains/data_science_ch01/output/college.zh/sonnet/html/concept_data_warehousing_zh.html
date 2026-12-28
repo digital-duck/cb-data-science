@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Warehousing | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-warehousing">Data Warehousing</h2>
+<p><strong>定义。</strong> 数据仓库（data warehouse）是一个集中存储多来源数据、专门服务于分析决策的数据库系统。经典定义（Inmon）强调四个特征：<strong>面向主题</strong>（按“销售”“客户”等组织）、<strong>集成</strong>（统一编码与单位）、<strong>随时间变化</strong>（保留历史）、<strong>非易失</strong>（以追加为主，很少改写）。</p>
+<p>数据通常经 <strong>ETL</strong>（抽取、转换、加载）进入仓库。日常业务数据库（OLTP）擅长快速读写单条记录，数据仓库（OLAP）则擅长扫描大量记录做汇总。</p>
+<p>常见的建模方式是<strong>星型模式</strong>：中心的<strong>事实表</strong>记录可度量的事件（如每笔销售的金额），周围的<strong>维度表</strong>描述背景（时间、门店、客户）。设计时首先要确定<strong>粒度</strong>，即事实表的一行代表什么。</p>
+<p><strong>示例。</strong> 某连锁店以“每笔订单中的每种商品”为粒度，要按地区统计 2026 年的销售额：</p>
+<pre><code>SELECT s.region, SUM(f.amount) AS total
+FROM fact_sales f
+JOIN dim_store s ON f.store_key = s.store_key
+JOIN dim_date  d ON f.date_key  = d.date_key
+WHERE d.year = 2026
+GROUP BY s.region;</code></pre>
+<p>查询分三步：连接维度表，筛选年份，按地区聚合。</p>
+<p><strong>解题应用一：估算容量。</strong> 设有 200 家门店，每店每天产生 5000 行，每行 100 字节，则一年的行数为</p>
+$$200 \times 5000 \times 365 = 3.65 \times 10^8$$
+<p>原始数据量约为 $3.65 \times 10^{10}$ 字节，即 36.5 GB（未计索引与压缩）。</p>
+<p><strong>解题应用二：保留历史。</strong> 客户小王原住北京，消费 800 元；2026 年 7 月 1 日迁居上海，之后消费 300 元。如何按城市正确统计？</p>
+<p>若直接把城市改成“上海”，全部 1100 元都会算给上海，历史被篡改。正确做法是采用<strong>第二类缓慢变化维</strong>（SCD Type 2）：新增一行，并分配新的代理键。</p>
+<p>| customer_key | customer_id | city | valid_from | valid_to | |---|---|---|---|---| | 1 | C07 | 北京 | 2025-01-01 | 2026-07-01 | | 2 | C07 | 上海 | 2026-07-01 | 9999-12-31 |</p>
+<p>有效期采用左闭右开区间。加载事实数据时，按交易日期匹配当时有效的 <code>customer_key</code>：旧订单指向 1，新订单指向 2。按城市聚合即得北京 800 元、上海 300 元。</p>
+<p><strong>解题要领：</strong> 依次问四个问题：要分析什么业务过程？事实表的粒度是什么？需要哪些维度？维度属性变化时，是否要保留历史？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sampling Error | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sampling-error">Sampling Error</h2>
+<p><strong>抽样误差</strong>（sampling error）是样本统计量与它所估计的总体参数之差。以均值为例：</p>
+$$\text{抽样误差}=\bar{X}-\mu$$
+<p>它的来源是我们只观察了总体的一部分。换一个随机样本，$\bar{X}$ 就会不同，误差也随之改变，因此抽样误差是一个<strong>随机变量</strong>。实际中 $\mu$ 通常未知，单次误差算不出来，但可以描述它的典型大小。</p>
+<p>若 $X_1,\dots,X_n$ 独立同分布，均值为 $\mu$，方差为 $\sigma^2$，则</p>
+$$E(\bar{X}-\mu)=0,\qquad \mathrm{Var}(\bar{X})=\frac{1}{n^2}\sum_{i=1}^{n}\mathrm{Var}(X_i)=\frac{\sigma^2}{n}$$
+<p>所以<strong>标准误</strong>为 $\mathrm{SE}=\sigma/\sqrt{n}$。当总体服从正态分布，或 $n$ 足够大（中心极限定理）时，$\bar{X}$ 服从或近似服从 $N(\mu,\sigma^2/n)$。无放回抽样时，通常要求 $n$ 不超过总体的 10%，上述公式才是良好近似。</p>
+<p>抽样误差不同于<strong>偏差</strong>。抽样框遗漏人群、无应答、问题带有诱导性等造成的系统性错误，不会因为样本量增大而自动消失。</p>
+<h3 id="例题">例题</h3>
+<p>某考试分数服从正态分布，$\mu=100$，$\sigma=15$。随机抽取 36 人，得 $\bar{x}=103$。这次误差有多大？是否罕见？</p>
+<p>抽样误差为 $103-100=3$，标准误为 $15/\sqrt{36}=2.5$。因此</p>
+$$P(|\bar{X}-\mu|\ge 3)=P\left(|Z|\ge \frac{3}{2.5}=1.2\right)\approx 0.230$$
+<p>约 23% 的随机样本会产生至少这么大的误差，所以它并不罕见。</p>
+<h3 id="解题应用-需要调查多少人">解题应用：需要调查多少人？</h3>
+<p><strong>问题：</strong> 民调要估计支持率 $p$，要求在 95% 置信水平下，误差界限不超过 3 个百分点。</p>
+<p><strong>思路：</strong> 样本比例 $\hat{p}$ 的标准误为 $\sqrt{p(1-p)/n}$。大样本下，误差界限为</p>
+$$E=1.96\sqrt{\frac{p(1-p)}{n}}$$
+<p>$p$ 未知时取最保守值 $0.5$，因为它使 $p(1-p)$ 最大。于是</p>
+$$n\ge \frac{1.96^2(0.25)}{0.03^2}\approx 1067.1$$
+<p>样本量必须向上取整，故至少需要 <strong>1068</strong> 份有效回答。</p>
+<p><strong>延伸：</strong> 若要把误差界限减半至 1.5 个百分点，则需 $n\ge 4269$，约为原来的 4 倍。原因是 $E\propto 1/\sqrt{n}$：精度提高的代价增长得很快。</p>
+<p><strong>检查陷阱：</strong> 即使收集了 10 万份自愿参加的网络投票，也不能套用上述公式保证准确，因为它不是随机样本，自选择偏差可能远大于抽样误差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

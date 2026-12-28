@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encryption | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="encryption">Encryption</h2>
+<p><strong>Encryption</strong> transforms readable data (<strong>plaintext</strong>, $m$) into unreadable data (<strong>ciphertext</strong>, $c$) using an algorithm and a <strong>key</strong>, so that interceptors cannot recover the message. Formally, it is a pair of functions satisfying</p>
+$$c = E_{k}(m), \qquad D_{k'}(E_{k}(m)) = m.$$
+<p>In <strong>symmetric</strong> encryption (such as AES), $k' = k$, so both parties must share a secret. In <strong>public-key</strong> encryption (such as RSA), anyone can encrypt with a public $k$, but only the holder of the private $k'$ can decrypt. Security should depend on the secrecy of the key, not of the algorithm (<strong>Kerckhoffs's principle</strong>).</p>
+<p><strong>Why RSA decryption works.</strong> Choose distinct primes $p, q$, let $n = pq$ and $\varphi(n) = (p-1)(q-1)$, and pick $e, d$ with $ed \equiv 1 \pmod{\varphi(n)}$. Then $m^{ed} \equiv m \pmod n$.</p>
+<p><em>Proof:</em> Write $ed = 1 + t\varphi(n)$. If $p \nmid m$, Fermat's little theorem gives $m^{ed} = m\,(m^{p-1})^{t(q-1)} \equiv m \pmod p$. If $p \mid m$, both sides are $0 \pmod p$. The same holds modulo $q$, so it holds modulo $n$. $\blacksquare$</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Let $p=5$ and $q=11$, so $n=55$ and $\varphi(n)=40$. Take $e=3$ and $d=27$, since $3 \cdot 27 = 81 \equiv 1 \pmod{40}$.</p>
+<li><strong>Encrypt</strong> $m=8$: $c = 8^3 = 512 \equiv 17 \pmod{55}$.</li>
+<li><strong>Decrypt</strong> by repeated squaring: $17^2 \equiv 14$, $17^4 \equiv 31$, $17^8 \equiv 26$, $17^{16} \equiv 16$. Since $27 = 16+8+2+1$,</li>
+$$17^{27} \equiv 16 \cdot 26 \cdot 14 \cdot 17 \equiv 8 \pmod{55}.$$
+<p>Real RSA uses moduli of at least 2048 bits, because factoring a small $n$ reveals $d$. It also adds randomized padding.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> A system encrypts by XOR: $c = m \oplus k$. It reuses one key for two messages. You intercept $c_1 = \texttt{62 35}$ and $c_2 = \texttt{64 33}$ (hexadecimal bytes), and learn that $m_1$ is "HI" $= \texttt{48 49}$. Find $m_2$.</p>
+<p><strong>Solution:</strong> The key cancels:</p>
+$$c_1 \oplus c_2 = (m_1 \oplus k) \oplus (m_2 \oplus k) = m_1 \oplus m_2 = \texttt{06 06}.$$
+<p>Therefore $m_2 = m_1 \oplus \texttt{06 06} = \texttt{4E 4F}$, which is "NO".</p>
+<p>You never needed the key. A <strong>one-time pad</strong> is perfectly secret only if its key is uniformly random, at least as long as the message, kept secret, and never reused. When analyzing any encryption system, check how keys and random values are generated and reused, not just which algorithm is named.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

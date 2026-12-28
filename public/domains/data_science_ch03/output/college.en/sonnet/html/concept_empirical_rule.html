@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empirical Rule | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="empirical-rule">Empirical Rule</h2>
+<p><strong>Definition.</strong> The <strong>empirical rule</strong> (or 68–95–99.7 rule) states that if a random variable $X$ is normally distributed with mean $\mu$ and standard deviation $\sigma$, then</p>
+$$P(\mu-\sigma\le X\le\mu+\sigma)\approx 0.6827$$
+$$P(\mu-2\sigma\le X\le\mu+2\sigma)\approx 0.9545$$
+$$P(\mu-3\sigma\le X\le\mu+3\sigma)\approx 0.9973$$
+<p><strong>Why it holds for every normal distribution.</strong> Standardize with $Z=(X-\mu)/\sigma$, which has the standard normal distribution. Then</p>
+$$P(\mu-k\sigma\le X\le\mu+k\sigma)=P(-k\le Z\le k)=\int_{-k}^{k}\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\,dz.$$
+<p>The result depends only on $k$, not on $\mu$ or $\sigma$. Evaluating the integral numerically for $k=1,2,3$ gives the three percentages. The rule does <strong>not</strong> apply to arbitrary distributions, especially strongly skewed ones.</p>
+<p><strong>Worked example.</strong> Exam scores are approximately normal with $\mu=70$ and $\sigma=8$. What percentage of scores lie between $62$ and $86$?</p>
+<p>Convert the endpoints to $z$-scores: $z=(62-70)/8=-1$ and $z=(86-70)/8=2$. The interval is not symmetric, so split it at the mean. By symmetry, each side gets half of the central percentage:</p>
+$$\frac{68\%}{2}+\frac{95\%}{2}=34\%+47.5\%=81.5\%$$
+<p><strong>Problem-solving application.</strong> A machine fills bottles with volumes that are approximately normal, with $\mu=500$ mL and $\sigma=4$ mL. In a batch of $2000$ bottles, about how many contain more than $508$ mL?</p>
+<li><strong>Standardize:</strong> $z=(508-500)/4=2$.</li>
+<li><strong>Find the tail:</strong> About $95\%$ lies within $2\sigma$, leaving $5\%$ outside. Symmetry puts $2.5\%$ in the upper tail.</li>
+<li><strong>Scale to the batch:</strong> $0.025\times 2000=50$ bottles.</li>
+<p>You can also reverse the rule. Suppose the manufacturer wants about $99.7\%$ of bottles between $494$ and $506$ mL, keeping the mean at $500$ mL. The half-width of $6$ mL must equal $3\sigma$, so the machine's standard deviation must be reduced to about $2$ mL.</p>
+<p><strong>Strategy.</strong> Sketch the bell curve, mark $\mu\pm\sigma$, $\mu\pm2\sigma$, and $\mu\pm3\sigma$, then shade the target region. Working outward from the mean, the bands on each side contain about $34\%$, $13.5\%$, and $2.35\%$, with $0.15\%$ beyond $3\sigma$. If an endpoint is not a whole number of standard deviations from the mean, use a $z$-table or technology instead.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Of At Least One | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="probability-of-at-least-one">Probability Of At Least One</h2>
+<p><strong>定义。</strong> “至少发生一次”指某事件发生 1 次、2 次或更多次。直接计算需要把这些情形逐一相加，而它的对立事件只有一种：“一次都不发生”。设 $X$ 为事件发生的次数，则</p>
+$$P(X\ge 1)=1-P(X=0)$$
+<p>这是因为 $\{X=0\}$ 与 $\{X\ge 1\}$ 互斥，且两者涵盖全部可能结果，概率之和必为 1。</p>
+<p>设 $A_i$ 表示第 $i$ 次试验中事件发生。若各次试验<strong>相互独立</strong>，则</p>
+$$P(\text{至少一次})=1-\prod_{i=1}^{n}\bigl(1-P(A_i)\bigr)$$
+<p>若每次发生的概率都是 $p$，上式化为 $1-(1-p)^n$。</p>
+<p>若试验<strong>不独立</strong>，须改用乘法公式：</p>
+$$P(X=0)=P(A_1^c)\,P(A_2^c\mid A_1^c)\cdots P(A_n^c\mid A_1^c\cap\cdots\cap A_{n-1}^c)$$
+<p><strong>例题。</strong> 掷一枚均匀骰子 4 次，求至少出现一次 6 点的概率。</p>
+<p>每次不出现 6 点的概率为 $\tfrac56$，且各次独立，因此</p>
+$$P=1-\left(\frac56\right)^4=1-\frac{625}{1296}=\frac{671}{1296}\approx 0.518$$
+<p>注意不能算成 $4\times\tfrac16=\tfrac23$。直接相加会把多次出现 6 点的结果重复计数；按此逻辑，掷 7 次的“概率”将超过 1。</p>
+<p><strong>解题应用一：反求试验次数。</strong> 至少要掷多少次，才能使出现 6 点的概率不低于 0.9？</p>
+$$1-\left(\frac56\right)^n\ge 0.9\iff\left(\frac56\right)^n\le 0.1$$
+<p>两边取自然对数。由于 $\ln\tfrac56<0$，不等号需要反向：</p>
+$$n\ge\frac{\ln 0.1}{\ln(5/6)}\approx 12.63$$
+<p>次数必须是整数，故至少掷 <strong>13 次</strong>。</p>
+<p><strong>解题应用二：不放回抽样。</strong> 10 个零件中有 3 个次品，不放回地抽取 2 个，求至少抽到一个次品的概率。</p>
+<p>“没有次品”意味着两次都抽到正品。第一次抽到正品后，剩下 9 个零件中有 6 个正品，所以</p>
+$$P=1-\frac{7}{10}\times\frac{6}{9}=\frac{8}{15}\approx 0.533$$
+<p><strong>解题步骤小结：</strong></p>
+<li>看到“至少一个”，先写出对立事件“一个也没有”。</li>
+<li>判断各次试验是否独立，选用直接连乘或条件概率连乘。</li>
+<li>用 1 减去所得结果。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

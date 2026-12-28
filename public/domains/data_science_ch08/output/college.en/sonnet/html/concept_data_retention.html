@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Retention | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-retention">Data Retention</h2>
+<p><strong>Data retention</strong> is how long an organization keeps personal data before deleting or anonymizing it. Under the EU's General Data Protection Regulation (GDPR), the <em>storage limitation</em> principle (Article 5(1)(e)) says data may be kept in identifiable form no longer than necessary for the purpose it is processed for. The GDPR sets no universal time limit. The organization must justify and document its periods, while other laws may impose minimums for particular records, such as tax or employment files.</p>
+<p>A practical rule for each purpose has three parts: a <strong>trigger</strong> (the event that starts the clock), a <strong>period</strong>, and an <strong>action</strong> (delete or anonymize). When one record serves several purposes, it may be kept until the last justified purpose expires, but each use and the data it needs should shrink as purposes drop away. A <strong>legal hold</strong>, such as for pending litigation, can pause scheduled deletion.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>An online shop closes a customer's account on 15 March 2026. Assume its policy, reflecting a hypothetical local tax law, is:</p>
+<p>| Data | Trigger | Period | Action | |---|---|---|---| | Invoices | End of purchase year | 6 years | Delete | | Marketing profile | Account closure | 30 days | Delete | | Support tickets | Account closure | 1 year | Anonymize |</p>
+<p>For an invoice from a 2025 purchase, the clock starts on 31 December 2025, so it is kept through 31 December 2031. The marketing profile must be gone by 14 April 2026. Tickets are anonymized by 15 March 2027. Closing the account therefore does not erase everything at once.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>Code can enforce the schedule:</p>
+<pre><code>from datetime import date, timedelta
+
+def marketing_due(closed, today, legal_hold=False):
+    if legal_hold:
+        return False
+    return today &gt;= closed + timedelta(days=30)
+
+print(marketing_due(date(2026, 3, 15), date(2026, 4, 14)))  # True</code></pre>
+<p><strong>Try it:</strong> A customer bought something in November 2024 and closed their account in June 2026. They ask you to erase all their data today. What can you delete?</p>
+<p><strong>Solution:</strong> Under the policy above, delete the marketing profile (already overdue if it still exists). Keep the invoice until 31 December 2030, because the GDPR's right to erasure has an exception for legal obligations under EU or Member State law. Restrict it to tax use. Support tickets are not due for scheduled anonymization until June 2027, but the erasure request requires earlier action unless a valid ground for keeping them applies. Finally, check backups and third-party processors, since copies there also count.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

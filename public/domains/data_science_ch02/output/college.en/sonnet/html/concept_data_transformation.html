@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Transformation | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-transformation">Data Transformation</h2>
+<p><strong>Definition.</strong> A <em>data transformation</em> applies a single function $f$ to every observation, producing $y_i' = f(y_i)$, so that the data better satisfy the assumptions of a planned analysis, such as symmetry, constant spread, or linearity. When $f$ is strictly increasing, the order of the observations is preserved but the spacing between them changes.</p>
+<p>Concave functions such as $\sqrt{y}$ and $\ln y$ compress large values and reduce right skew, with the logarithm acting more strongly. Convex functions such as $y^2$ and $e^y$ stretch large values and can reduce left skew. Note that $\ln y$ requires $y>0$ and $\sqrt{y}$ requires $y \ge 0$.</p>
+<p>Because order is preserved, medians transform directly (for an odd number of observations): $\text{median}(f(y)) = f(\text{median}(y))$. Means generally do <strong>not</strong>. For example, back-transforming the mean of the logs gives the <em>geometric</em> mean:</p>
+$$\exp\left(\frac{1}{n}\sum_{i=1}^n \ln y_i\right) = \left(\prod_{i=1}^n y_i\right)^{1/n}$$
+<p><strong>Worked example.</strong> Consider the values $1, 10, 100, 1000, 10000$. The mean is $2222.2$ but the median is only $100$, indicating strong right skew. Applying $\log_{10}$ gives $0, 1, 2, 3, 4$. The mean and median are now both $2$, so the data are symmetric. Back-transforming, $10^2 = 100$ recovers the geometric mean, which here equals the original median.</p>
+<p><strong>Problem-solving application.</strong> A bacterial culture is measured hourly:</p>
+<p>| $t$ (hours) | 0 | 1 | 2 | 3 | |---|---|---|---|---| | $N$ (cells) | 50 | 100 | 200 | 400 |</p>
+<p>Predict $N$ at $t = 5$.</p>
+<p><em>Step 1: Diagnose.</em> The differences $(50, 100, 200)$ are not constant, so a linear model fails. The ratios are constant at $2$, suggesting an exponential model $N = ab^t$.</p>
+<p><em>Step 2: Transform.</em> Take natural logs:</p>
+$$\ln N = \ln a + t\ln b$$
+<p>This is linear in $t$, with intercept $\ln a$ and slope $\ln b$.</p>
+<p><em>Step 3: Fit.</em> The values of $\ln N$ are approximately $3.912, 4.605, 5.298, 5.991$. Each step adds $0.693 \approx \ln 2$, so</p>
+$$\ln N = 3.912 + 0.693t$$
+<p><em>Step 4: Back-transform.</em> Exponentiating gives $N = 50(2^t)$, so $N(5) = 1600$ cells. This extrapolation assumes that growth remains exponential.</p>
+<p>With noisy data, fit a least-squares line to $(t, \ln N)$ and check that its residuals show no pattern. This procedure minimizes error on the log scale, which corresponds to relative rather than absolute error in $N$. Always state which scale your conclusions refer to.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

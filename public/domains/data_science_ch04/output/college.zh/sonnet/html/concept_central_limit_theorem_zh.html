@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Limit Theorem | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="中心极限定理">中心极限定理</h2>
+<p><strong>定义。</strong> 设 $X_1, X_2, \dots, X_n$ 是独立同分布的随机变量，均值为 $\mu$，方差为 $\sigma^2<\infty$。样本均值记为</p>
+$$\bar X_n=\frac1n\sum_{i=1}^n X_i .$$
+<p>中心极限定理（Central Limit Theorem, CLT）指出：无论总体分布的形状如何，标准化后的样本均值依分布收敛于标准正态分布，即</p>
+$$\frac{\bar X_n-\mu}{\sigma/\sqrt n}\ \xrightarrow{\ d\ }\ N(0,1)\quad (n\to\infty).$$
+<p>因此，当 $n$ 较大时可近似地认为</p>
+$$\bar X_n\approx N\!\left(\mu,\ \frac{\sigma^2}{n}\right),\qquad \sum_{i=1}^n X_i\approx N\!\left(n\mu,\ n\sigma^2\right).$$
+<p>样本均值的标准差 $\sigma/\sqrt n$ 称为<strong>标准误</strong>，它随样本量增大而缩小。经验上，若总体不严重偏斜，$n\ge 30$ 时近似通常已相当好。</p>
+<p><strong>直观理解。</strong> 单个观测值可能很不规则，但把许多独立的小波动加在一起后，极端值会相互抵消，结果呈现对称的钟形。</p>
+<pre class="mermaid">flowchart LR
+A["任意形状的总体分布"] --> B["反复抽取容量为 n 的样本"]
+B --> C["计算每个样本的均值"]
+C --> D["样本均值的分布"]
+D --> E["n 增大时趋近正态分布"]</pre>
+<p><em>图：从任意总体反复抽样并计算样本均值，样本均值的分布随 $n$ 增大趋近正态分布。</em></p>
+<p><strong>例题。</strong> 某快递站每件包裹的处理时间服从指数分布，均值 $\mu=4$ 分钟，标准差 $\sigma=4$ 分钟（明显右偏）。随机抽取 $n=64$ 件，求平均处理时间超过 4.8 分钟的概率。</p>
+<p><em>解：</em> 标准误为</p>
+$$\frac{\sigma}{\sqrt n}=\frac{4}{\sqrt{64}}=0.5 .$$
+<p>由 CLT，$\bar X\approx N(4,\,0.5^2)$，故</p>
+$$P(\bar X>4.8)=P\!\left(Z>\frac{4.8-4}{0.5}\right)=P(Z>1.6)\approx 1-0.9452=0.0548 .$$
+<p>约有 5.5% 的可能性。注意：单件包裹处理时间超过 4.8 分钟的概率为 $e^{-1.2}\approx0.30$，远大于上述结果，这正是取平均带来的稳定效应。</p>
+<p><strong>应用：确定样本量。</strong> 若希望平均处理时间的估计误差以 95% 的把握不超过 0.4 分钟，需要</p>
+$$1.96\cdot\frac{\sigma}{\sqrt n}\le 0.4\ \Longrightarrow\ \sqrt n\ge \frac{1.96\times4}{0.4}=19.6\ \Longrightarrow\ n\ge 385 .$$
+<p>这说明精度每提高一倍，样本量需增加到原来的四倍，因为误差按 $1/\sqrt n$ 缩小。</p>
+<p>用代码可以直接验证：</p>
+<pre><code>import numpy as np
+rng = np.random.default_rng(0)
+means = rng.exponential(4, size=(100000, 64)).mean(axis=1)
+print((means &gt; 4.8).mean())   # 约 0.055，与理论值吻合</code></pre>
+<p><strong>要点。</strong> CLT 是置信区间与假设检验的理论基础；使用时需检查：观测值相互独立、方差有限，且样本量足以抵消总体的偏斜程度。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

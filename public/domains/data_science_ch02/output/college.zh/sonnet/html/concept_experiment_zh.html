@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experiment | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="experiment">Experiment</h2>
+<p><strong>实验</strong>（experiment）是研究者主动改变某个因素、控制其他条件，并按预定程序收集数据以检验因果关系的方法。一个实验设计需要明确：</p>
+<li><strong>自变量</strong>：主动改变的因素。</li>
+<li><strong>因变量</strong>：被测量的结果。</li>
+<li><strong>控制变量</strong>：保持一致的条件。</li>
+<li><strong>对照组</strong>：不接受处理、作为比较基准的样本。</li>
+<li><strong>随机化与重复</strong>：随机分配样本，每组测试多个样本。</li>
+<p>随机化是因果推断的关键。设样本 $i$ 接受与不接受处理时的结果分别为 $Y_i(1)$、$Y_i(0)$，平均处理效应为 $\tau=\frac1N\sum_{i=1}^N\big(Y_i(1)-Y_i(0)\big)$。在完全随机分组下，两组均值之差满足 $E[\bar Y_T-\bar Y_C]=\tau$，即它是 $\tau$ 的无偏估计。</p>
+<h3 id="例题">例题</h3>
+<p><strong>问题：</strong> 某种热处理能否提高铝合金的抗拉强度？将 10 个同批次试样随机分为两组，用同一台试验机、同一加载速率测试（单位：MPa）。</p>
+<li>对照组：300, 304, 298, 302, 296</li>
+<li>处理组：312, 318, 310, 316, 314</li>
+<p><strong>解：</strong> $\bar Y_C=300$，$\bar Y_T=314$，样本方差 $s_C^2=s_T^2=10$。效应估计值为 $14$ MPa，其标准误为</p>
+$$SE=\sqrt{\frac{10}{5}+\frac{10}{5}}=2,\qquad t=\frac{14}{2}=7$$
+<p>假定数据近似正态且两组方差相等，自由度为 $8$，临界值 $t^*=2.306$。95% 置信区间为 $14\pm 4.61$，即约 $[9.4,\ 18.6]$。区间不含 0，说明数据有力地支持“该热处理提高了强度”。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>情境 1：找出设计缺陷。</strong> 若对照组全在周一用 A 机测试，处理组全在周二用 B 机测试，结论还成立吗？</p>
+<p>不成立。热处理与机器、日期完全<strong>混杂</strong>，14 MPa 的差异可能部分甚至全部来自设备或环境，增加样本量也无法分开这些因素。改进方法是<strong>区组设计</strong>：每台机器都测试两组试样，并随机安排测试顺序。</p>
+<p><strong>情境 2：确定样本量。</strong> 若希望 95% 置信区间的半宽不超过 2 MPa，每组需要多少个试样？沿用方差估计 $10$，要求</p>
+$$t^*\sqrt{\frac{2\times 10}{n}}\le 2\quad\Longrightarrow\quad n\ge 5(t^*)^2$$
+<p>先用正态近似 $t^<em>\approx1.96$，得 $n\ge 19.2$。但 $t^</em>$ 依赖于自由度 $2n-2$，需回代检验：$n=20$ 时 $t^<em>\approx2.024$，要求 $n\ge20.5$，不满足；$n=21$ 时 $t^</em>\approx2.021$，要求 $n\ge20.4$，满足。因此<strong>每组至少需要 21 个试样</strong>。</p>
+<p>解实验题时，可依次追问：改变了什么？测量了什么？与谁比较？是否随机分组？数据的精度够不够？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

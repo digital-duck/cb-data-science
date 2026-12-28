@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="depth">Depth</h2>
-<p><strong>Definition.</strong> Let $T = (V, E)$ be a rooted tree with root $r \in V$. The <em>depth</em> of a node $v \in V$, denoted $\text{depth}(v)$, is the number of edges on the unique path from $r$ to $v$. Equivalently, if $P(r, v) = (r = v_0, v_1, \ldots, v_k = v)$ is the path from the root to $v$, then</p>
-$$\text{depth}(v) = k = |P(r, v)| - 1.$$
-<p>By convention, the root satisfies $\text{depth}(r) = 0$. The <em>depth of the tree</em> $T$, sometimes called its <em>height</em>, is</p>
-$$\text{depth}(T) = \max_{v \in V} \text{depth}(v).$$
-<p><strong>Worked Example.</strong> Consider the rooted tree below, with root $r = A$:</p>
-$$A \to \{B, C\}, \quad B \to \{D, E\}, \quad C \to \{F\}.$$
-<p>The path from $A$ to $D$ is $A \to B \to D$, which contains two edges, so $\text{depth}(D) = 2$. Similarly, $\text{depth}(B) = \text{depth}(C) = 1$, $\text{depth}(E) = \text{depth}(F) = 2$, and $\text{depth}(A) = 0$. The depth of the tree is therefore $\max\{0, 1, 1, 2, 2, 2\} = 2$.</p>
-<p><strong>Key Theorem (Depth and Level Sets).</strong> For a rooted tree $T$ with $n$ nodes, let $L_k = \{v \in V : \text{depth}(v) = k\}$ denote the <em>level set</em> at depth $k$. Then the level sets partition $V$:</p>
-$$V = \bigsqcup_{k=0}^{\text{depth}(T)} L_k, \qquad |L_0| = 1.$$
-<p>For a <em>complete $m$-ary tree</em> — in which every internal node has exactly $m$ children — the level sets satisfy $|L_k| = m^k$, and the total node count is $n = \sum_{k=0}^{h} m^k = \frac{m^{h+1} - 1}{m - 1}$, where $h = \text{depth}(T)$. This geometric growth is the foundation for the $O(\log n)$ search complexity of balanced trees.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, summation, factor
-
-m, k, h = symbols('m k h', positive=True, integer=True)
-
-# Total nodes in a complete m-ary tree of depth h
-total = summation(m**k, (k, 0, h))
-print("Total nodes:", factor(total))
-
-# Verify for binary tree (m=2), height 3
-print("Binary tree h=3:", total.subs([(m, 2), (h, 3)]))</code></pre>
-<p>Running this cell confirms $n = 15$ for a complete binary tree of depth $3$, consistent with the formula $\frac{2^4 - 1}{2 - 1} = 15$.</p>
+<p><strong>Definition.</strong> The <strong>depth</strong> of a feedforward neural network is the number of layers of learned transformations it composes. Conventions differ: here $L$ counts the <strong>hidden layers</strong>, so the network has $L+1$ weight matrices (including the output layer). With $\mathbf{h}^{(0)}=\mathbf{x}$,</p>
+$$\mathbf{h}^{(\ell)}=\sigma\!\left(W^{(\ell)}\mathbf{h}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right),\quad \ell=1,\dots,L,\qquad \hat{\mathbf{y}}=W^{(L+1)}\mathbf{h}^{(L)}+\mathbf{b}^{(L+1)}.$$
+<p>A network with $L\ge 2$ is commonly called <em>deep</em>. The nonlinearity $\sigma$ is essential: without it, the layers collapse into a single affine map, so added depth gains no expressive power.</p>
+<p><strong>Why depth matters.</strong> Composition can reuse earlier computations. Let $\sigma(z)=\mathrm{ReLU}(z)=\max(0,z)$ and define the "tent" function on $[0,1]$:</p>
+$$g(x)=2\,\sigma(x)-4\,\sigma(x-\tfrac12).$$
+<p><strong>Theorem.</strong> The $L$-fold composition $g^{(L)}=g\circ\cdots\circ g$ has $2^L$ linear pieces on $[0,1]$.</p>
+<p><strong>Proof.</strong> $g$ has 2 pieces, each mapping its interval onto all of $[0,1]$. Suppose $g^{(k)}$ has $2^k$ pieces, each spanning $[0,1]$. In $g^{(k+1)}=g^{(k)}\circ g$, each half of $g$ sweeps through $[0,1]$ once, tracing all $2^k$ pieces. This gives $2^{k+1}$ pieces, each spanning $[0,1]$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Compute $g^{(3)}(0.3)$. Since $g(x)=2x$ for $x\le\frac12$ and $2-2x$ otherwise:</p>
+$$0.3 \xrightarrow{g} 0.6 \xrightarrow{g} 0.8 \xrightarrow{g} 0.4.$$
+<p>This uses 3 hidden layers of 2 units (6 hidden units) to produce $2^3=8$ linear pieces.</p>
+<p><strong>Problem-solving application.</strong> <em>How many units would one hidden layer need to reproduce $g^{(10)}$?</em></p>
+<li>A one-hidden-layer ReLU network with $n$ units and scalar input has at most $n$ breakpoints, hence at most $n+1$ linear pieces.</li>
+<li>$g^{(10)}$ has $2^{10}=1024$ pieces, so $n\ge 1023$.</li>
+<li>The deep network needs only $10\times 2=20$ hidden units.</li>
+<p>Depth grows the piece count exponentially here, while width in a single layer grows it only linearly.</p>
+<p><strong>Caution.</strong> This shows that <em>some</em> functions favor depth, not that deeper is always better. Training deeper networks can suffer from vanishing or exploding gradients, which techniques such as residual connections help reduce. In practice, treat $L$ as a hyperparameter and choose it using validation data.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Type I Type Ii Errors | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="type-i-type-ii-errors">Type I Type Ii Errors</h2>
+<h3 id="definition">Definition</h3>
+<p>A hypothesis test uses random sample data to decide whether to reject a null hypothesis $H_0$ in favor of an alternative $H_a$. Because samples vary, the decision can be wrong in two ways.</p>
+<p>| | $H_0$ true | $H_0$ false | |---|---|---| | <strong>Reject $H_0$</strong> | Type I error | Correct | | <strong>Fail to reject $H_0$</strong> | Correct | Type II error |</p>
+<p>The error probabilities are conditional on the true state of the world:</p>
+$$\alpha = P(\text{reject } H_0 \mid H_0 \text{ true}), \qquad \beta = P(\text{fail to reject } H_0 \mid H_0 \text{ false})$$
+<p>You choose the <strong>significance level</strong> $\alpha$. The value of $\beta$ depends on the true parameter value, the sample size $n$, the variability, and $\alpha$. The <strong>power</strong> of the test, $1-\beta$, is the probability of detecting a real effect.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A machine should fill bottles with a mean of $\mu = 500$ mL, with known $\sigma = 10$ mL and normally distributed fills. To detect underfilling, we test $H_0: \mu = 500$ against $H_a: \mu < 500$ using $n = 25$ and $\alpha = 0.05$.</p>
+<p><strong>Step 1: Find the rejection region.</strong> The standard error is $\sigma/\sqrt{n} = 2$. Reject $H_0$ if</p>
+$$\bar{x} < 500 - 1.645(2) = 496.71$$
+<p><strong>Step 2: Find $\beta$ if the true mean is 495.</strong></p>
+$$\beta = P(\bar{X} \ge 496.71 \mid \mu = 495) = P\left(Z \ge \tfrac{496.71-495}{2}\right) = P(Z \ge 0.855) \approx 0.196$$
+<p>The power is about $0.804$. In context, a Type I error means adjusting a machine that works properly. A Type II error means continuing to underfill.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>Suppose management requires $\beta \le 0.05$ when $\mu = 495$, keeping $\alpha = 0.05$. How large must $n$ be?</p>
+<p>The rejection cutoff must be $1.645$ standard errors below 500 and also $1.645$ standard errors above 495:</p>
+$$500 - 1.645\frac{10}{\sqrt{n}} = 495 + 1.645\frac{10}{\sqrt{n}}$$
+<p>Solving gives $\sqrt{n} = \dfrac{(1.645 + 1.645)(10)}{5} = 6.58$, so $n \approx 43.3$. Round <strong>up</strong> to $n = 44$.</p>
+<p>Notice the tradeoff: with $n$ fixed, lowering $\alpha$ moves the cutoff farther from 500, which raises $\beta$. Collecting more data lets you reduce $\beta$ without accepting a higher $\alpha$.</p>
+<p><strong>Try it:</strong> Keep $n = 25$ but use $\alpha = 0.01$. Show that the cutoff becomes about $495.35$ and that $\beta$ rises to about $0.43$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

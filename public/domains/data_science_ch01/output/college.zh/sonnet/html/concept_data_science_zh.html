@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-science">Data Science</h2>
+<p><strong>数据科学</strong>（data science）研究如何收集、管理和分析各类数据，从中提取有意义的信息。它融合了统计学、计算机科学与具体领域知识。数据可以是表格数字，也可以是文本、图像或传感器信号。一个完整的分析流程通常是：</p>
+<p><strong>提出问题 → 收集数据 → 清洗与管理 → 建模分析 → 验证与解释</strong></p>
+<p>建模的核心是用数学函数描述数据规律。最基本的模型是线性回归 $\hat{y}=a+bx$。“最小二乘法”选取使误差平方和 $S(a,b)=\sum_i (y_i-a-bx_i)^2$ 最小的参数。令 $\partial S/\partial a=0$、$\partial S/\partial b=0$，当各 $x_i$ 不全相同时，可解得</p>
+$$b=\frac{\sum_i (x_i-\bar{x})(y_i-\bar{y})}{\sum_i (x_i-\bar{x})^2},\qquad a=\bar{y}-b\bar{x}$$
+<h3 id="例题">例题</h3>
+<p><strong>问题：</strong> 5 名学生的每日学习时长 $x$（小时）为 $1,2,3,4,5$，考试成绩 $y$ 为 $52,57,66,70,80$。请建立预测模型并评价拟合效果。</p>
+<p><strong>解：</strong></p>
+<li>计算均值：$\bar{x}=3$，$\bar{y}=65$。</li>
+<li>计算斜率：$b=\dfrac{69}{10}=6.9$。</li>
+<li>计算截距：$a=65-6.9\times 3=44.3$，故 $\hat{y}=44.3+6.9x$。</li>
+<li>评价拟合：残差 $y_i-\hat{y}_i$ 依次为 $0.8,-1.1,1.0,-1.9,1.2$，因此</li>
+$$R^2=1-\frac{\sum (y_i-\hat{y}_i)^2}{\sum (y_i-\bar{y})^2}=1-\frac{7.9}{484}\approx 0.984$$
+<p>即该直线解释了样本中约 98.4% 的成绩波动。</p>
+<h3 id="解题应用-模型可信吗">解题应用：模型可信吗？</h3>
+<p><strong>情境：</strong> 有人用上述模型断言：“每天学习 10 小时，就能考 113 分。”请指出问题。</p>
+<p><strong>分析：</strong></p>
+<li><strong>外推风险：</strong> 代入 $x=10$ 确实得 $\hat{y}=113.3$，但若满分为 100，这一结果显然不可能。数据只覆盖 1 至 5 小时，无法保证范围之外仍呈线性关系。</li>
+<li><strong>相关不等于因果：</strong> 睡眠、基础水平等混杂因素可能同时影响学习时长和成绩。要检验因果关系，应考虑随机对照实验。</li>
+<li><strong>样本外验证：</strong> $R^2$ 高只说明模型贴合已有数据。应另取未参与建模的数据检验。例如，新学生学习 6 小时、实得 83 分，模型预测 85.7 分，误差为 $-2.7$ 分。单个样本仍不足以下结论，需要更多测试数据。</li>
+<p><strong>练习：</strong> 若第 5 名学生的成绩误录为 $8$ 而非 $80$，请重新计算 $b$，并说明为什么建模前必须清洗数据。（答案：$b=-7.5$，一个错误值就使趋势由上升变为下降。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accurate Representation | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="accurate-representation">Accurate Representation</h2>
+<p><strong>Accurate representation</strong> means presenting data so that the impression a reader forms matches what the data actually show. Every number on a graphic can be correct while the picture still misleads, through a truncated axis, distorted shapes, or a selectively chosen time window.</p>
+<p>One key principle is <em>proportionality</em>: visual size should be proportional to the quantity it represents. Edward Tufte's <strong>lie factor</strong> measures departures from this:</p>
+$$\text{Lie factor} = \frac{\text{relative change shown in the graphic}}{\text{relative change in the data}}, \qquad \text{relative change} = \frac{\text{new} - \text{old}}{\text{old}}$$
+<p>A value near $1$ indicates a faithful graphic. A value well above $1$ exaggerates the effect, and a value well below $1$ understates it.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A company's sales rise from \$50 million to \$55 million. Its bar chart starts the vertical axis at \$48 million. How misleading is it?</p>
+<li><strong>Data change:</strong> $(55 - 50)/50 = 0.10$, or 10%.</li>
+<li><strong>Visible bar heights:</strong> $50 - 48 = 2$ units and $55 - 48 = 7$ units.</li>
+<li><strong>Visual change:</strong> $(7 - 2)/2 = 2.50$, or 250%.</li>
+<li><strong>Lie factor:</strong> $2.50 / 0.10 = 25$.</li>
+<p>The chart makes the increase look 25 times as large as it is. <strong>The fix:</strong> start the bar axis at zero, because readers judge bars by their length. A line chart may use a nonzero baseline, since it encodes values by position, but the axis range should be clearly labeled and sensible for the context.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A designer shows revenue growing from \$40 million to \$90 million using two square money-bag icons. The data ratio is $90/40 = 2.25$, so the designer makes the second icon $2.25$ times as wide <em>and</em> $2.25$ times as tall.</p>
+<p><strong>Diagnose.</strong> Readers tend to compare areas, and the area ratio is $(2.25)^2 = 5.0625$. Therefore,</p>
+$$\text{Lie factor} = \frac{5.0625 - 1}{2.25 - 1} = 3.25$$
+<p><strong>Repair.</strong> We need the area ratio to equal the data ratio. If $k$ is the factor applied to each side, then $k^2 = 2.25$, so $k = 1.5$. Make the second icon 1.5 times as wide and as tall, or better, use two bars of equal width.</p>
+<p><strong>Check your own graphics</strong> by asking:</p>
+<li>Do lengths or areas match the numerical ratios?</li>
+<li>Would a longer time window change the story?</li>
+<li>Are units, sources, and adjustments (such as for inflation or population) stated?</li>
+<p>A lie factor of $1$ is necessary for a faithful comparison, but it does not guarantee one: a perfectly scaled chart can still omit crucial context.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

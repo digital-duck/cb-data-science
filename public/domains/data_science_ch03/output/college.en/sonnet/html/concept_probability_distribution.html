@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="probability-distribution">Probability Distribution</h2>
-<p><strong>Definition.</strong> Let $S$ be a sample space associated with a random experiment. A <em>probability distribution</em> is a function $P$ that assigns to every event $A \subseteq S$ a real number satisfying the Kolmogorov axioms: (i) $P(A) \geq 0$, (ii) $P(S) = 1$, and (iii) for any countable collection of mutually exclusive events $A_1, A_2, \ldots$,</p>
-$$P\!\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} P(A_i).$$
-<p>When $S$ is finite or countably infinite, the distribution is described completely by a <em>probability mass function</em> (PMF) $p(x) = P(X = x)$, where $X$ is a discrete random variable taking values in $S$. The PMF must satisfy $p(x) \geq 0$ for all $x$ and $\sum_{x \in S} p(x) = 1$; together these conditions are exactly equivalent to the Kolmogorov axioms in the discrete setting.</p>
-<p><strong>Worked Example.</strong> Suppose a fair six-sided die is rolled once. The sample space is $S = \{1,2,3,4,5,6\}$ and the PMF is $p(x) = \tfrac{1}{6}$ for each $x \in S$. Normalization holds because $\sum_{x=1}^{6} \tfrac{1}{6} = 1$. The probability of rolling an even number is</p>
-$$P(X \in \{2,4,6\}) = p(2) + p(4) + p(6) = \frac{1}{6} + \frac{1}{6} + \frac{1}{6} = \frac{1}{2}.$$
-<p>Note that the assignment $p(x) = \tfrac{1}{6}$ is not forced by the sample space alone; it encodes the physical assumption of fairness. A loaded die would yield a different PMF over the same $S$.</p>
-<p><strong>Key Theorem (Law of Total Probability).</strong> If $\{B_1, B_2, \ldots, B_n\}$ is a partition of $S$, then for any event $A$,</p>
-$$P(A) = \sum_{i=1}^{n} P(A \mid B_i)\,P(B_i).$$
-<p>This theorem allows marginal probabilities to be computed by conditioning on a convenient auxiliary partition, and it forms the backbone of Bayesian inference.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import Rational
-
-# PMF for a fair six-sided die
-pmf = {x: Rational(1, 6) for x in range(1, 7)}
-
-# Verify normalization
-print(sum(pmf.values()))                          # → 1
-
-# P(X is even)
-print(sum(pmf[x] for x in pmf if x % 2 == 0))   # → 1/2</code></pre>
+<p>A <strong>probability distribution</strong> describes how likely each possible outcome of a measurement is. In quantum mechanics, a particle's position is generally not predictable for a single trial. Prepare many particles in the same state, measure each once, and a histogram of positions settles into a stable shape.</p>
+<p>For continuous position $x$, that shape is the <strong>probability density</strong> $\rho(x)$:</p>
+$$P(a \le x \le b)=\int_a^b \rho(x)\,dx,\qquad \rho(x)\ge 0,\qquad \int_{-\infty}^{\infty}\rho(x)\,dx=1$$
+<p>Note that $\rho(x)$ is not itself a probability; it has units of 1/length. The <strong>Born rule</strong> links it to the wavefunction: $\rho(x)=|\psi(x)|^2$.</p>
+<p>Two quantities summarize the distribution: the mean $\langle x\rangle=\int x\,\rho\,dx$ and the standard deviation $\sigma=\sqrt{\langle x^2\rangle-\langle x\rangle^2}$.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A particle in the ground state of a box $0\le x\le L$ has $\psi(x)=A\sin(\pi x/L)$. Find the probability of detecting it in the left quarter.</p>
+<p><strong>1. Normalize.</strong> $A^2\int_0^L \sin^2(\pi x/L)\,dx = A^2L/2 = 1$, so $\rho(x)=\frac{2}{L}\sin^2(\pi x/L)$.</p>
+<p><strong>2. Integrate</strong>, using $\sin^2\theta=\tfrac12(1-\cos 2\theta)$:</p>
+$$P=\int_0^{L/4}\rho\,dx=\left[\frac{x}{L}-\frac{\sin(2\pi x/L)}{2\pi}\right]_0^{L/4}=\frac14-\frac{1}{2\pi}\approx 0.091$$
+<p><strong>3. Interpret.</strong> A uniform distribution would give $0.25$. The ground state concentrates probability near the center.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> In $10{,}000$ identically prepared trials of this box, a detector covering the left quarter registers $2{,}480$ hits. Is the particle in the ground state?</p>
+<p><strong>Predict.</strong> The expected count is $Np \approx 908$. Counts follow a binomial distribution with standard deviation $\sqrt{Np(1-p)}\approx 29$.</p>
+<p><strong>Compare.</strong> The observation is about $54$ standard deviations above the prediction, so the ground-state model is rejected (assuming an ideal detector).</p>
+<p><strong>Diagnose.</strong> The first excited state, $\rho=\frac{2}{L}\sin^2(2\pi x/L)$, gives</p>
+$$P=\left[\frac{x}{L}-\frac{\sin(4\pi x/L)}{4\pi}\right]_0^{L/4}=\frac14$$
+<p>This predicts $2{,}500\pm 43$ hits, consistent with the data. It does not <em>prove</em> the state, since other distributions also give $1/4$. Placing detectors in several regions helps distinguish them. For example, the middle half $[L/4,\,3L/4]$ has probability $1/2$ for the first excited state.</p>
+<p><strong>Strategy:</strong> normalize, integrate over the region, then compare with the observed frequency, allowing for statistical fluctuation of order $\sqrt{N}$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

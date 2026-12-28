@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actionable Advice | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="actionable-advice">Actionable Advice</h2>
+<p><strong>Actionable advice</strong> is the part of an executive summary that turns findings into specific decisions a reader can carry out. A finding reports what is true; advice states what to do about it. A strong recommendation names five things:</p>
+<li><strong>Action:</strong> a concrete verb and object</li>
+<li><strong>Owner:</strong> who carries it out</li>
+<li><strong>Timing:</strong> a deadline or trigger</li>
+<li><strong>Evidence:</strong> the finding that justifies it</li>
+<li><strong>Success measure:</strong> how to tell whether it worked</li>
+<p>It should also be feasible within the reader's budget and authority, and no stronger than the evidence allows.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A school district report finds: "Students arriving on bus Route 7 are late on 18% of school days, compared with 5% for other students. GPS logs show the delays cluster at one rail crossing."</p>
+<p>A weak recommendation is "Transportation should be improved." It gives no one a clear next step.</p>
+<p>Build a stronger one in stages:</p>
+<li><strong>Action:</strong> Reroute Route 7 to avoid the rail crossing.</li>
+<li><strong>Owner:</strong> The district transportation manager.</li>
+<li><strong>Timing:</strong> Pilot for six weeks, starting next term.</li>
+<li><strong>Evidence:</strong> The lateness gap is 13 percentage points, and delays cluster at the crossing.</li>
+<li><strong>Success measure:</strong> Route 7 lateness falls to 8% or lower without lengthening the average ride by more than 5 minutes.</li>
+<p>The result reads: <em>"The transportation manager should pilot a Route 7 detour around the rail crossing for six weeks next term, because delays cluster there. Adopt it if lateness falls from 18% to 8% or lower and average ride time rises by no more than 5 minutes."</em></p>
+<p>The pilot matters: GPS clustering locates the delays but does not prove a detour will be faster.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A company survey shows that 62% of departing employees cite "unclear promotion paths." Only 20 of 90 departing employees answered. A draft summary says, "Overhaul the promotion system immediately."</p>
+<p>Diagnose the draft before rewriting it. The response rate is $20/90 \approx 22\%$, and the reported 62% corresponds to about 12 or 13 people. Those who answered may differ from those who did not. The evidence supports investigating and making a low-cost change, but not a full overhaul.</p>
+<p>A better recommendation is: <em>"Within 30 days, HR should publish promotion criteria for two departments and interview current staff about career paths. After six months, leadership should use the interview results and staff feedback on the criteria to decide whether to expand the changes."</em></p>
+<p>To test your own advice, ask: could the named owner start on Monday, and would they know when to continue, revise, or stop? If not, supply the missing element.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Independent Vs Dependent Samples | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="independent-vs-dependent-samples">Independent Vs Dependent Samples</h2>
+<p><strong>Definition.</strong> Two samples are <strong>independent</strong> if the selection of individuals in one gives no information about, and has no link to, the selection in the other. They are <strong>dependent</strong> (<strong>matched pairs</strong>) if each observation $x_i$ in one is naturally linked to exactly one observation $y_i$ in the other, such as the same person measured twice, twins, or subjects matched on age before treatments are assigned.</p>
+<p>The distinction determines the variance of $\bar{x}-\bar{y}$. For $n$ pairs drawn independently from a population of pairs,</p>
+$$\operatorname{Var}(\bar{X}-\bar{Y}) = \frac{\sigma_X^2 + \sigma_Y^2 - 2\rho\,\sigma_X\sigma_Y}{n},$$
+<p>where $\rho$ is the within-pair correlation. This follows from $\operatorname{Var}(X-Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)-2\operatorname{Cov}(X,Y)$. Independent samples have zero covariance. Effective pairing gives $\rho>0$, which reduces the noise.</p>
+<p><strong>Worked example.</strong> Five students take a quiz before and after a review session.</p>
+<p>| Student | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | Before | 62 | 70 | 75 | 81 | 92 | | After | 66 | 73 | 80 | 84 | 97 |</p>
+<p>The same students appear in both columns, so the samples are dependent. Analyze the differences $d_i = \text{After} - \text{Before}$: $4, 3, 5, 3, 5$. Then $\bar d = 4$ and $s_d = 1$, so</p>
+$$t=\frac{\bar d}{s_d/\sqrt n}=\frac{4}{1/\sqrt5}\approx 8.94,\quad df=4.$$
+<p>This is strong evidence that mean scores rose (though without a control group, we cannot credit the session alone).</p>
+<p><strong>Problem-solving application.</strong> Suppose you wrongly treat these as independent. The sample variances are $s_B^2=128.5$ and $s_A^2=142.5$, so</p>
+$$t=\frac{4}{\sqrt{128.5/5+142.5/5}}\approx 0.54.$$
+<p>The data and mean difference are identical, but the conclusion reverses. Large differences <em>between students</em> swamp the consistent improvement <em>within</em> each student. Pairing removes that variability.</p>
+<p>To classify a new problem, ask:</p>
+<li>Is there a specific reason to match a particular value in group 1 with a particular value in group 2? If yes, use a paired procedure on the differences.</li>
+<li>If not, and the groups were chosen or assigned separately, use a two-sample procedure.</li>
+<p>Equal sample sizes do <strong>not</strong> imply pairing. Thirty randomly chosen juniors and thirty randomly chosen seniors are independent. Thirty sets of siblings, each with one junior and one senior, are dependent.</p>
+<p><strong>Try it:</strong> A lab tests two sunscreens by applying one to each arm of 20 volunteers, choosing arms at random. These are matched pairs, because each volunteer's skin affects both measurements.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

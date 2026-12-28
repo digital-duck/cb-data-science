@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,26 +43,23 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="alternative-hypothesis">Alternative Hypothesis</h2>
-<p><strong>Definition.</strong> In classical hypothesis testing, a statistical test is built around two competing claims about a population parameter $\theta$. The <em>null hypothesis</em> $H_0$ asserts a specific or restricted value of $\theta$, typically representing the status quo or no effect. The <em>alternative hypothesis</em> $H_1$ (also written $H_a$) specifies the set of parameter values that would be supported if $H_0$ is rejected. Formally, if $\Theta$ is the full parameter space, then $H_0: \theta \in \Theta_0$ and $H_1: \theta \in \Theta_1$, where $\Theta_0 \cap \Theta_1 = \emptyset$ and $\Theta_0 \cup \Theta_1 = \Theta$. The alternative hypothesis is <em>simple</em> when $\Theta_1$ contains exactly one value and <em>composite</em> when it contains more than one.</p>
-<p>The directionality of $H_1$ determines the structure of the rejection region. A <em>two-sided</em> alternative $H_1: \theta \neq \theta_0$ places critical mass in both tails of the sampling distribution. A <em>one-sided</em> alternative—either $H_1: \theta > \theta_0$ or $H_1: \theta < \theta_0$—concentrates the rejection region in a single tail, yielding greater power against departures in that specific direction.</p>
-<p><strong>Worked Example.</strong> A pharmaceutical company claims its new analgesic reduces mean recovery time to $\mu_0 = 5$ days. A clinical investigator suspects the true mean is <em>longer</em> and records recovery times $x_1, \dots, x_{25}$ from a random sample. The competing hypotheses are:</p>
-$$H_0: \mu = 5 \quad \text{vs.} \quad H_1: \mu > 5.$$
-<p>The one-sided alternative reflects the investigator's prior belief and directs the test statistic $T = \dfrac{\bar{X} - 5}{S/\sqrt{25}}$ toward the upper tail of the $t_{24}$ distribution.</p>
-<p><strong>Key Theorem (Neyman–Pearson Lemma).</strong> For a simple null $H_0: \theta = \theta_0$ against a simple alternative $H_1: \theta = \theta_1$, the most powerful test of size $\alpha$ rejects $H_0$ whenever the likelihood ratio satisfies</p>
-$$\Lambda(x) = \frac{L(\theta_1 \mid x)}{L(\theta_0 \mid x)} > k_\alpha,$$
-<p>where $k_\alpha$ is chosen so that $P(\Lambda(X) > k_\alpha \mid H_0) = \alpha$. This lemma guarantees no other size-$\alpha$ test achieves higher power $1 - \beta = P(\text{reject } H_0 \mid H_1)$, making the alternative hypothesis not merely a logical complement but an active driver of optimal test design.</p>
-<pre><code>from sympy.stats import Normal, P
-from sympy import symbols, sqrt
-
-mu, sigma, n = 5.5, 2, 25          # assumed true mean under H1
-mu0 = 5
-Z = Normal('Z', 0, 1)
-se = sigma / sqrt(n)
-z_obs = (mu - mu0) / se            # non-centrality for illustration
-power = P(Z &gt; 1.645 - z_obs)       # one-sided alpha = 0.05
-print(f"Approximate power: {float(power):.4f}")</code></pre>
+<p><strong>Definition.</strong> The <em>alternative hypothesis</em>, written $H_a$ (or $H_1$), is the statement that competes with the null hypothesis $H_0$. It claims that a population parameter differs from the null value in a specified way. For a parameter $\theta$ and null value $\theta_0$, we test $H_0:\theta=\theta_0$ against one of:</p>
+<p>| Form | Test type | p-value for test statistic $Z$ | |---|---|---| | $H_a:\theta\neq\theta_0$ | two-sided | $2P(Z\ge \lvert z\rvert)$ | | $H_a:\theta>\theta_0$ | right-tailed | $P(Z\ge z)$ | | $H_a:\theta<\theta_0$ | left-tailed | $P(Z\le z)$ |</p>
+<p>The p-values are computed assuming $H_0$ is true. $H_a$ determines which outcomes count as evidence against $H_0$. It must be chosen from the research question <em>before</em> looking at the data. The two-sided form is the exact logical complement of $H_0$. A one-sided form covers only one direction of departure.</p>
+<p><strong>Worked example.</strong> A machine should fill bottles with a mean of $\mu_0=500$ mL. The population standard deviation is known to be $\sigma=6$ mL. An inspector wants to know whether the mean is <em>off</em> in either direction, so</p>
+$$H_0:\mu=500,\qquad H_a:\mu\neq 500.$$
+<p>A random sample of $n=36$ bottles has $\bar{x}=498$. Then</p>
+$$z=\frac{\bar{x}-\mu_0}{\sigma/\sqrt{n}}=\frac{498-500}{6/\sqrt{36}}=-2.00.$$
+<p>The two-sided p-value is $2P(Z\ge 2.00)\approx 0.0455$. At significance level $\alpha=0.05$, we reject $H_0$: there is evidence that the mean fill differs from 500 mL.</p>
+<p><strong>Problem-solving application.</strong> Suppose a consumer group asks only whether bottles are <em>underfilled</em>, and specifies this before sampling. Now $H_a:\mu<500$, and the p-value is $P(Z\le -2.00)\approx 0.0228$. The same data give stronger evidence because all of $\alpha$ is devoted to one direction. The cost is that this test cannot detect overfilling, however extreme.</p>
+<p>To set up $H_a$ in any problem:</p>
+<li>Identify the parameter ($\mu$, $p$, $\mu_1-\mu_2$, and so on), not a sample statistic such as $\bar{x}$.</li>
+<li>Translate the wording: "changed" or "different" means $\neq$; "increased" or "exceeds" means $>$; "reduced" or "less than" means $<$.</li>
+<li>Keep equality in $H_0$.</li>
+<p><strong>Try it.</strong> A website's historical click rate is $0.08$, and a designer claims a new layout raises it. The hypotheses are $H_0:p=0.08$ and $H_a:p>0.08$.</p>
+<p>Finally, failing to reject $H_0$ does not prove $H_0$ true or $H_a$ false. It means only that the data did not provide sufficiently strong evidence for $H_a$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

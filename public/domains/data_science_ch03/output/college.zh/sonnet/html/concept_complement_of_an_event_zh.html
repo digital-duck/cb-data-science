@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complement Of An Event | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="complement-of-an-event">Complement Of An Event</h2>
+<p><strong>定義</strong></p>
+<p>設樣本空間為 $S$,事件 $A \subseteq S$。事件 $A$ 的<strong>餘事件</strong>(記作 $A^c$ 或 $A'$)是 $S$ 中所有<strong>不屬於</strong> $A$ 的結果所組成的集合:</p>
+$$A^c = \{\omega \in S : \omega \notin A\}$$
+<p>由定義可知 $A \cup A^c = S$ 且 $A \cap A^c = \varnothing$,即兩者互斥且涵蓋全部可能。</p>
+<p><strong>餘事件法則</strong>:$P(A^c) = 1 - P(A)$</p>
+<p><strong>證明</strong>:因 $A$ 與 $A^c$ 互斥,由機率的可加性公理得 $P(A \cup A^c) = P(A) + P(A^c)$。又 $A \cup A^c = S$,且 $P(S) = 1$,故 $P(A) + P(A^c) = 1$,移項即得結論。$\blacksquare$</p>
+<pre class="mermaid">flowchart TD
+    S["樣本空間 S(機率為 1)"] --> A["事件 A:機率 P(A)"]
+    S --> B["餘事件:機率 1 − P(A)"]</pre>
+<p><em>樣本空間被分割為事件與其餘事件兩個不重疊的部分。</em></p>
+<p><strong>例題</strong></p>
+<p>擲兩顆公正骰子,求「點數和不等於 7」的機率。</p>
+<p>令 $A$ 為「點數和等於 7」。共有 36 種等可能結果,其中和為 7 者有 $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$ 共 6 種,故 $P(A) = \tfrac{6}{36} = \tfrac{1}{6}$。因此</p>
+$$P(A^c) = 1 - \tfrac{1}{6} = \tfrac{5}{6}$$
+<p>直接數出其餘 30 種結果也可得同樣答案,但費時得多。</p>
+<p><strong>解題應用:「至少一次」問題</strong></p>
+<p>看到「至少一個」時,應先考慮餘事件,因為其否定「一個都沒有」通常容易計算。</p>
+<p><strong>問題</strong>:某伺服器每次請求失敗的機率為 $0.02$,各次獨立。送出 $n$ 次請求,至少失敗一次的機率是多少?$n$ 至少多大時,此機率超過 $0.5$?</p>
+<p><strong>解</strong>:令 $F$ 為「至少失敗一次」,則 $F^c$ 為「全部成功」。由獨立性,</p>
+$$P(F) = 1 - P(F^c) = 1 - (0.98)^n$$
+<p>要求 $1 - (0.98)^n > 0.5$,即 $(0.98)^n < 0.5$。兩邊取自然對數,注意 $\ln 0.98 < 0$,不等號須<strong>反向</strong>:</p>
+$$n > \frac{\ln 0.5}{\ln 0.98} \approx 34.3$$
+<p>故至少需 $n = 35$ 次。雖然單次失敗率僅 2%,35 次請求中出錯的機率已過半。</p>
+<p><strong>自我檢查</strong>:「至少兩次失敗」的餘事件是「失敗零次<strong>或</strong>一次」,而非只有「零次」。寫出餘事件時,務必確認它與原事件合起來恰好涵蓋整個樣本空間。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

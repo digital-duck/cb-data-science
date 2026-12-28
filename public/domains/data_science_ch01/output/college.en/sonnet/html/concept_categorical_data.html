@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Categorical Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="categorical-data">Categorical Data</h2>
+<p><strong>Definition.</strong> A variable $X$ is <strong>categorical</strong> if each observation takes a value from a finite set of categories $C = \{c_1, c_2, \dots, c_k\}$. The values may be words, symbols, or numbers, but any numbers serve only as labels. A <strong>nominal</strong> variable has no inherent order (blood type), while an <strong>ordinal</strong> variable does (small < medium < large), although the gaps between levels are undefined.</p>
+<p>For $n$ observations, the basic summaries are the counts $n_j$ and proportions</p>
+$$\hat{p}_j = \frac{n_j}{n}, \qquad \sum_{j=1}^{k} n_j = n, \qquad \sum_{j=1}^{k} \hat{p}_j = 1.$$
+<p>The <strong>mode</strong> (most frequent category) is meaningful for any categorical variable. A median also requires order, and a mean requires meaningful arithmetic, which category labels do not provide.</p>
+<p>To use categories in numerical models, <strong>one-hot encoding</strong> maps $c_j$ to the vector $\mathbf{e}_j \in \{0,1\}^k$, which has a 1 in position $j$ and 0 elsewhere. Every pair of distinct categories is then the same distance apart, $\lVert \mathbf{e}_i - \mathbf{e}_j \rVert = \sqrt{2}$, so no artificial order is introduced.</p>
+<p><strong>Worked example.</strong> Ten students report how they commute: bus (B), walk (W), or car (C):</p>
+$$\text{B, W, B, C, B, W, B, C, W, B}$$
+<p>The counts are $n_B = 5$, $n_W = 3$, and $n_C = 2$, so $\hat{p}_B = 0.5$, $\hat{p}_W = 0.3$, and $\hat{p}_C = 0.2$. The mode is bus. With the category order (B, W, C), a walker is encoded as $(0,1,0)$.</p>
+<p>Averaging the ten encoded vectors gives $(0.5, 0.3, 0.2)$, exactly the proportions.</p>
+<p><strong>Problem-solving application.</strong> A program codes eye color as brown = 1, blue = 2, green = 3 and reports a mean of 1.8. What is wrong, and how would you fix it?</p>
+<p>The codes are arbitrary. Suppose the counts among 10 people are 5, 2, and 3. The mean is $(5 + 4 + 9)/10 = 1.8$. Relabeling green = 1, brown = 2, blue = 3 changes it to $(10 + 6 + 3)/10 = 1.9$, although no one's eyes changed. Report the proportions $(0.5, 0.2, 0.3)$ and the mode (brown) instead, and use one-hot encoding for modeling.</p>
+<p><strong>Your turn.</strong> Letter grades A, B, C, D, F occur 4, 7, 6, 2, and 1 times. Find the median category. Since $n = 20$, locate the 10th and 11th values in ordered position. The cumulative counts are 4 and then 11, so both values are B, and the median is B. This relies only on order, not on assuming that A minus B equals B minus C.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

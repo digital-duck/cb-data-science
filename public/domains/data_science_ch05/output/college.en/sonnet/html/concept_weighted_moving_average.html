@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weighted Moving Average | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="weighted-moving-average">Weighted Moving Average</h2>
+<p>A <strong>weighted moving average</strong> (WMA) smooths a time series by averaging its $n$ most recent terms, letting some terms count more than others. For a series $x_t$ and weights $w_0, w_1, \dots, w_{n-1}$,</p>
+$$
+\text{WMA}_t=\frac{\sum_{i=0}^{n-1} w_i\,x_{t-i}}{\sum_{i=0}^{n-1} w_i},
+$$
+<p>where $w_0$ applies to the newest term. We assume $w_i \ge 0$ with a positive sum. Equal weights give the ordinary (simple) average of those $n$ terms. Decreasing weights, such as $3, 2, 1$, emphasize recent data, so the average reacts faster to change.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A shop's weekly sales are $20, 24, 22, 28$. Forecast week 5 using a 3-term WMA with weights $3, 2, 1$ (newest first).</p>
+<p>The window holds weeks 4, 3, and 2:</p>
+$$
+\text{WMA}_4=\frac{3(28)+2(22)+1(24)}{6}=\frac{152}{6}\approx 25.33
+$$
+<p>The equal-weight average of the same window is $74/3 \approx 24.67$. The WMA is higher because it gives more influence to the recent jump to $28$.</p>
+<h3 id="problem-solving-application-following-a-trend">Problem-Solving Application: Following a Trend</h3>
+<p>An average of past values trails behind a steady trend. To measure by how much, let the weights sum to $1$ and suppose $x_t=a+bt$. Each earlier term is then $x_{t-i}=x_t-bi$, so</p>
+$$
+\text{WMA}_t=\sum w_i\,\big(x_t-bi\big)=x_t-b\sum i\,w_i .
+$$
+<p>The average therefore trails the newest value by $\sum i\,w_i$ time steps. Compare two choices:</p>
+<p>| Weights (newest first) | Steps behind, $\sum i\,w_i$ | |---|---| | $\tfrac13,\tfrac13,\tfrac13$ | $1$ | | $\tfrac36,\tfrac26,\tfrac16$ | $\tfrac23$ |</p>
+<p>The recent-heavy weights follow the trend more closely. The trade-off is that they also let a random jump in the newest value affect the result more strongly.</p>
+<p><strong>Design problem.</strong> Choose 3-term weights with $w_0=0.5$ that trail a linear trend by $0.6$ steps.</p>
+<li>The weights must sum to $1$, so $w_1+w_2=0.5$.</li>
+<li>The trailing requirement gives $w_1+2w_2=0.6$.</li>
+<li>Subtracting the first equation from the second gives $w_2=0.1$, so $w_1=0.4$.</li>
+<p>The weights are $(0.5, 0.4, 0.1)$.</p>
+<p><strong>Test the design.</strong> For the series $10, 12, 14$, which rises by $2$ per step,</p>
+$$
+\text{WMA}=0.5(14)+0.4(12)+0.1(10)=12.8 .
+$$
+<p>This is $1.2$ below the newest value, exactly $0.6$ steps of size $2$.</p>
+<p><strong>Check your reasoning:</strong> Can nonnegative weights eliminate this gap for every linear trend? Only if $w_0=1$, which keeps the newest value and performs no smoothing at all.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

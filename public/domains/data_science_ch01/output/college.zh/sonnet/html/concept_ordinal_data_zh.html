@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordinal Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ordinal-data-顺序数据">Ordinal Data（顺序数据）</h2>
+<p><strong>定义。</strong> 顺序数据（ordinal data）是类别之间存在<strong>全序关系</strong>的分类数据。设类别集合为 $C=\{c_1,\dots,c_k\}$，并有次序 $c_1 \prec c_2 \prec \cdots \prec c_k$。任意两类都能比较先后，但相邻类别之间的“距离”没有定义。例如“差 ≺ 中 ≺ 良 ≺ 优”：我们知道优高于良，却不能断言“优 − 良”等于“中 − 差”。</p>
+<p>因此，任何<strong>严格递增</strong>的编码 $f$（即 $c_i \prec c_j \Rightarrow f(c_i)<f(c_j)$）都同样合法，可靠的结论不应随 $f$ 的选择而改变。中位数和分位数满足这一要求（当中位数落在某一类别上时），均值则不满足。</p>
+<p><strong>例题。</strong> 11 名顾客的满意度评分（1 = 很不满意，5 = 很满意）如下：</p>
+<p>| 类别 | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | 频数 | 1 | 2 | 2 | 4 | 2 | | 累积频数 | 1 | 3 | 5 | 9 | 11 |</p>
+<p>中位数位于第 $(11+1)/2=6$ 个观测。累积频数首次达到 6 是在类别 4，故中位数为 4，众数也是 4。</p>
+<p><strong>解题应用。</strong> 比较两个班级的评价（等级为 1、2、3）：甲班为 $\{2,2,2\}$，乙班为 $\{1,1,3\}$。哪个班更好？</p>
+<li>用编码 $(1,2,3)$：甲班均值为 $2$，乙班为 $5/3$，甲班更高。</li>
+<li>改用同样保序的编码 $(1,2,10)$：甲班仍为 $2$，乙班变为 $4$，乙班更高。</li>
+<p>结论发生反转，说明均值依赖于人为设定的间距。稳妥的做法是比较<strong>累积比例</strong> $F(c)=P(X\preceq c)$：</p>
+<p>| 等级上限 | ≤1 | ≤2 | ≤3 | |---|---|---|---| | 甲班 | 0 | 1 | 1 | | 乙班 | 2/3 | 2/3 | 1 |</p>
+<p>若对所有 $c$ 都有 $F_A(c)\le F_B(c)$，且至少一处严格成立，则称甲<strong>随机占优</strong>于乙，此时任何递增编码下甲的均值都不低于乙。本例中 $c=1$ 时甲较小，$c=2$ 时甲较大，两条累积分布交叉，因此不存在与编码无关的均值排序。应当如实报告分布，或先明确关心的问题，例如“差评率”（甲为 0，乙为 2/3）。</p>
+<pre class="mermaid">flowchart TD
+    A["分类数据"] --> B{"类别有自然顺序吗？"}
+    B -- "没有" --> C["名义数据：频数、众数"]
+    B -- "有" --> D{"间距相等且有意义吗？"}
+    D -- "否" --> E["顺序数据：中位数、分位数、累积比例"]
+    D -- "是" --> F["数值型数据：可计算均值"]</pre>
+<p><em>判断数据类型并选择合适统计量的流程。</em></p>
+<p><strong>小结。</strong> 处理顺序数据时先问：“如果换一套保序编码，结论还成立吗？”两组比较可用基于秩的方法（如 Mann–Whitney U 检验），两个顺序变量的关联可用 Spearman 或 Kendall 秩相关系数。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

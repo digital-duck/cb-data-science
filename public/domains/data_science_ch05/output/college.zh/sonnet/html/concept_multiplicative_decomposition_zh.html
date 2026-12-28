@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplicative Decomposition | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="乘法分解">乘法分解</h2>
+<p><strong>定义。</strong> 乘法分解把时间序列 $y_t$ 写成三个分量的乘积：</p>
+$$y_t = T_t \times S_t \times R_t$$
+<p>其中 $T_t$ 是趋势（含长期循环），单位与原数据相同；$S_t$ 是周期为 $m$ 的季节指数；$R_t$ 是误差项。后两者是无量纲的比率，在 1 附近波动。为使分解唯一，通常规定一个周期内的季节指数满足 $\sum_{i=1}^{m} S_i = m$。</p>
+<p>当季节波动的幅度随数据水平<strong>按比例放大</strong>时，适合用乘法模型；若幅度大致恒定，则用加法模型。当各分量均为正时，取对数可将前者化为后者：</p>
+$$\ln y_t = \ln T_t + \ln S_t + \ln R_t$$
+<p><strong>例题。</strong> 某店连续 5 个季度的销量为 80、110、130、90、96，从第一季度起记录。求第 3 期的趋势值和比率。</p>
+<p>季度数据的周期 $m=4$ 是偶数，需用中心化移动平均：</p>
+$$\hat T_3=\frac{0.5(80)+110+130+90+0.5(96)}{4}=104.5$$
+<p>于是</p>
+$$\frac{y_3}{\hat T_3}=\frac{130}{104.5}\approx 1.244$$
+<p>这个比率等于 $S_3R_3$，还混有误差，因此要对不同年份的同季度比率取平均。</p>
+<p><strong>解题应用。</strong> 设由多年数据得到四个季度的平均比率为 0.81、1.04、1.26、0.93，趋势方程为 $\hat T_t=100+5t$。请预测第 13 期（第一季度），并分析实际值 140。</p>
+<li><strong>归一化</strong>：平均比率之和为 4.04，而非 4，故各项乘以 $4/4.04$，得季节指数约为 0.802、1.030、1.248、0.921。</li>
+<li><strong>预测</strong>：$\hat y_{13}=\hat T_{13}\hat S_1=165\times0.802\approx132.3$。</li>
+<li><strong>季节调整</strong>：$140/0.802\approx174.6$，高于趋势值 165。</li>
+<li><strong>误差分量</strong>：$\hat R_{13}=140/132.3\approx1.058$，即实际销量比“趋势加季节规律”的预期高约 5.8%。</li>
+<p>注意：第一季度指数 0.802 表示该季销量通常比趋势水平低约 19.8%，所以原始销量下降未必意味着业务衰退。比较不同季度时，应使用季节调整值 $y_t/\hat S_t$。</p>
+<p><strong>自测。</strong> 若第 14 期实际销量为 175，它的季节调整值是多少？相对趋势表现如何？（答案：$175/1.030\approx169.9$；趋势值为 170，基本持平。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

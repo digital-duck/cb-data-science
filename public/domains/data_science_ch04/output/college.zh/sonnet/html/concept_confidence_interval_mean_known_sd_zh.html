@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Mean Known Sd | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidence-interval-mean-known-sd">Confidence Interval Mean Known Sd</h2>
+<p><strong>定义：总体标准差已知时的均值置信区间</strong></p>
+<p>设 $X_1,\dots,X_n$ 是来自均值为 $\mu$（未知）、标准差为 $\sigma$（已知）的总体的独立随机样本。若总体服从正态分布，或样本量足够大（常用经验法则为 $n\ge 30$，强偏态时需更大），则 $\mu$ 的 $1-\alpha$ 置信区间为</p>
+$$\bar{x}\pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$$
+<p>其中 $\sigma/\sqrt{n}$ 是<strong>标准误</strong>，$E=z_{\alpha/2}\,\sigma/\sqrt{n}$ 是<strong>误差幅度</strong>。常用临界值为：90% 对应 $1.645$，95% 对应 $1.960$，99% 对应 $2.576$。</p>
+<p><strong>推导：</strong> 在上述条件下，$Z=\dfrac{\bar{X}-\mu}{\sigma/\sqrt{n}}$ 服从（或近似服从）标准正态分布，因此</p>
+$$P\left(-z_{\alpha/2}\le Z\le z_{\alpha/2}\right)=1-\alpha$$
+<p>对不等式移项、解出 $\mu$，得</p>
+$$P\left(\bar{X}-E\le\mu\le\bar{X}+E\right)=1-\alpha$$
+<p>注意：随机的是区间，而不是 $\mu$。“95% 置信”是指反复抽样并按此方法构造区间，长期来看约有 95% 的区间包含 $\mu$。</p>
+<p><strong>例题</strong></p>
+<p>某灌装机的装填量标准差已知为 $\sigma=12$ 毫升。随机抽取 36 瓶，测得 $\bar{x}=502$ 毫升。求平均装填量的 95% 置信区间。</p>
+<li>标准误：$12/\sqrt{36}=2$</li>
+<li>误差幅度：$E=1.96\times 2=3.92$</li>
+<li>置信区间：$502\pm 3.92$，即 $(498.08,\ 505.92)$</li>
+<p>结论：我们有 95% 的信心认为，平均装填量在 498.08 至 505.92 毫升之间。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题一：</strong> 厂方声称平均装填量为 500 毫升，数据是否与之矛盾？</p>
+<p>500 落在区间内，因此在 5% 显著性水平（双侧）下，没有充分证据否定该声称。但这并不证明 $\mu$ 恰好等于 500。</p>
+<p><strong>问题二：</strong> 若要求置信水平为 99%，且误差幅度不超过 2 毫升，至少需抽多少瓶？</p>
+<p>由 $E\le 2$ 解出 $n$：</p>
+$$n\ge\left(\frac{z_{\alpha/2}\,\sigma}{E}\right)^2=\left(\frac{2.576\times 12}{2}\right)^2\approx 238.9$$
+<p>样本量必须<strong>向上取整</strong>，故 $n=239$。</p>
+<p><strong>解题要点：</strong> 误差幅度与 $1/\sqrt{n}$ 成正比，想让它减半，样本量须增至四倍；提高置信水平则会使区间变宽。若 $\sigma$ 未知、只能用样本标准差 $s$ 代替，通常应改用 $t$ 分布。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

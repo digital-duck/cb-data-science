@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="survey">Survey</h2>
+<p><strong>定义</strong></p>
+<p>调查（survey）是用问卷向总体中的一部分个体（<strong>样本</strong>）收集信息，再据此推断整个<strong>总体</strong>的方法。总体中我们想知道的数值称为<strong>参数</strong>（如支持率 $p$），由样本算出的对应数值称为<strong>统计量</strong>（如 $\hat p$）。</p>
+<p>推断是否可靠，首先取决于样本是否<strong>随机抽取</strong>。最基本的方式是简单随机抽样：每一组大小为 $n$ 的个体被抽中的机会都相同。此时，若样本量足够大（$n\hat p$ 与 $n(1-\hat p)$ 均不小于 10），且抽样比例 $n/N$ 较小（通常不超过 10%），则 $p$ 的 95% 置信区间近似为</p>
+$$\hat p \pm E,\qquad E = 1.96\sqrt{\frac{\hat p(1-\hat p)}{n}}$$
+<p>$E$ 称为<strong>误差范围</strong>。当 $n/N$ 较大时，应再乘以<strong>有限总体校正因子</strong> $\sqrt{(N-n)/(N-1)}$。</p>
+<p><strong>例题</strong></p>
+<p>某校有 $N=2000$ 名学生。随机抽取 $400$ 人，其中 $240$ 人支持推迟到校时间。估计全校支持率。</p>
+<li>样本比例：$\hat p = 240/400 = 0.60$。</li>
+<li>未校正的误差范围：$E = 1.96\sqrt{0.6\times0.4/400}\approx 0.048$。</li>
+<li>抽样比例为 $20\%>10\%$，需要校正：$E' = 0.048\times\sqrt{1600/1999}\approx 0.043$。</li>
+<p><strong>结论：</strong> 全校支持率的 95% 置信区间约为 $55.7\%$ 到 $64.3\%$。区间整体高于 $50\%$，因此有较充分的证据表明多数学生支持。</p>
+<p><strong>解题应用：设计一项调查</strong></p>
+<p><strong>问题：</strong> 同一所学校希望误差范围不超过 $3\%$，预计回复率为 $70\%$，应发出多少份问卷？</p>
+<p><strong>第一步：</strong> 事先不知道 $p$，取最保守值 $p=0.5$（此时 $p(1-p)$ 最大）：</p>
+$$n_0=\frac{1.96^2\times 0.25}{0.03^2}\approx 1067.1$$
+<p><strong>第二步：</strong> 针对有限总体进行修正：</p>
+$$n=\frac{n_0}{1+(n_0-1)/N}\approx 696.1$$
+<p>向上取整，需要 $697$ 份有效回答。</p>
+<p><strong>第三步：</strong> 考虑无回应：$697/0.7\approx 995.7$，故应随机发给 $996$ 人。</p>
+<p><strong>易错点：</strong> 多发问卷只能保证回收数量，不能消除<strong>无回应偏差</strong>。如果早起困难的学生更愿意填写，支持率就会被高估。同样，在社交媒体上让人自愿投票，即使收到上万份回答，也可能严重偏离总体。误差范围只反映随机抽样的波动，<strong>不包括</strong>抽样方法、问题措辞或无回应造成的系统偏差。因此评价一项调查时，应依次追问：抽的是谁？怎样抽的？谁没有回答？问题是否带有诱导性？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

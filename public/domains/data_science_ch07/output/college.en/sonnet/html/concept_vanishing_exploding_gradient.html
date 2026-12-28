@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vanishing Exploding Gradient | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="vanishing-exploding-gradient">Vanishing Exploding Gradient</h2>
+<p><strong>Definition.</strong> A recurrent neural network (RNN) updates a hidden state $h_t = \phi(W h_{t-1} + U x_t + b)$, reusing the same weights $W$ at every time step. Training by backpropagation through time applies the chain rule across those steps:</p>
+$$\frac{\partial L_T}{\partial h_k} = \frac{\partial L_T}{\partial h_T}\prod_{t=k+1}^{T} J_t, \qquad J_t = \text{diag}\big(\phi'(a_t)\big)\,W,$$
+<p>where $a_t$ is the input to $\phi$. The <strong>vanishing/exploding gradient problem</strong> is the tendency of this product to shrink toward zero or grow without bound as the gap $T-k$ increases.</p>
+<p><strong>Theorem.</strong> Suppose $|\phi'| \le \gamma$ and $\sigma_{\max}$ is the largest singular value of $W$. Then</p>
+$$\left\|\frac{\partial L_T}{\partial h_k}\right\| \le (\gamma\,\sigma_{\max})^{T-k}\left\|\frac{\partial L_T}{\partial h_T}\right\|.$$
+<p><em>Proof.</em> Norms are submultiplicative, so $\|J_t\| \le \|\text{diag}(\phi'(a_t))\|\,\|W\| \le \gamma\sigma_{\max}$. Multiply over the $T-k$ factors. $\blacksquare$</p>
+<p>Hence $\gamma\sigma_{\max}<1$ <em>guarantees</em> vanishing. The condition $\gamma\sigma_{\max}>1$ is necessary for exploding, but not sufficient.</p>
+<p><strong>Worked example.</strong> Take a scalar linear RNN, $h_t = w h_{t-1} + x_t$, so $\partial h_T/\partial h_k = w^{T-k}$. Over 50 steps:</p>
+<li>$w = 0.9$: $0.9^{50} \approx 0.0052$. Early inputs barely influence learning.</li>
+<li>$w = 1.1$: $1.1^{50} \approx 117$. Updates can overshoot wildly.</li>
+<p>A mere $\pm 0.1$ change around 1 separates these outcomes.</p>
+<p><strong>Problem-solving application.</strong> A $\tanh$ RNN ($\gamma = 1$) has $\sigma_{\max}=0.8$. How far back can a signal reach before its gradient is guaranteed to be below 1% of its starting size?</p>
+<p>Solve $0.8^n < 0.01$:</p>
+$$n > \frac{\ln 0.01}{\ln 0.8} \approx 20.6,$$
+<p>so by $n = 21$ steps the signal is below the threshold. A task linking words 40 steps apart will likely train poorly.</p>
+<p><strong>Choosing a remedy.</strong> Diagnose by logging gradient norms.</p>
+<li><strong>Exploding</strong> (spikes, <code>NaN</code> loss): clip the gradient. If $\|g\| > c$, set $g \leftarrow c\,g/\|g\|$. With $g=(30,40)$ and $c=5$, $\|g\|=50$, so the clipped gradient is $(3,4)$. Direction is preserved.</li>
+<li><strong>Vanishing</strong> (loss plateaus, long-range patterns missed): clipping cannot help. Use gated architectures (LSTM, GRU), whose additive state updates can carry gradients across many steps, or orthogonal initialization of $W$, which starts with all singular values equal to 1.</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

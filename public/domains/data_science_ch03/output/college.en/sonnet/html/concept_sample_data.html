@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="sample-data">Sample Data</h2>
-<p><strong>Definition.</strong> A <em>sample</em> is a finite collection of observations drawn from a population. Formally, let $\Omega$ be a probability space and $X : \Omega \to \mathbb{R}$ a random variable. A <em>sample of size $n$</em> is an ordered tuple $(x_1, x_2, \ldots, x_n)$ where each $x_i$ is an independent realisation of $X$. The corresponding <em>sample data</em> is the numerical record of these realisations, from which we estimate properties of the underlying population distribution $F_X$.</p>
-<p>The distinction between a population parameter and its sample-based estimate is fundamental. We write $\mu$ for the true (unknown) population mean and $\bar{x}$ for the <em>sample mean</em>, defined as</p>
-$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i.$$
-<p>The sample mean is the single most important summary of a dataset: it aggregates $n$ individual measurements into one number that acts as a stand-in for the unknown $\mu$. Subsequent sections will introduce additional estimators—sample variance, sample median—but each builds on the foundation established here.</p>
-<p><strong>Worked Example.</strong> Suppose a laboratory measures the boiling point of water (in °C) at high altitude five times, yielding the sample $\mathbf{x} = (99.1,\, 98.9,\, 99.3,\, 99.0,\, 99.2)$. Then</p>
-$$\bar{x} = \frac{99.1 + 98.9 + 99.3 + 99.0 + 99.2}{5} = \frac{495.5}{5} = 99.1 \,{}^{\circ}\text{C}.$$
-<p>The sample mean lies inside the observed range $(98.9, 99.3)$, as must always be the case, providing a useful sanity check for arithmetic.</p>
-<p><strong>Key Theorem (Law of Large Numbers).</strong> Let $(x_1, x_2, \ldots, x_n)$ be independent, identically distributed realisations of $X$ with finite mean $\mu$. Then</p>
-$$\bar{x} \xrightarrow{\,p\,} \mu \quad \text{as } n \to \infty,$$
-<p>where $\xrightarrow{p}$ denotes convergence in probability. In practical terms, increasing the sample size forces the sample mean arbitrarily close to the true population mean, justifying the use of $\bar{x}$ as an estimator of $\mu$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-data = [sp.Rational(991,10), sp.Rational(989,10),
-        sp.Rational(993,10), sp.Rational(990,10),
-        sp.Rational(992,10)]
-n = len(data)
-x_bar = sum(data) / n
-print("Sample mean:", x_bar)   # 991/10</code></pre>
-<p>Running this cell confirms $\bar{x} = 99.1$ using exact rational arithmetic, eliminating floating-point rounding errors that could obscure the pedagogical result.</p>
+<p><strong>Sample data</strong> are the outcomes or measurements collected from a subset of a population. A sample of size $n$ is written $x_1, x_2, \ldots, x_n$. A numerical summary of the sample is a <strong>statistic</strong>, used to estimate the corresponding population <strong>parameter</strong>, which is usually unknown.</p>
+<p>| Quantity | Sample statistic | Population parameter | |---|---|---| | Mean | $\bar{x} = \dfrac{1}{n}\sum_{i=1}^{n} x_i$ | $\mu$ | | Variance | $s^2 = \dfrac{1}{n-1}\sum_{i=1}^{n} (x_i - \bar{x})^2$ | $\sigma^2$ | | Proportion | $\hat{p} = \dfrac{\text{successes}}{n}$ | $p$ |</p>
+<p>The divisor in $s^2$ is $n-1$ because deviations are measured from $\bar{x}$, which was computed from the same data. The deviations must sum to zero, so only $n-1$ of them are free to vary. For independent observations, this correction makes $s^2$ an <strong>unbiased</strong> estimator: $E[s^2] = \sigma^2$.</p>
+<p>A statistic varies from sample to sample. A <strong>random</strong> sample lets us quantify that variation using probability. A biased selection method does not, and simply collecting more data will not remove the bias.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Five randomly chosen students report commute times of $12, 18, 25, 15, 30$ minutes.</p>
+<p><strong>Mean:</strong> $\bar{x} = 100/5 = 20$ minutes.</p>
+<p><strong>Variance:</strong> The deviations are $-8, -2, 5, -5, 10$. Their squares sum to $218$, so $s^2 = 218/4 = 54.5$.</p>
+<p><strong>Standard deviation:</strong> $s = \sqrt{54.5} \approx 7.38$ minutes.</p>
+<p>We estimate that the school's mean commute is about 20 minutes, although so small a sample leaves considerable uncertainty.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A random sample of 500 bulbs from a shipment of 10,000 contains 30 defective bulbs. Estimate the total number of defective bulbs.</p>
+<p><strong>Step 1: Compute the statistic.</strong> $\hat{p} = 30/500 = 0.06$, giving a point estimate of $0.06 \times 10{,}000 = 600$ bulbs.</p>
+<p><strong>Step 2: Check conditions.</strong> The sample is random, it is less than 10% of the population, and it has at least 10 successes (30) and 10 failures (470). A normal approximation is reasonable.</p>
+<p><strong>Step 3: Measure uncertainty.</strong> The standard error is</p>
+$$SE = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}} = \sqrt{\frac{(0.06)(0.94)}{500}} \approx 0.0106$$
+<p><strong>Step 4: Build a 95% confidence interval.</strong></p>
+$$0.06 \pm 1.96(0.0106) \approx (0.039,\ 0.081)$$
+<p><strong>Conclusion:</strong> The shipment plausibly contains between about 390 and 810 defective bulbs. If the inspector had checked only bulbs from the top box, this calculation would not be justified, because damage or manufacturing faults could differ between boxes.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

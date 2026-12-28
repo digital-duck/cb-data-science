@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Preprocessing | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="text-preprocessing-文本预处理">Text Preprocessing（文本预处理）</h2>
+<p><strong>定义。</strong> 文本预处理是把原始文本转换为规范词项序列的流水线，供后续模型使用。常见步骤有：</p>
+<li><strong>分词</strong>（tokenization）：把字符串切分为词元（token）。</li>
+<li><strong>小写化</strong>（lowercasing）：合并 “The” 与 “the”。</li>
+<li><strong>去停用词</strong>（stopword removal）：删去 “the”“is” 等信息量低的词。</li>
+<li><strong>词形还原</strong>（lemmatization）：依据词典和词性，把词还原为原形，如 “ran” → “run”。</li>
+<p>形式上，它是函数复合 $f = f_{\text{lem}} \circ f_{\text{stop}} \circ f_{\text{lower}} \circ f_{\text{tok}}$（从右向左执行）。其主要作用是缩小词表 $V$：词袋模型中每篇文档是一个 $|V|$ 维向量。</p>
+<pre class="mermaid">flowchart LR
+    A["原始文本"] --> B["分词"] --> C["小写化"] --> D["去停用词"] --> E["词形还原"] --> F["词项序列"]</pre>
+<p><em>图：典型的文本预处理流水线。</em></p>
+<p><strong>例题。</strong> 处理句子 “The cats are running, and a cat ran.”</p>
+<p>| 步骤 | 结果 | 词元数 | |---|---|---| | 分词（同时丢弃标点） | The, cats, are, running, and, a, cat, ran | 8 | | 小写化 | the, cats, are, running, and, a, cat, ran | 8 | | 去停用词 | cats, running, cat, ran | 4 | | 词形还原 | cat, run, cat, run | 4 |</p>
+<p>不同词项由 8 个降为 2 个，词频向量为 $(\text{cat}, \text{run}) = (2, 2)$。</p>
+<p><strong>解题应用。</strong> 任务：判断影评情感。输入 “This movie is not good.”，若直接套用含 “not” 的停用词表，会得到 <code>movie, good</code>，句意被反转。解决办法是从停用词表中保留否定词：</p>
+<pre><code>import re
+
+STOP = {"this", "is", "the", "a", "not", "no"}
+NEGATIONS = {"not", "no", "never"}
+LEMMA = {"movies": "movie"}  # 教学用的简化词典
+
+def preprocess(text):
+    tokens = re.findall(r"[a-z']+", text.lower())
+    kept = [t for t in tokens if t not in STOP - NEGATIONS]
+    return [LEMMA.get(t, t) for t in kept]
+
+print(preprocess("This movie is not good."))
+# ['movie', 'not', 'good']</code></pre>
+<p>该正则只适用于英文；中文词间没有空格，需要专门的分词工具（如 jieba）。</p>
+<p><strong>设计原则：</strong> 每一步都会丢失信息，应按任务取舍。例如，命名实体识别通常保留大小写（区分 “Apple” 公司与 “apple” 水果）；BERT 等预训练模型应使用其配套分词器，一般不再去停用词或做词形还原。</p>
+<p><strong>练习：</strong> 搜索查询 “To be or not to be” 若去停用词，会发生什么？（提示：几乎所有词都会被删除，因此这类短语检索应保留停用词。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relative Frequency Probability | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="relative-frequency-probability-相对频率概率">Relative Frequency Probability（相对频率概率）</h2>
+<h3 id="定义">定义</h3>
+<p>在相同条件下重复试验 $n$ 次，若事件 $A$ 发生了 $n_A$ 次，则 $A$ 的<strong>相对频率</strong>为</p>
+$$f_n(A)=\frac{n_A}{n},\qquad 0\le f_n(A)\le 1$$
+<p>相对频率方法用它来估计概率：$P(A)\approx f_n(A)$。它适用于结果未必等可能、但可以收集数据的情形。需要区分的是，$f_n(A)$ 随样本而变化，而 $P(A)=p$ 是一个固定的数。</p>
+<p><strong>定理（伯努利大数定律）</strong>：若各次试验相互独立，且每次 $A$ 发生的概率都是 $p$，则对任意 $\varepsilon>0$，</p>
+$$\lim_{n\to\infty}P\big(|f_n(A)-p|\ge\varepsilon\big)=0$$
+<p><strong>证明</strong>：$n_A$ 服从二项分布，故 $E[f_n]=p$，$\mathrm{Var}(f_n)=\dfrac{p(1-p)}{n}$。由切比雪夫不等式，</p>
+$$P\big(|f_n-p|\ge\varepsilon\big)\le\frac{p(1-p)}{n\varepsilon^2}\to 0\qquad\blacksquare$$
+<p>注意：该定律并不保证频率单调地逼近 $p$，也不意味着此前的偏差会被后续结果“补偿”。</p>
+<h3 id="例题">例题</h3>
+<p>质检员抽查 500 个灯泡，发现 15 个次品。估计次品概率。</p>
+$$P(\text{次品})\approx\frac{15}{500}=0.030$$
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：质检员又抽查了 1500 个灯泡，发现 33 个次品。(1) 更新估计值；(2) 评估误差；(3) 若希望误差不超过 $0.005$，需抽查多少个？</p>
+<p><strong>(1) 合并原始计数</strong>：</p>
+$$\hat p=\frac{15+33}{500+1500}=\frac{48}{2000}=0.024$$
+<p>不能直接平均两批的频率 $0.030$ 和 $0.022$（得 $0.026$），因为两批样本量不同。</p>
+<p><strong>(2) 误差范围</strong>：当样本独立且 $n\hat p$ 与 $n(1-\hat p)$ 都较大（通常至少为 10）时，可用正态近似得到 95% 置信区间：</p>
+$$\hat p\pm1.96\sqrt{\frac{\hat p(1-\hat p)}{n}}\approx0.024\pm0.0067$$
+<p>即约 $(0.017,\ 0.031)$。</p>
+<p><strong>(3) 所需样本量</strong>：以 $\hat p=0.024$ 作为规划值，要求</p>
+$$1.96\sqrt{\frac{0.024\times0.976}{n}}\le0.005$$
+<p>解得 $n\ge 3599.4$，因此总共至少需要 <strong>3600</strong> 个，即在现有 2000 个之外再抽查约 1600 个。</p>
+<p><strong>解题要点</strong>：误差与 $1/\sqrt{n}$ 成正比，所以在 $\hat p$ 相近时，误差减半需要约 4 倍样本。此外，增大样本量无法消除抽样偏差：如果只从同一条生产线取样，结果就未必能代表全厂。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

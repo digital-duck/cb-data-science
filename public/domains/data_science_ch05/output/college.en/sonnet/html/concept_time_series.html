@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -24,9 +26,14 @@ pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
 code{font-family:Menlo,Consolas,monospace;font-size:.87em}
 p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
-      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;
-      display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -36,11 +43,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="time-series">Time Series</h2>
-<p>A time series is a sequence of numerical measurements of the same variable, recorded at regular, ordered intervals — daily closing stock prices, monthly unemployment rates, hourly temperature readings. What distinguishes a time series from an ordinary list of numbers is that order matters: the value at time $t$ is understood to be related to the values that came before it. Formally, we write it as $x_1, x_2, \ldots, x_T$, where the subscript indexes time rather than an arbitrary label, and $T$ is the number of observations.</p>
-<p><strong>Worked example.</strong> Suppose a small bakery records weekly sales (in units) for eight weeks: 120, 135, 128, 150, 142, 160, 155, 170. Plotted against time, this sequence reveals two things a plain average would hide: an upward trend (sales are generally climbing) and short-term fluctuation (week-to-week ups and downs around that trend). A simple way to separate signal from noise is a moving average — replacing each point with the average of itself and its neighbors. A 3-week moving average centered on week 4, for instance, is $(128 + 150 + 142)/3 \approx 140$. Repeating this across the series smooths out the week-to-week bounce and makes the underlying trend easier to see.</p>
-<p><strong>Problem-solving application.</strong> Time series analysis is used whenever you need to forecast a future value, detect a change in pattern, or decide whether a fluctuation is "normal" or a genuine anomaly. The central question is always the same: how much of the movement in the data is trend, how much is a pattern that repeats at fixed intervals (seasonality, like higher retail sales every December), and how much is just random noise left over once both are accounted for? A data analyst forecasting next month's bakery sales would separate the trend and seasonal parts using tools like the moving average above, then look at how far the actual values deviate from that smoothed line — the size of those leftover deviations tells you how much confidence to place in the forecast. The same logic underlies far higher-stakes applications: epidemiologists tracking whether daily case counts are truly declining or just noisy, and central banks deciding whether an inflation uptick is a lasting trend or a temporary blip. In every case, the discipline is the same — don't react to a single data point; look at the ordered sequence, separate trend from noise, and only then draw a conclusion.</p>
+<p>A <strong>time series</strong> is a sequence of measurements of one variable, recorded at regularly spaced times and kept in time order. We write it as</p>
+$$y_1, y_2, \dots, y_n \quad (\text{or } \{y_t\}_{t=1}^{n}),$$
+<p>where $t$ indexes equally spaced instants (hours, months, years) and $y_t$ is the value recorded at instant $t$.</p>
+<p>Unlike an ordinary data set, order matters: shuffling the values destroys information, because neighboring observations are often related. Position also lets us ask questions such as "How does this value compare with the one just before it?" or "How does it compare with the value at the same point in the previous cycle?" Choosing which values to compare is often the key step in solving a time series problem.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A shop records sales over three "days" of three shifts each:</p>
+<p>| $t$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | |---|---|---|---|---|---|---|---|---|---| | $y_t$ | 8 | 15 | 10 | 14 | 21 | 16 | 20 | 27 | 22 |</p>
+<p>First compare neighboring shifts by computing $y_t - y_{t-1}$ for $t = 2, \dots, 9$:</p>
+$$7,\ -5,\ 4,\ 7,\ -5,\ 4,\ 7,\ -5.$$
+<p>Sales zigzag, but the changes repeat every three steps, matching the three shifts in a day.</p>
+<p>This suggests comparing each shift with the same shift on the previous day, $y_t - y_{t-3}$, for $t = 4, \dots, 9$:</p>
+$$6,\ 6,\ 6,\ 6,\ 6,\ 6.$$
+<p>The zigzag disappears from these comparisons: every shift sells 6 units more than it did one day earlier.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Forecast $y_{10}$ and $y_{13}$.</p>
+<p><strong>1. Identify the matching observations.</strong> Time $t=10$ is the first shift of the fourth day. Its counterparts are $t = 1, 4, 7$, with sales of $8, 14, 20$.</p>
+<p><strong>2. State the assumption.</strong> Suppose the day-to-day increase continues:</p>
+$$y_t = y_{t-3} + 6.$$
+<p><strong>3. Forecast one step ahead.</strong> A hat marks a forecast:</p>
+$$\hat{y}_{10} = y_7 + 6 = 20 + 6 = 26.$$
+<p><strong>4. Forecast further ahead.</strong> Time $t=13$ is the first shift of the fifth day. Since $y_{10}$ has not been observed, use its forecast:</p>
+$$\hat{y}_{13} = \hat{y}_{10} + 6 = 32.$$
+<p><strong>5. Judge the result.</strong> The rule fits all six available comparisons exactly, but this does not guarantee that it will keep holding. A holiday or a limit on stock could break the pattern. The forecast for $t=13$ also depends on an earlier forecast, so check each prediction against new data as they arrive.</p>
   </main>
-  <footer class="spl-credit"><span class="spl-credit__meta">Level: College &middot; Language: EN &middot; Model: sonnet</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

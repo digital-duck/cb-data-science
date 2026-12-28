@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z Score | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="z-score">Z Score</h2>
+<p><strong>定义。</strong> z 分数（标准分数）表示一个数据值 $x$ 距离均值有多少个标准差。总体数据用</p>
+$$z=\frac{x-\mu}{\sigma}$$
+<p>样本数据用</p>
+$$z=\frac{x-\bar{x}}{s}$$
+<p>$z>0$ 表示高于均值，$z<0$ 表示低于均值，$z=0$ 表示恰好等于均值。分子和分母单位相同，所以 $z$ 没有单位，可用来比较不同量纲、不同分布中数据的相对位置。</p>
+<p><strong>一个基本性质。</strong> 设数据 $x_1,\dots,x_n$ 的均值为 $\mu$，标准差为 $\sigma>0$。将每个值标准化为 $z_i=(x_i-\mu)/\sigma$，则 $z_i$ 的均值为 0，标准差为 1。</p>
+<p><em>证明：</em></p>
+$$\bar z=\frac{1}{n\sigma}\sum(x_i-\mu)=0,\qquad \sigma_z^2=\frac1n\sum z_i^2=\frac{1}{\sigma^2}\cdot\frac1n\sum(x_i-\mu)^2=1$$
+<p>注意：标准化只平移和缩放数据，<strong>不改变分布形状</strong>。偏态数据标准化后仍是偏态的。</p>
+<p><strong>例题。</strong> 小林数学考了 82 分，班级均值 70，标准差 8；英语考了 85 分，均值 78，标准差 10。哪一科的相对表现更好？</p>
+$$z_{\text{数}}=\frac{82-70}{8}=1.5,\qquad z_{\text{英}}=\frac{85-78}{10}=0.7$$
+<p>英语的原始分更高，但数学高出均值 1.5 个标准差，相对位置更好。</p>
+<p><strong>解题应用。</strong> 某工厂零件长度近似服从正态分布，$\mu=50$ mm，$\sigma=0.2$ mm。规定 $|z|>2$ 的零件需要复检。</p>
+<p><em>问题 1：长度 49.5 mm 的零件要复检吗？</em></p>
+$$z=\frac{49.5-50}{0.2}=-2.5$$
+<p>因为 $|-2.5|>2$，需要复检。</p>
+<p><em>问题 2：合格范围是多少？</em> 由 $x=\mu+z\sigma$ 反解，得 $50\pm 2(0.2)$，即 $[49.6,\ 50.4]$ mm。</p>
+<p><em>问题 3：预计多大比例的零件需要复检？</em> 由正态分布的经验法则，约 95% 的数据满足 $|z|\le 2$，因此约 5% 需要复检。此结论依赖正态性假设，不能直接套用于任意分布。</p>
+<p><strong>解题要点：</strong> 先确认使用总体参数还是样本统计量；比较时看 $z$ 的正负与大小，并结合情境判断“大”是否代表“好”（例如赛跑用时，$z$ 越小越好）；只有分布近似正态时，才能用正态表把 $z$ 转换为百分位。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

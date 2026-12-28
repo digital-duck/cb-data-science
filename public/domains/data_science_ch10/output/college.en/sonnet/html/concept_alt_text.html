@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alt Text | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="alt-text">Alt Text</h2>
+<p><strong>Alt text</strong> (alternative text) is a brief written substitute for an image. Screen readers speak it aloud, braille displays render it, and browsers typically show it when an image fails to load. In HTML it lives in the <code>alt</code> attribute of an <code>img</code> element. It can also be stored inside the image file as metadata (the IPTC standard has an <em>Alt Text (Accessibility)</em> field), although software must be designed to read that field and use it.</p>
+<p>Good alt text conveys the image's <strong>purpose in context</strong>, not every visible detail. The same photo of a dog might need "Golden retriever catching a frisbee" in a pet blog but "Adopt Biscuit" if it is a button linking to an adoption form.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A biology page shows a line graph of bacterial growth.</p>
+<pre><code>&lt;!-- Weak: names the file, says nothing --&gt;
+&lt;img src="fig3.png" alt="fig3.png"&gt;
+
+&lt;!-- Weak: identifies the topic but omits the finding --&gt;
+&lt;img src="fig3.png" alt="Graph of bacteria"&gt;
+
+&lt;!-- Strong: gives the type, variables, and trend --&gt;
+&lt;img src="fig3.png" alt="Line graph of bacterial count over
+  12 hours: slow growth until hour 3, rapid exponential growth
+  until hour 8, then a plateau."&gt;</code></pre>
+<p>The strong version lets a reader who cannot see the graph reach the same conclusion as a sighted reader. If students must analyze individual data points, also provide a data table or longer description near the figure.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>To write alt text, ask these questions in order:</p>
+<li><strong>Is the image purely decorative?</strong> Use an empty attribute, <code>alt=""</code>, so screen readers skip it. Omitting the attribute is different: some screen readers then announce the filename.</li>
+<li><strong>Does it act as a link or button?</strong> Describe the action or destination.</li>
+<li><strong>Does it contain important text?</strong> Include that text.</li>
+<li><strong>Does it carry information?</strong> State the takeaway the surrounding text does not already give.</li>
+<p><strong>Try it.</strong> A school website has (a) a swirly divider line, (b) a magnifying-glass icon that runs a search, and (c) a poster reading "Science Fair, May 4, Gym."</p>
+<p><strong>Solution.</strong> (a) <code>alt=""</code>, since it adds no information. (b) <code>alt="Search"</code>, naming the function rather than the shape. (c) <code>alt="Science Fair, May 4, Gym"</code>, because the words are the content.</p>
+<p>A useful final test is to replace each image with its alt text and read the page aloud. If meaning is lost or repeated, revise. This matters beyond courtesy: the Web Content Accessibility Guidelines (WCAG) require text alternatives for non-text content at Level A, their most basic conformance level.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

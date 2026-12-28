@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="natural-language-processing">Natural Language Processing</h2>
-<p><strong>Definition.</strong> Natural language processing (NLP) is the subfield of computer science and linguistics concerned with enabling computational systems to analyze, understand, and generate human language. Formally, let $\Sigma^<em>$ denote the set of all finite strings over a vocabulary $\Sigma$. An NLP system defines a mapping $f: \Sigma^</em> \to \mathcal{Y}$, where the output space $\mathcal{Y}$ depends on the task — sentiment labels, parse trees, translated sentences, or probability distributions over continuations. The central challenge arises because natural language is ambiguous, context-dependent, and governed by implicit statistical regularities rather than strict formal grammars.</p>
-<p><strong>Worked Example.</strong> Consider sentiment classification. Given the sentence $s = \texttt{"The proof was not trivial, yet elegant"}$, a bag-of-words model represents $s$ as a vector $\mathbf{x} \in \mathbb{R}^{|\Sigma|}$ where $x_i$ counts occurrences of the $i$-th word. A logistic classifier then outputs</p>
-$$\hat{y} = \sigma\!\left(\mathbf{w}^\top \mathbf{x} + b\right), \qquad \sigma(z) = \frac{1}{1 + e^{-z}},$$
-<p>predicting positive sentiment when $\hat{y} > 0.5$. The word "not" and "elegant" receive learned weights $w_{\text{not}} < 0$ and $w_{\text{elegant}} > 0$; their net contribution determines the output. This simple model ignores word order, which motivates richer representations.</p>
-<p><strong>Key Theorem (Zipf's Law).</strong> For a large natural language corpus, if words are ranked by frequency $r = 1, 2, 3, \ldots$, then the frequency $f(r)$ of the $r$-th most common word satisfies</p>
-$$f(r) \propto \frac{1}{r^{\alpha}}, \qquad \alpha \approx 1.$$
-<p>This power-law distribution implies that a small core vocabulary accounts for the majority of tokens, while a long tail of rare words dominates the lexicon by count. Consequence: fixed-size embedding tables truncated at rank $K$ capture most corpus mass, but rare technical or proper-noun terms require special handling (subword tokenization, byte-pair encoding).</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Function, summation, oo, S
-import collections, re
-
-text = "to be or not to be that is the question"
-tokens = text.split()
-freq = collections.Counter(tokens)
-ranked = sorted(freq.values(), reverse=True)
-
-# Verify Zipf: plot rank * frequency (should be ~constant)
-zipf_products = [(r + 1) * f for r, f in enumerate(ranked)]
-print("rank × freq:", zipf_products)</code></pre>
-<p>Run this cell on any large text file to observe how the product $r \cdot f(r)$ stabilizes — empirical confirmation of Zipf's Law in fewer than ten lines.</p>
+<p><strong>Definition.</strong> <em>Natural language processing</em> (NLP) is the area of AI concerned with recognizing written or spoken human language and generating new language. Since computers operate on numbers, NLP systems turn text into units called <em>tokens</em> and then model which token sequences are likely.</p>
+<p>A <em>language model</em> assigns a probability to a sentence $w_1, \dots, w_n$. The chain rule of probability gives an exact factorization:</p>
+$$P(w_1,\dots,w_n)=\prod_{i=1}^{n} P(w_i \mid w_1,\dots,w_{i-1})$$
+<p>Long histories rarely repeat, so their probabilities are hard to estimate. A <strong>bigram model</strong> approximates each factor using only the previous word, $P(w_i \mid w_{i-1})$, estimated from counts $C$:</p>
+$$\hat P(w_i \mid w_{i-1}) = \frac{C(w_{i-1}\,w_i)}{C(w_{i-1})}$$
+<p><strong>Worked example.</strong> Train on three sentences, where <code>&lt;s&gt;</code> and <code>&lt;/s&gt;</code> mark the start and end:</p>
+<li><code>&lt;s&gt; I like tea &lt;/s&gt;</code></li>
+<li><code>&lt;s&gt; I like math &lt;/s&gt;</code></li>
+<li><code>&lt;s&gt; you like tea &lt;/s&gt;</code></li>
+<p>To score "I like tea," multiply the bigram estimates:</p>
+$$P = \underbrace{\tfrac{2}{3}}_{I \mid \langle s\rangle}\cdot\underbrace{\tfrac{2}{2}}_{like \mid I}\cdot\underbrace{\tfrac{2}{3}}_{tea \mid like}\cdot\underbrace{\tfrac{2}{2}}_{\langle/s\rangle \mid tea}=\frac{4}{9}$$
+<p>The same table can <em>generate</em> language: start at <code>&lt;s&gt;</code>, sample a next word according to its probability, and repeat until <code>&lt;/s&gt;</code>.</p>
+<p><strong>Problem-solving application.</strong> A speech recognizer hears audio that could be "you like math" or "you like match." The model should help choose, but "you like math" never appears in training. Can it still be scored?</p>
+<p>It can, because both bigrams "you like" and "like math" were observed:</p>
+$$P=\tfrac{1}{3}\cdot 1\cdot\tfrac{1}{3}\cdot 1=\tfrac{1}{9}$$
+<p>"Match" was never seen, so its count, and therefore the whole product, is zero. Zeros are risky: a valid but unseen phrase would be rejected outright. <strong>Add-one (Laplace) smoothing</strong> fixes this:</p>
+$$\hat P(w_i\mid w_{i-1})=\frac{C(w_{i-1}w_i)+1}{C(w_{i-1})+V}$$
+<p>Here $V$ counts the possible next words. Our vocabulary {I, you, like, tea, math, <code>&lt;/s&gt;</code>}, plus "match," gives $V=7$. Then $\hat P(\text{math}\mid\text{like}) = \frac{2}{10}$, while $\hat P(\text{match}\mid\text{like}) = \frac{1}{10}$. "Math" is favored, yet "match" remains possible. A real recognizer would combine these language scores with acoustic evidence.</p>
+<p>Modern neural models condition on far longer contexts, but their central task is often the same: estimate the probability of the next token.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

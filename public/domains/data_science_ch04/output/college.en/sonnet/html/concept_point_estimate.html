@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,23 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="point-estimate">Point Estimate</h2>
-<p><strong>Definition.</strong> Let $X_1, X_2, \ldots, X_n$ be a random sample drawn from a population with an unknown parameter $\theta$. A <em>point estimate</em> of $\theta$ is a single numerical value $\hat{\theta}$ computed from the sample data. Formally, $\hat{\theta} = g(X_1, \ldots, X_n)$ for some function $g$, called an <em>estimator</em>. The distinction matters: the estimator is a random variable (a rule), while the point estimate is the specific number produced once the data are observed.</p>
-<p>Two fundamental criteria govern estimator quality. An estimator is <em>unbiased</em> if $\mathbb{E}[\hat{\theta}] = \theta$ for all admissible $\theta$, meaning it neither systematically overshoots nor undershoots the true value. Its <em>mean squared error</em> (MSE) decomposes as</p>
-$$\mathrm{MSE}(\hat{\theta}) = \mathrm{Var}(\hat{\theta}) + \bigl(\mathrm{Bias}(\hat{\theta})\bigr)^2,$$
-<p>revealing that low variance and low bias jointly determine accuracy.</p>
-<p><strong>Worked example.</strong> Suppose a quality engineer measures the lifetimes (in hours) of $n = 5$ light bulbs:</p>
-$$\{1020,\; 980,\; 1005,\; 1015,\; 990\}.$$
-<p>The unknown parameter is the population mean $\mu$. The sample mean</p>
-$$\hat{\mu} = \bar{X} = \frac{1020 + 980 + 1005 + 1015 + 990}{5} = \frac{5010}{5} = 1002 \text{ hours}$$
-<p>is a point estimate of $\mu$. Similarly, the sample variance $s^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2 = 262.5$ is a point estimate of the population variance $\sigma^2$.</p>
-<p><strong>Theorem (Unbiasedness of $\bar{X}$).</strong> If $X_1, \ldots, X_n$ are i.i.d. with mean $\mu$, then $\mathbb{E}[\bar{X}] = \mu$.</p>
-<p><em>Proof sketch.</em> By linearity of expectation, $\mathbb{E}[\bar{X}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = \frac{1}{n} \cdot n\mu = \mu$. $\square$</p>
-<p>The divisor $n-1$ in $s^2$ (Bessel's correction) similarly ensures $\mathbb{E}[s^2] = \sigma^2$.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>import sympy as sp
-
-data = [1020, 980, 1005, 1015, 990]
-n = len(data)
-x_bar = sp.Rational(sum(data), n)
-s_sq  = sum((sp.Rational(x) - x_bar)**2 for x in data) / (n - 1)
-print(f"Point estimate of mu:    {x_bar}")
-print(f"Point estimate of sigma^2: {s_sq}")</code></pre>
-<p>Running this cell confirms $\hat{\mu} = 1002$ and $\hat{\sigma}^2 = \tfrac{525}{2} = 262.5$, matching the hand calculation and illustrating how symbolic arithmetic avoids floating-point rounding errors in pedagogical settings.</p>
+<p><strong>Definition.</strong> A <strong>parameter</strong> is a fixed, usually unknown number describing a population, such as its mean $\mu$, proportion $p$, or variance $\sigma^2$. A <strong>point estimator</strong> $\hat{\theta}$ is a rule (a statistic) that turns a random sample $X_1,\dots,X_n$ into a guess for a parameter $\theta$. A <strong>point estimate</strong> is the single number that rule produces from the observed data. For example, $\bar{X}=\frac{1}{n}\sum X_i$ is an estimator of $\mu$, while $\bar{x}=12.3$ is an estimate.</p>
+<p>Because samples vary, estimators are random variables, and we judge them by their sampling distributions. The <strong>bias</strong> is $E[\hat\theta]-\theta$, and the <strong>mean squared error</strong> measures total expected error:</p>
+$$\text{MSE}(\hat\theta)=E\big[(\hat\theta-\theta)^2\big]=\text{Var}(\hat\theta)+\text{Bias}(\hat\theta)^2$$
+<p>The identity follows by writing $\hat\theta-\theta=(\hat\theta-E[\hat\theta])+(E[\hat\theta]-\theta)$ and squaring. The cross term has expectation zero.</p>
+<p><strong>Worked example.</strong> A random sample of five batteries lasts $8, 10, 9, 12, 11$ hours.</p>
+<li>Mean: $\bar{x}=50/5=10$ hours estimates $\mu$.</li>
+<li>Variance: the squared deviations are $4, 0, 1, 4, 1$, so $s^2=10/(5-1)=2.5$ estimates $\sigma^2$. Dividing by $n-1$ makes $S^2$ unbiased. Dividing by $n$ would give $2.0$, and that rule underestimates $\sigma^2$ on average.</li>
+<li>Proportion: three of the five last at least 10 hours, so $\hat p=0.6$ estimates the population proportion.</li>
+<p><strong>Problem-solving application.</strong> To choose between estimators, compare their MSEs. Suppose $X_1, X_2$ are independent, each with mean $\mu$ and variance $\sigma^2$. Consider</p>
+$$T_1=\tfrac{1}{2}X_1+\tfrac{1}{2}X_2,\qquad T_2=\tfrac{1}{4}X_1+\tfrac{3}{4}X_2.$$
+<li><strong>Check bias.</strong> In both, the weights sum to 1, so $E[T_1]=E[T_2]=\mu$.</li>
+<li><strong>Compare variances.</strong> Independence gives $\text{Var}(T_1)=(\tfrac14+\tfrac14)\sigma^2=0.5\sigma^2$ and $\text{Var}(T_2)=(\tfrac1{16}+\tfrac9{16})\sigma^2=0.625\sigma^2$.</li>
+<li><strong>Conclude.</strong> $T_1$ is better, since it has the same (zero) bias and smaller variance.</li>
+<p><strong>Your turn:</strong> Is $T_3=0.9\bar{X}$ ever better than $\bar{X}$? Its MSE is $0.81\sigma^2/n+0.01\mu^2$, so it wins when $\mu^2<19\sigma^2/n$. A biased estimator can beat an unbiased one, but here the advantage depends on the unknown $\mu$.</p>
+<p>A point estimate alone says nothing about its uncertainty. Report it with a <strong>standard error</strong>, such as $s/\sqrt{n}=\sqrt{2.5/5}\approx 0.71$ hours for the battery mean, or extend it to a confidence interval.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

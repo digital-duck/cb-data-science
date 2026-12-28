@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,29 +43,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="transparency">Transparency</h2>
-<p><strong>Definition.</strong> A computational model $f: \mathcal{X} \to \mathcal{Y}$ is said to be <em>transparent</em> if there exists a human-interpretable representation $\phi$ such that, for every input $x \in \mathcal{X}$, one can reconstruct the full chain of reasoning $f(x) = \phi(x)$ without appealing to opaque intermediate states. Formally, let $S = \{s_1, s_2, \ldots, s_k\}$ denote the sequence of intermediate symbolic steps produced during computation. Transparency requires that each $s_i$ is expressible in a domain language $\mathcal{L}$ legible to a domain expert, and that $f(x) = s_k \circ s_{k-1} \circ \cdots \circ s_1(x)$.</p>
-<p>This contrasts with <em>black-box</em> models, where the mapping from input to output passes through latent representations (e.g., neural network weight matrices) that carry no intrinsic semantic interpretation.</p>
-<p><strong>Worked Example.</strong> Suppose $f$ computes the roots of a quadratic $ax^2 + bx + c = 0$. A transparent implementation records the following steps:</p>
-$$s_1: \Delta = b^2 - 4ac, \qquad s_2: x_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a}.$$
-<p>For $a=1, b=-5, c=6$, we obtain $s_1: \Delta = 25 - 24 = 1$ and $s_2: x = \{2, 3\}$. Every intermediate quantity is a named, inspectable symbol. A reviewer can audit each step independently, verify correctness, and localise any error to a specific $s_i$.</p>
-<p><strong>Key Theorem (Symbolic Auditability).</strong> Let $\mathcal{F}$ be a class of functions computable by a directed acyclic graph (DAG) of primitive symbolic operations drawn from $\mathcal{L}$. Then every $f \in \mathcal{F}$ is transparent: there exists a topological ordering of the DAG nodes that constitutes an auditable proof trace of $f(x)$ for any $x$.</p>
-<p><em>Proof sketch.</em> By definition of a DAG, no cycles exist; hence a topological sort terminates in $O(|V|+|E|)$ time. Each node in the ordering corresponds to exactly one primitive operation in $\mathcal{L}$, yielding a finite, ordered chain $s_1, \ldots, s_k$ with $s_k = f(x)$. $\square$</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
+<p><strong>Transparency</strong> means being open and honest about how data is collected, stored, and used, so that people can understand what happens to their information and make informed choices. Publishing a long privacy policy is not enough. A transparent disclosure is <strong>accurate</strong> (it matches what the system actually does), <strong>accessible</strong> (it appears when and where it matters), and <strong>understandable</strong> (a typical user can follow it).</p>
+<p>A useful test is to ask five questions of any data practice:</p>
+<li><strong>What</strong> is collected?</li>
+<li><strong>Why</strong> is it needed?</li>
+<li><strong>Where</strong> is it stored, and for how long?</li>
+<li><strong>Who</strong> can access it?</li>
+<li><strong>What choices</strong> does the user have?</li>
+<p>Laws such as the European Union's General Data Protection Regulation (GDPR) require organizations to disclose information along these lines.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A school club builds a study app whose sign-up screen says: <em>"We collect some data to improve your experience."</em> In fact, the app records names, email addresses, quiz scores, and location, and shares scores with a tutoring company.</p>
+<p>The statement fails all five questions. It hides the sensitive items (location and scores), gives no specific purpose, and never mentions the outside company. A transparent version reads:</p>
+<p>> "We store your name, email, and quiz scores to track your progress. Data is kept on our cloud server until one year after your last login. Club officers can see it. If you opt in, we send your scores to a tutoring company so it can suggest lessons. You can delete your account at any time."</p>
+<p>Writing this exposes a design problem: none of the stated purposes requires location. The honest fix is to stop collecting it, not just to disclose it.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>To audit a system, compare what it <strong>says</strong> with what it <strong>does</strong>. Suppose the revised app's database contains these fields:</p>
+<pre><code>disclosed = {"name", "email", "quiz_score"}
+collected = {"name", "email", "quiz_score", "ip_address", "last_login"}
 
-a, b, c, x = sp.symbols('a b c x')
-discriminant = b**2 - 4*a*c
-roots = sp.solve(a*x**2 + b*x + c, x)
-
-# Inspect each symbolic step
-print("Discriminant:", discriminant)
-print("Roots (symbolic):", roots)
-
-# Evaluate at a=1, b=-5, c=6
-print("Roots (numeric):", [r.subs({a:1, b:-5, c:6}) for r in roots])</code></pre>
-<p>Running this cell exposes $\Delta$ and each root as inspectable SymPy objects, demonstrating that every computational step remains accessible and verifiable — the operational definition of transparency in symbolic systems.</p>
+print(sorted(collected - disclosed))  # ['ip_address', 'last_login']</code></pre>
+<p>The set difference reveals two undisclosed fields. For each one, decide:</p>
+<li><strong>Is it necessary?</strong> <code>last_login</code> is needed to enforce the one-year deletion rule, so disclose it and state that purpose.</li>
+<li><strong>If not, can it be removed?</strong> If <code>ip_address</code> serves no purpose, stop logging it and delete existing records. If it is used for security, say so and specify how long it is kept.</li>
+<p>Passing this check does not prove the app is transparent. The code compares only field names, so you must still verify retention periods, access permissions, and data sharing. For example, if the server never actually deletes inactive accounts, the disclosure is false, however clearly it is written.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

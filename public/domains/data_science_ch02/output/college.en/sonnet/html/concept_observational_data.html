@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observational Data | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="observational-data">Observational Data</h2>
+<p><strong>Observational data</strong> are measurements recorded by watching or logging what happens, without the researcher assigning any treatment or condition. Each subject's exposure $X$ arises on its own, and we record it alongside the outcome $Y$.</p>
+<p>The central limitation is that an association between $X$ and $Y$ need not reflect causation. A <strong>confounder</strong> $Z$, which influences both, can create or distort it. We observe $P(Y \mid X=x)$, but the causal question asks for $P(Y \mid do(X=x))$: the outcome distribution if we <em>forced</em> $X=x$. If $Z$ is a set of variables that blocks every non-causal "back-door" path from $X$ to $Y$, contains no consequences of $X$, and every level of $X$ occurs within every level of $Z$, then</p>
+$$P(Y \mid do(X=x)) = \sum_z P(Y \mid X=x, Z=z)\,P(Z=z).$$
+<p>This <strong>back-door adjustment</strong> compares like with like within each level of $Z$, then averages over the whole population.</p>
+<pre class="mermaid">graph TD
+    Z["Z: Illness severity"] --> X["X: Treatment chosen"]
+    Z --> Y["Y: Recovery"]
+    X --> Y</pre>
+<p><em>Severity affects both which treatment patients receive and whether they recover, confounding the comparison.</em></p>
+<h3 id="worked-example">Worked example</h3>
+<p>A hospital reviews 800 patient records:</p>
+<p>| Severity | Drug: recovered / total | No drug: recovered / total | |---|---|---| | Mild | 90 / 100 (90%) | 240 / 300 (80%) | | Severe | 150 / 300 (50%) | 40 / 100 (40%) | | <strong>All</strong> | 240 / 400 (60%) | 280 / 400 (70%) |</p>
+<p>Overall, the drug appears harmful (60% vs. 70%), yet it does better in <em>both</em> severity groups. This reversal is <strong>Simpson's paradox</strong>: severe cases were more likely to get the drug.</p>
+<p>Each severity level contains 400 of the 800 patients, so $P(Z=z)=0.5$. Adjusting gives</p>
+$$\text{Drug: } 0.5(0.90)+0.5(0.50)=0.70$$
+$$\text{No drug: } 0.5(0.80)+0.5(0.40)=0.60$$
+<p>The adjusted effect is $+10$ percentage points.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Students who use tutoring score lower on average than those who don't. Should the school cancel tutoring?</p>
+<p><strong>Strategy:</strong></p>
+<li><strong>Identify confounders.</strong> Prior achievement likely affects both tutoring enrollment and exam scores.</li>
+<li><strong>Stratify.</strong> Compare tutored and untutored students with similar prior grades.</li>
+<li><strong>Adjust.</strong> Weight each stratum's difference by its share of all students.</li>
+<li><strong>State assumptions.</strong> Unmeasured factors, such as motivation, may still bias the result.</li>
+<p>The raw gap alone cannot justify cancellation. If feasible, randomly offering tutoring would provide stronger evidence, because chance rather than student characteristics would determine who receives the offer.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

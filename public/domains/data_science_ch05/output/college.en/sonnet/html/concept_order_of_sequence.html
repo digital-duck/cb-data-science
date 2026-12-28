@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Of Sequence | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="order-of-sequence">Order Of Sequence</h2>
+<p>A sequence satisfies a <strong>linear recurrence of order $p$</strong> if every term after the first $p$ is a fixed weighted sum of the previous $p$ terms:</p>
+$$a_n = c_1a_{n-1} + c_2a_{n-2} + \dots + c_pa_{n-p}, \qquad c_p \neq 0.$$
+<p>The <strong>order of the sequence</strong> is the smallest $p$ for which such a recurrence holds. It tells you how far back you must look to produce the next term. Once you know the coefficients, $p$ starting values determine the entire sequence.</p>
+<p>To find the order from data, try $p = 1$, then $p = 2$, and so on. Use early terms to solve for the coefficients, then test them on later terms.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A damped oscillating signal reads $8, 6, 2, -1, -2$. Find its order and predict the next value, assuming the readings are exact and follow a linear recurrence.</p>
+<p><strong>Try order 1:</strong> $a_n = c_1a_{n-1}$ requires a constant ratio. Since $6/8 \neq 2/6$, this fails.</p>
+<p><strong>Try order 2:</strong> $a_n = c_1a_{n-1} + c_2a_{n-2}$. The third and fourth readings give</p>
+$$2 = 6c_1 + 8c_2, \qquad -1 = 2c_1 + 6c_2.$$
+<p>Solving, $c_1 = 1$ and $c_2 = -0.5$.</p>
+<p><strong>Validate</strong> on the reading not used in fitting: $a_5 = -1 - 0.5(2) = -2$, which matches. The data therefore support order $2$.</p>
+<p><strong>Forecast:</strong> $a_6 = -2 - 0.5(-1) = -1.5$.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>A staffing model predicts $a_n = 2n^2 + n + 1$ requests in week $n$, giving $4, 11, 22, 37, 56, \dots$ Can software generate this forecast using only the previous two weeks?</p>
+<p><strong>Order 1</strong> fails because $11/4 \neq 22/11$.</p>
+<p><strong>Order 2</strong> would require</p>
+$$22 = 11c_1 + 4c_2, \qquad 37 = 22c_1 + 11c_2.$$
+<p>These give $c_1 = 94/33$ and $c_2 = -7/3$. They predict a fifth term of about $54.06$ instead of $56$, so order 2 also fails.</p>
+<p><strong>Order 3</strong> works with</p>
+$$a_n = 3a_{n-1} - 3a_{n-2} + a_{n-3}.$$
+<p>Substituting $2n^2 + n + 1$ into the right side simplifies to the same expression at $n$, so the rule holds for every $n \geq 4$, not just the listed terms.</p>
+<p>The software therefore needs <strong>three</strong> previous weeks. Notice that the highest power in the formula is $2$, but the order of the sequence is $3$: the exponent in a formula and the order of a recurrence measure different things.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

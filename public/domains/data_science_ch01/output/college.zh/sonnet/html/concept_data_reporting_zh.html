@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Reporting | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-reporting">Data Reporting</h2>
+<p><strong>数据报告</strong>（data reporting）是把数据分析得到的结论，以准确、清晰、便于决策的方式呈现给读者。一份合格的报告应回答四个问题：</p>
+<li><strong>结论是什么？</strong> 先写主要发现，再给细节。</li>
+<li><strong>依据是什么？</strong> 说明样本量 $n$、单位、数据来源和时间范围。</li>
+<li><strong>有多确定？</strong> 同时报告中心值与离散程度或不确定性。</li>
+<li><strong>用什么形式？</strong> 精确数值用表格，类别比较用条形图，时间趋势用折线图，分布用直方图或箱线图。</li>
+<h3 id="例题-该报告平均数还是中位数">例题：该报告平均数还是中位数？</h3>
+<p>7 名学生的通勤时间（分钟）为：12, 14, 15, 15, 16, 18, 50。</p>
+<p><strong>第一步：计算中心值。</strong> 平均数为</p>
+$$\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i=\frac{140}{7}=20$$
+<p>中位数是排序后的第 4 个值，即 15。</p>
+<p><strong>第二步：检查异常值。</strong> 下四分位数 $Q_1=14$，上四分位数 $Q_3=18$，四分位距 $\mathrm{IQR}=Q_3-Q_1=4$。由于 $50>Q_3+1.5\,\mathrm{IQR}=24$，50 是潜在异常值。</p>
+<p><strong>第三步：撰写报告。</strong>“通勤时间中位数为 15 分钟（IQR：14–18 分钟，$n=7$）；另有一名学生需 50 分钟。”</p>
+<p>只写“平均 20 分钟”会误导读者，因为 7 人中有 6 人用时不足 20 分钟。异常值应当说明，不能悄悄删除。</p>
+<h3 id="解题应用-新网页真的更好吗">解题应用：新网页真的更好吗？</h3>
+<p>旧版网页的 1000 名访客中有 40 人注册，新版的另外 1000 名访客中有 50 人注册。假设访客是随机分组的。</p>
+<p>注册率分别为 $\hat p_1=4.0\%$ 和 $\hat p_2=5.0\%$，提高了 <strong>1 个百分点</strong>，相对提升 25%。只宣传“提升 25%”会夸大读者的印象，因此两种数值及基准都应给出。</p>
+<p>再估计不确定性。两比例之差的近似 95% 置信区间为</p>
+$$(\hat p_2-\hat p_1)\pm 1.96\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_2(1-\hat p_2)}{n_2}}$$
+<p>代入数据，得 $1.0\pm1.8$ 个百分点，即约 $[-0.8,\ 2.8]$ 个百分点。</p>
+<p><strong>推荐表述：</strong>“新版注册率为 5.0%，旧版为 4.0%（每组 $n=1000$）；差值的 95% 置信区间为 −0.8 至 2.8 个百分点。现有数据不足以确认新版更好，建议扩大样本后再评估。”</p>
+<p>区间包含 0 并不证明两版效果相同，只说明目前的证据还不能排除“没有差异”。</p>
+<p><strong>练习：</strong> 若两组注册率不变，但每组增至 10000 人，请重新计算区间并改写结论。（提示：标准误与 $1/\sqrt{n}$ 成正比。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -24,9 +26,14 @@ pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
 code{font-family:Menlo,Consolas,monospace;font-size:.87em}
 p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
-      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;
-      display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -36,16 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="seasonal-component">Seasonal Component</h2>
-<p>The seasonal component is the part of a time series that repeats at fixed, known intervals tied to the calendar: retail sales spiking every December, electricity demand rising every summer afternoon, or airline bookings peaking every July. Unlike the trend, which reflects a long-run direction, or a business cycle, which has no fixed length, seasonality is defined by its predictable periodicity — it returns at the same phase of the same cycle every time.</p>
-<p><strong>Definition.</strong> In an additive decomposition, a time series $y_t$ is modeled as</p>
-$$y_t = T_t + S_t + R_t$$
-<p>where $T_t$ is the trend, $S_t$ is the seasonal component, and $R_t$ is the residual (irregular) component. The defining property of $S_t$ is periodicity: for a season length $m$ (e.g., $m = 12$ for monthly data with yearly seasonality),</p>
-$$S_t = S_{t+m}$$
-<p>and the seasonal effects for a full cycle sum to approximately zero, $\sum_{i=1}^{m} S_i \approx 0$, so that seasonality shifts values up or down around the trend without adding a net long-run drift. When the seasonal swings grow proportionally with the level of the series (e.g., holiday sales spikes get bigger as a store grows), a multiplicative model $y_t = T_t \times S_t \times R_t$ is more appropriate, with seasonal factors averaging to 1 rather than 0.</p>
-<p><strong>Worked example.</strong> Suppose a coffee shop's monthly revenue is trending upward by \$200/month, but July revenue is reliably \$800 above trend (iced drinks) and January is \$600 below trend (post-holiday slump). If July's trend value is \$5,000, actual July revenue is predicted at \$5,800; if January's trend value is \$5,200, actual January revenue is predicted at \$4,600. The seasonal component is what separates "July was a strong month" from "July is <em>always</em> strong" — a distinction critical for not overreacting to expected fluctuations.</p>
-<p><strong>Application.</strong> Estimating $S_t$ typically involves computing a moving average to isolate $T_t$, subtracting it from $y_t$ to get $S_t + R_t$, then averaging those detrended values by season (all Julys together, all Januaries together) to cancel out the noisy $R_t$. Once identified, seasonal adjustment — removing $S_t$ from the series — lets analysts compare, say, this March to last March on a level playing field, which is exactly what government agencies do when reporting "seasonally adjusted" unemployment or retail figures.</p>
+<p>The <strong>seasonal component</strong> of a time series is the variation that repeats over a fixed, known period, such as every 12 months or every 7 days. If $m$ is the number of observations in one period, an ideal seasonal component $S_t$ satisfies</p>
+$$S_{t+m} = S_t.$$
+<p>In the <strong>additive model</strong>, an observation $y_t$ splits into trend $T_t$, seasonal effect $S_t$, and remainder $R_t$:</p>
+$$y_t = T_t + S_t + R_t, \qquad \sum_{i=1}^{m} S_i = 0.$$
+<p>The zero-sum condition ensures that $S_t$ only redistributes values within a period, while the overall level belongs to the trend. If the seasonal swings grow in proportion to the level, use the <strong>multiplicative model</strong> $y_t = T_t S_t R_t$, with seasonal factors averaging 1.</p>
+<p>Seasonality differs from <strong>cyclical</strong> variation, such as business cycles, whose rises and falls have no fixed period.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A shop's quarterly sales (in thousands of dollars) have the known trend $T_t = 100 + 2t$. Here $m = 4$. To estimate the seasonal effects, subtract the trend, then average the results for each quarter.</p>
+<p>| Quarter | Year 1: $y_t - T_t$ | Year 2: $y_t - T_t$ | Estimate $\hat S$ | |---|---|---|---| | Q1 | $93 - 102 = -9$ | $99 - 110 = -11$ | $-10$ | | Q2 | $108 - 104 = 4$ | $118 - 112 = 6$ | $5$ | | Q3 | $127 - 106 = 21$ | $133 - 114 = 19$ | $20$ | | Q4 | $92 - 108 = -16$ | $102 - 116 = -14$ | $-15$ |</p>
+<p>The estimates sum to $-10 + 5 + 20 - 15 = 0$, so no adjustment is needed. Otherwise, you would subtract their mean from each one.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Forecasting.</strong> Predict sales for Q3 of Year 3 $(t = 11)$. Assuming the trend and seasonal pattern continue,</p>
+$$\hat y_{11} = T_{11} + \hat S_{Q3} = 122 + 20 = 142.$$
+<p><strong>Seasonal adjustment.</strong> Sales in Q1 of Year 3 $(t = 9)$ come in at 112, up 10 from the previous quarter's 102. Did underlying performance improve by that much? Remove the seasonal effect using $y_t - \hat S_t$:</p>
+<li>Q4, Year 2: $102 - (-15) = 117$</li>
+<li>Q1, Year 3: $112 - (-10) = 122$</li>
+<p>The adjusted increase is only 5. The other 5 reflects the fact that Q1 is normally stronger than Q4. Also, $122$ exceeds the trend value $T_9 = 118$ by 4, suggesting a better-than-expected quarter.</p>
+<p><strong>Strategy:</strong> identify $m$, choose an additive or multiplicative model, estimate and normalize the seasonal effects, then add them back to forecast or remove them to compare periods. When the trend is unknown, estimate it first, commonly with a centered moving average spanning one full period.</p>
   </main>
-  <footer class="spl-credit"><span class="spl-credit__meta">Level: College &middot; Language: EN &middot; Model: sonnet</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

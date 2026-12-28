@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matplotlib Library | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="matplotlib-library">Matplotlib Library</h2>
+<p><strong>Matplotlib</strong> is a Python library for data visualization. Its <code>pyplot</code> module, usually imported as <code>plt</code>, turns lists or arrays of numbers into scatterplots, line graphs, histograms, bar charts, and more. A plot is organized around two objects: a <strong>Figure</strong> (the whole canvas) and one or more <strong>Axes</strong> (individual plotting regions, each with its own scales, labels, and data). Choosing the right plot can reveal patterns that a table of numbers hides.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Suppose you want to know how exam scores relate to hours studied. A scatterplot shows each student as one point, and a fitted line summarizes the trend.</p>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+
+hours = np.array([1, 2, 3, 4, 5, 6])
+score = np.array([52, 58, 65, 70, 74, 83])
+
+m, b = np.polyfit(hours, score, 1)   # least-squares line
+
+fig, ax = plt.subplots()
+ax.scatter(hours, score, label="Students")
+ax.plot(hours, m * hours + b, color="red", label="Best fit")
+ax.set_xlabel("Hours studied")
+ax.set_ylabel("Exam score")
+ax.legend()
+plt.show()</code></pre>
+<p>The points rise in a nearly straight line. The fit is approximately $\hat{y} = 5.94x + 46.2$, so each additional hour is associated with about 6 more points. This describes an association and does not by itself prove that studying caused the increase.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> You time a sorting function and record these results. How does its running time $T(n)$ grow with input size $n$?</p>
+<p>| $n$ | 1000 | 2000 | 4000 | 8000 | |---|---|---|---|---| | $T$ (ms) | 0.8 | 3.1 | 12.5 | 50.2 |</p>
+<p><strong>Strategy:</strong> If $T(n) \approx cn^k$, then taking logarithms gives</p>
+$$\log T = k \log n + \log c$$
+<p>Therefore, a power law appears as a straight line on log-log axes, and its slope is the exponent $k$.</p>
+<pre><code>n = np.array([1000, 2000, 4000, 8000])
+T = np.array([0.8, 3.1, 12.5, 50.2])
+
+k, _ = np.polyfit(np.log(n), np.log(T), 1)
+
+fig, ax = plt.subplots()
+ax.loglog(n, T, "o-")
+ax.set_xlabel("Input size n")
+ax.set_ylabel("Time (ms)")
+ax.set_title(f"Estimated exponent: {k:.2f}")
+plt.show()</code></pre>
+<p><strong>Interpretation:</strong> The points form a nearly straight line with $k \approx 1.99$. The measurements therefore suggest quadratic, $O(n^2)$, growth over this range: doubling $n$ roughly quadruples the time. An efficient algorithm such as merge sort runs in $O(n \log n)$, so this function is a good candidate for improvement. Timing data alone cannot prove an asymptotic bound, so confirm the result by analyzing the code.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

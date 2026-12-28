@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Proportion | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidence-interval-proportion">Confidence Interval Proportion</h2>
+<p><strong>总体比例的置信区间</strong>是用样本数据给出未知总体比例 $p$ 的一个合理取值范围。设简单随机样本容量为 $n$，其中“成功”次数 $X\sim\text{Bin}(n,p)$，样本比例为 $\hat p=X/n$。</p>
+<h3 id="理论依据">理论依据</h3>
+<p>由 $E(\hat p)=p$、$\mathrm{Var}(\hat p)=p(1-p)/n$ 及中心极限定理（棣莫弗–拉普拉斯定理），当 $n$ 较大时：</p>
+$$Z=\frac{\hat p-p}{\sqrt{p(1-p)/n}}\ \overset{\text{近似}}{\sim}\ N(0,1)$$
+<p>因此 $P(-z^<em>\le Z\le z^</em>)\approx 1-\alpha$。解出 $p$，并用 $\hat p$ 代替标准差中未知的 $p$，得到（Wald）置信区间：</p>
+$$\hat p \pm z^*\sqrt{\frac{\hat p(1-\hat p)}{n}}$$
+<p>其中 $z^*$ 在置信水平为 90%、95%、99% 时分别约为 1.645、1.960、2.576。</p>
+<p><strong>使用条件</strong>：随机抽样；不放回抽样时 $n$ 不超过总体的 10%；$n\hat p\ge 10$ 且 $n(1-\hat p)\ge 10$。</p>
+<h3 id="例题">例题</h3>
+<p>随机调查某大学 400 名学生，232 人支持延长图书馆开放时间。求支持率的 95% 置信区间。</p>
+<li>$\hat p=232/400=0.58$；成功 232 人、失败 168 人，均不少于 10。假定全校学生超过 4000 人。</li>
+<li>标准误：$SE=\sqrt{0.58\times0.42/400}\approx0.0247$。</li>
+<li>误差范围：$ME=1.96\times0.0247\approx0.048$。</li>
+<li>置信区间：$(0.532,\ 0.628)$。</li>
+<p><strong>解释</strong>：我们有 95% 的信心认为，全校支持率在 53.2% 到 62.8% 之间。“95%”描述的是方法：反复抽样并构造区间，约有 95% 的区间会包含 $p$；它并不表示 $p$ 落在这个特定区间内的概率是 95%。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一：能否断言多数学生支持？</strong> 整个区间都高于 0.5，因此数据支持这一结论。若改用 99% 置信水平，区间约为 $(0.516,\ 0.644)$：把握更大，区间也更宽。</p>
+<p><strong>问题二：要使 95% 置信区间的误差范围不超过 0.03，需调查多少人？</strong> 由 $z^*\sqrt{p(1-p)/n}\le ME$ 得</p>
+$$n\ge\left(\frac{z^*}{ME}\right)^2p(1-p)$$
+<p>若事先不知道 $p$，取最保守值 $p=0.5$（此时 $p(1-p)$ 最大）：</p>
+$$n\ge\left(\frac{1.96}{0.03}\right)^2(0.25)\approx1067.1$$
+<p>所以至少需要 <strong>1068</strong> 人（样本量必须向上取整）。</p>
+<p><strong>注意</strong>：当样本较小或 $\hat p$ 接近 0 或 1 时，Wald 区间的实际覆盖率可能远低于标称值，应改用 Wilson 区间等方法。此外，误差范围只反映随机抽样误差，无法弥补自愿应答或提问诱导造成的偏差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

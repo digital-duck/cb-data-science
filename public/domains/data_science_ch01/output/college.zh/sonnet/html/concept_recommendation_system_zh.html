@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recommendation System | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="recommendation-system">Recommendation System</h2>
+<p><strong>推荐系统</strong>（recommendation system）是根据历史数据预测用户偏好，并据此给出个性化建议的系统。设有 $m$ 个用户、$n$ 个物品，评分构成矩阵 $R\in\mathbb{R}^{m\times n}$，其中大部分元素缺失。核心任务是估计缺失值 $\hat r_{ui}$，再向用户 $u$ 推荐预测分最高的物品。</p>
+<p>常见方法有两类：<strong>基于内容的过滤</strong>推荐与用户过去所喜欢物品特征相似的物品；<strong>协同过滤</strong>则利用其他用户的行为。协同过滤常用余弦相似度衡量两个用户的接近程度，求和只取两人都评过分的物品：</p>
+$$\text{sim}(u,v)=\frac{\sum_i r_{ui}r_{vi}}{\sqrt{\sum_i r_{ui}^2}\sqrt{\sum_i r_{vi}^2}}$$
+<h3 id="例题">例题</h3>
+<p>预测用户 $u$ 对电影 C 的评分（满分 5 分）：</p>
+<p>| 用户 | A | B | C | |---|---|---|---| | $u$ | 5 | 3 | ? | | $v$ | 4 | 2 | 4 | | $w$ | 1 | 5 | 2 |</p>
+<p><strong>第一步：计算相似度。</strong></p>
+$$\text{sim}(u,v)=\frac{26}{\sqrt{34}\sqrt{20}}\approx 0.997,\quad \text{sim}(u,w)=\frac{20}{\sqrt{34}\sqrt{26}}\approx 0.673$$
+<p><strong>第二步：加权平均。</strong></p>
+$$\hat r_{uC}=\frac{0.997\times 4+0.673\times 2}{0.997+0.673}\approx 3.19$$
+<h3 id="解题应用-消除打分偏差">解题应用：消除打分偏差</h3>
+<p>$w$ 对 A、B 的喜好与 $u$ 恰好相反，相似度却仍有 0.673。原因是评分全为正数，余弦值必然为正。改进办法是先减去各用户自己的平均分 $\bar r$（$u,v,w$ 分别为 $4,\ 10/3,\ 8/3$），再计算相似度，得 $s_{uv}\approx 0.949$，$s_{uw}\approx -0.986$。预测公式相应改为：</p>
+$$\hat r_{uC}=\bar r_u+\frac{\sum_v s_{uv}(r_{vC}-\bar r_v)}{\sum_v |s_{uv}|}\approx 4+\frac{0.633+0.657}{1.935}\approx 4.67$$
+<p>结论从“一般”变为“强烈推荐”：$v$ 喜欢 C，而口味相反的 $w$ 不喜欢 C，两者都是支持推荐的证据。</p>
+<p><strong>进一步思考：</strong>数据稀疏时，两个用户可能几乎没有共同评分。<strong>矩阵分解</strong>用低维向量 $p_u,q_i$ 表示用户和物品，令 $\hat r_{ui}=p_u^\top q_i$，并在已知评分集合 $K$ 上求解：</p>
+$$\min_{p,q}\sum_{(u,i)\in K}(r_{ui}-p_u^\top q_i)^2+\lambda\left(\sum_u\|p_u\|^2+\sum_i\|q_i\|^2\right)$$
+<p>其中正则化参数 $\lambda$ 用于抑制过拟合。需要注意，全新的用户或物品没有任何评分，上述协同过滤方法无法直接处理，这称为<strong>冷启动问题</strong>，通常需借助内容特征或热门榜单来弥补。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

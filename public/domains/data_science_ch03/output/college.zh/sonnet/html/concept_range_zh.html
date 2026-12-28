@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Range | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="range">Range</h2>
+<h3 id="定义">定义</h3>
+<p><strong>极差</strong>（range，又称全距）是数据集中最大值与最小值之差，用来衡量数据的离散程度。对数据 $x_1, x_2, \dots, x_n$，</p>
+$$R = x_{\max} - x_{\min}$$
+<p>其中 $R \ge 0$，当且仅当所有数据都相等时 $R = 0$。极差的单位与原数据相同。它计算简便，但只用到两个端点值，无法反映中间数据的分布情况。</p>
+<h3 id="例题">例题</h3>
+<p>两个小组的测验成绩如下：</p>
+<li>甲组：$68,\ 72,\ 75,\ 78,\ 82$</li>
+<li>乙组：$55,\ 65,\ 75,\ 85,\ 95$</li>
+<p>两组的平均分都是 $75$，但极差分别为</p>
+$$R_{\text{甲}} = 82 - 68 = 14, \qquad R_{\text{乙}} = 95 - 55 = 40$$
+<p>可见乙组成绩的跨度大得多。这说明仅看平均数不足以描述一组数据。</p>
+<p>若甲组新增一名得 $30$ 分的学生，极差立即变为 $82 - 30 = 52$。仅仅一个<strong>异常值</strong>就能让极差剧增，因此解释极差前应先检查数据中是否有异常值。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一（逆向求值）：</strong> 数据 $12,\ 7,\ 15,\ x,\ 10$ 的极差为 $11$，求 $x$。</p>
+<p><strong>分析：</strong> 已知四个数的极差为 $15 - 7 = 8 < 11$，所以 $x$ 必定是新的最大值或最小值。需分两种情况：</p>
+<li>若 $x$ 为最大值：$x - 7 = 11$，得 $x = 18$。</li>
+<li>若 $x$ 为最小值：$15 - x = 11$，得 $x = 4$。</li>
+<p>因此 $x = 18$ 或 $x = 4$。解这类题时，最常见的错误是漏掉其中一种情况。</p>
+<p><strong>问题二（单位换算）：</strong> 某周气温的极差为 $10\,^\circ\text{C}$，换算成华氏度后极差是多少？</p>
+<p><strong>分析：</strong> 设 $y_i = a x_i + b$。平移量 $b$ 在相减时抵消；若 $a < 0$，最大值与最小值会互换位置。所以</p>
+$$R_y = |a|\, R_x$$
+<p>由 $F = \dfrac{9}{5}C + 32$，得 $R_F = \dfrac{9}{5} \times 10 = 18\,^\circ\text{F}$。注意不能写成 $18 + 32 = 50$：<strong>平移不改变离散程度，缩放才会改变。</strong></p>
+<p><strong>自测：</strong> 能否构造两组极差相同、但分布明显不同的数据？试比较 $\{0, 5, 5, 5, 10\}$ 与 $\{0, 0, 5, 10, 10\}$，并思考为什么还需要四分位距或标准差等指标。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

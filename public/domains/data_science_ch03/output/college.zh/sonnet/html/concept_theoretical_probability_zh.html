@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theoretical Probability | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="theoretical-probability-理论概率">Theoretical Probability（理论概率）</h2>
+<p><strong>理论概率</strong>是在不做实验、不收集数据的情况下，仅凭对随机试验结构的分析算出的概率。设样本空间 $S$（所有可能结果的集合）是有限的，且每个结果<strong>等可能</strong>发生，则事件 $A \subseteq S$ 的概率为</p>
+$$P(A)=\frac{|A|}{|S|}=\frac{\text{有利结果数}}{\text{全部结果数}}$$
+<p>由此可知 $0 \le P(A) \le 1$。又因为"$A$ 发生"与"$A$ 不发生"（记作 $A^c$）恰好把 $S$ 分成不重叠的两部分，所以有<strong>补事件法则</strong>：$P(A)=1-P(A^c)$。</p>
+<p>使用公式前必须先确认"等可能"这一前提。例如，一枚质地不均的硬币虽然只有正、反两种结果，正面的概率却未必是 $\tfrac12$。</p>
+<h3 id="例题">例题</h3>
+<p>同时掷两枚均匀的六面骰子，点数之和为 $7$ 的概率是多少？</p>
+<p><strong>第一步：构造等可能的样本空间。</strong> 将两枚骰子区分开，结果记为有序对 $(a,b)$，因此 $|S|=6\times 6=36$。</p>
+<p><strong>第二步：数出有利结果。</strong> $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$，共 $6$ 个。</p>
+<p><strong>第三步：计算。</strong> $P(\text{和为}7)=\dfrac{6}{36}=\dfrac16$。</p>
+<p><strong>常见错误：</strong> 点数之和可取 $2$ 到 $12$ 共 $11$ 个值，但不能据此认为答案是 $\tfrac1{11}$，因为这些和并非等可能：和为 $2$ 只有 $1$ 种掷法，和为 $7$ 却有 $6$ 种。</p>
+<h3 id="解题应用">解题应用</h3>
+<p>袋中有 $5$ 个红球和 $3$ 个蓝球，不放回地随机取出 $2$ 个。求<strong>至少有一个蓝球</strong>的概率。</p>
+<p><strong>思路：</strong> "至少一个"包含多种情形，而它的补事件"两个都是红球"只有一种，计算更简便。</p>
+<p>所有取法等可能，且不计顺序，故 $|S|=\dbinom82=28$。两球全红的取法有 $\dbinom52=10$ 种。因此</p>
+$$P(\text{至少一蓝})=1-\frac{10}{28}=\frac{9}{14}\approx 0.643$$
+<p><strong>解题清单：</strong></p>
+<li>明确样本空间，检查各结果是否等可能；</li>
+<li>判断顺序是否重要，分子和分母须采用同一种计数方式；</li>
+<li>遇到"至少"类问题，优先考虑补事件。</li>
+<p><strong>练习：</strong> 掷三枚均匀硬币，恰好出现两次正面的概率是多少？ <strong>答案：</strong> 共有 $2^3=8$ 个等可能结果，有利结果为"正正反、正反正、反正正"，故概率为 $\dfrac38$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

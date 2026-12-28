@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiple Linear Regression | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="multiple-linear-regression">Multiple Linear Regression</h2>
+<p><strong>Multiple linear regression</strong> predicts a response $y$ from $n$ predictors:</p>
+$$y_i = a + b_1x_{i1} + \cdots + b_nx_{in} + \varepsilon_i$$
+<p>Here $\varepsilon_i$ is the error the predictors don't explain. Each coefficient $b_j$ is the predicted change in $y$ per one-unit increase in $X_j$, <strong>holding the other predictors fixed</strong>.</p>
+<h3 id="least-squares">Least squares</h3>
+<p>Stack the data into a matrix $X$ (a column of 1s, then one column per predictor) and let $\beta = (a, b_1, \ldots, b_n)^T$. We choose $\beta$ to minimize the sum of squared errors, $\text{SSE} = \lVert y - X\beta \rVert^2$.</p>
+<p><strong>Theorem.</strong> If the columns of $X$ are linearly independent, the unique minimizer is $\hat\beta = (X^TX)^{-1}X^Ty$.</p>
+<p><strong>Proof.</strong> Let $\hat\beta$ solve the <em>normal equations</em> $X^T(y - X\hat\beta) = 0$. For any $\beta$, the cross term vanishes, so</p>
+$$\lVert y - X\beta\rVert^2 = \lVert y - X\hat\beta\rVert^2 + \lVert X(\hat\beta - \beta)\rVert^2$$
+<p>The last term is zero only when $\beta = \hat\beta$. $\blacksquare$</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Predict exam score $y$ from hours studied $X_1$ and hours slept $X_2$.</p>
+<p>| $X_1$ | 2 | 2 | 6 | 6 | |---|---|---|---|---| | $X_2$ | 6 | 8 | 6 | 8 | | $y$ | 60 | 68 | 76 | 88 |</p>
+<p>The means are $\bar x_1 = 4$, $\bar x_2 = 7$, and $\bar y = 73$. In this balanced design the centered predictors are uncorrelated, so the normal equations separate:</p>
+$$b_1 = \frac{\sum (x_{i1}-4)y_i}{\sum (x_{i1}-4)^2} = \frac{72}{16} = 4.5, \qquad b_2 = \frac{20}{4} = 5$$
+<p>Then $a = 73 - 4.5(4) - 5(7) = 20$, giving $\hat y = 20 + 4.5X_1 + 5X_2$. With correlated predictors, you must solve the equations simultaneously.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Predict.</strong> For 5 hours of study and 7 of sleep, $\hat y = 20 + 22.5 + 35 = 77.5$.</p>
+<p><strong>Decide.</strong> Should a student trade one hour of sleep for one hour of study? The predicted change is $4.5 - 5 = -0.5$ points.</p>
+<p><strong>Assess fit.</strong> The coefficient of determination is</p>
+$$R^2 = 1 - \frac{\text{SSE}}{\sum(y_i-\bar y)^2} = 1 - \frac{4}{428} \approx 0.99$$
+<p>Using study time alone gives $R^2 \approx 0.76$, so sleep adds substantial explanatory power here. However, $R^2$ never decreases when predictors are added. Compare models using adjusted $R^2$ or performance on new data.</p>
+<p><strong>Check limits.</strong> Four observations are far too few for reliable conclusions. Also avoid extrapolating (say, to 20 hours of study), and don't infer causation from coefficients alone.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

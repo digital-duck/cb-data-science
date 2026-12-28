@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nominal Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="nominal-data">Nominal Data</h2>
+<p><strong>Definition.</strong> A variable is <strong>nominal</strong> if its values form a finite (or countable) set of categories $C = \{c_1, \dots, c_k\}$ with no meaningful order. Examples include blood type, programming language, and ZIP code. The only intrinsic relation between two values is equality: $x = y$ or $x \neq y$.</p>
+<p>Because category names are arbitrary labels, any one-to-one relabeling $f$ preserves all the information, since $x = y \iff f(x) = f(y)$. This gives a test for whether a statistic is meaningful: its conclusion must not change under relabeling.</p>
+<li><strong>Valid:</strong> counts $n_j$, proportions $p_j = n_j/n$ (where $n$ is the number of observations), and the <strong>mode</strong>.</li>
+<li><strong>Invalid:</strong> the median (requires order), and the mean or differences (require arithmetic).</li>
+<p><strong>Worked example.</strong> Ten students report a preferred language: Python (P) 5, Java (J) 3, C++ (C) 2.</p>
+<p>The proportions are $p_P = 0.5$, $p_J = 0.3$, and $p_C = 0.2$, so the mode is Python.</p>
+<p>Suppose we code $P=1, J=2, C=3$ and average: $(5\cdot1 + 3\cdot2 + 2\cdot3)/10 = 1.7$. Recoding $C=1, P=2, J=3$ gives $(2\cdot1 + 5\cdot2 + 3\cdot3)/10 = 2.1$. The "average" changed although the data did not, so it measures nothing. The mode remains Python under either coding.</p>
+<p><strong>Problem-solving application.</strong> A machine learning model needs numeric input. Integer codes such as $1, 2, 3$ would suggest that C++ is "farther" from Python than Java is. <strong>One-hot encoding</strong> avoids this by mapping category $c_j$ to the unit vector $\mathbf{e}_j \in \{0,1\}^k$:</p>
+$$P \to (1,0,0), \quad J \to (0,1,0), \quad C \to (0,0,1)$$
+<p>Every pair of distinct categories is now the same Euclidean distance apart:</p>
+$$\|\mathbf{e}_i - \mathbf{e}_j\| = \sqrt{2} \quad (i \neq j)$$
+<p>The mean of the encoded vectors is also meaningful: here it is $(0.5, 0.3, 0.2)$, exactly the category proportions.</p>
+<p>To measure how mixed a nominal variable is, use the <strong>Gini impurity</strong>, the probability that two independent random draws (with replacement) differ:</p>
+$$G = 1 - \sum_{j=1}^{k} p_j^2 = 1 - (0.25 + 0.09 + 0.04) = 0.62$$
+<p>$G$ equals $0$ when everyone chooses the same category and reaches its maximum, $1 - 1/k$, when all categories are equally common. Decision-tree algorithms use this quantity to choose splits.</p>
+<p><strong>Try it:</strong> ZIP codes are written with digits. Is their mean meaningful? Apply the relabeling test: assigning different codes to the same regions changes the mean, so it is not. ZIP codes are nominal labels.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

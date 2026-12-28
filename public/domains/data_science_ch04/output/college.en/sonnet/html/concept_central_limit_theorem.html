@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Limit Theorem | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="central-limit-theorem">Central Limit Theorem</h2>
+<p>The <strong>Central Limit Theorem (CLT)</strong> describes how sample means behave. Let $X_1, X_2, \dots, X_n$ be independent, identically distributed random variables with mean $\mu$ and finite variance $\sigma^2 > 0$, and let $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$. Then, for every real $z$,</p>
+$$\lim_{n\to\infty} P\left(\frac{\bar{X}_n-\mu}{\sigma/\sqrt{n}} \le z\right) = \Phi(z),$$
+<p>where $\Phi$ is the standard normal cumulative distribution function.</p>
+<p>In practice, for large $n$,</p>
+$$\bar{X}_n \approx N\left(\mu, \frac{\sigma^2}{n}\right).$$
+<p>The population itself need not be normal. The quantity $\sigma/\sqrt{n}$, called the <strong>standard error</strong>, shows that averages cluster more tightly around $\mu$ as $n$ grows: quadrupling the sample size halves the spread.</p>
+<p>How large is "large"? A common guideline is $n \ge 30$, but strongly skewed populations may need more. If the population is already normal, $\bar{X}_n$ is <em>exactly</em> normal for every $n$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Service times at a help desk are strongly right-skewed, with $\mu = 4$ minutes and $\sigma = 4$ minutes. For a random sample of 64 independent customers, what is the probability that the average time exceeds 5 minutes?</p>
+<p>The standard error is $4/\sqrt{64} = 0.5$. Standardizing,</p>
+$$z = \frac{5-4}{0.5} = 2,$$
+<p>so $P(\bar{X}_{64} > 5) \approx 1 - \Phi(2) \approx 0.023$.</p>
+<p>We cannot use this method to find the chance that <em>one</em> customer takes over 5 minutes. The CLT concerns the average, not individual observations, which remain skewed.</p>
+<h3 id="problem-solving-application-choosing-a-sample-size">Problem-Solving Application: Choosing a Sample Size</h3>
+<p>A manager wants the sample mean to fall within 0.5 minutes of the true mean with probability at least 0.95. How many customers should be sampled, assuming $\sigma = 4$?</p>
+<p>We require</p>
+$$P\left(|\bar{X}_n - \mu| \le 0.5\right) \ge 0.95.$$
+<p>After standardizing, the central 95% of a normal distribution lies within $1.96$ standard errors, so we need</p>
+$$1.96\cdot\frac{4}{\sqrt{n}} \le 0.5 \quad\Longrightarrow\quad n \ge \left(\frac{1.96 \cdot 4}{0.5}\right)^2 \approx 245.9.$$
+<p>Round <strong>up</strong> to $n = 246$.</p>
+<p><strong>Your turn:</strong> An elevator holds 36 people whose weights are independent, with mean 70 kg and standard deviation 12 kg. Estimate the probability that their total exceeds 2664 kg. <em>Hint:</em> a total above 2664 kg means a mean above 74 kg. You should get $z = 2$ and a probability of about 0.023.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

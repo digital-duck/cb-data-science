@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programming Language | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="programming-language">Programming Language</h2>
+<p><strong>程序设计语言</strong>（programming language）是一种用来向计算机描述计算过程的形式语言。它由两部分决定：<strong>语法</strong>（syntax）规定哪些字符串是合法程序，<strong>语义</strong>（semantics）规定合法程序的含义。</p>
+<p>语法通常用上下文无关文法 $G=(V,\Sigma,R,S)$ 描述，其中 $V$ 是非终结符集合，$\Sigma$ 是终结符集合，$R$ 是产生式规则，$S\in V$ 是起始符号。该文法生成的语言为</p>
+$$L(G)=\{\,w\in\Sigma^* \mid S\Rightarrow^* w\,\}$$
+<p>即从 $S$ 出发、反复应用规则所能得到的全部终结符串。语义则可看作一个映射 $\llbracket\cdot\rrbracket$，把程序对应到它的值或行为。</p>
+<h3 id="例题">例题</h3>
+<p>给定算术表达式文法（$n$ 表示任意整数）：</p>
+$$E\to E+T\mid T,\qquad T\to T*F\mid F,\qquad F\to (E)\mid n$$
+<p><strong>问：</strong> $2+3*4$ 的值是多少？</p>
+<p><strong>解：</strong> 推导过程为</p>
+$$E\Rightarrow E+T\Rightarrow^* 2+T\Rightarrow 2+T*F\Rightarrow^* 2+3*4$$
+<p>乘法由更深一层的 $T$ 生成，因此 $3*4$ 构成一棵独立的子树。按语法树自底向上求值：</p>
+$$\llbracket 2+3*4\rrbracket = 2+(3\times 4)=14$$
+<p>可见，<strong>运算优先级可以直接编码在文法结构中</strong>。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题 1：</strong> 某人把文法简化为 $E\to E+E\mid E*E\mid n$，这样做有什么问题？</p>
+<p><strong>分析：</strong> 同一个串 $2+3<em>4$ 现在有两棵不同的语法树，分别对应 $2+(3</em>4)=14$ 和 $(2+3)*4=20$。一个串若有两棵以上的语法树，该文法就是<strong>二义的</strong>。解决办法是像例题那样，为每个优先级引入一个非终结符。</p>
+<p><strong>问题 2：</strong> 如何加入右结合的乘方运算 <code>^</code>，使它的优先级高于乘法？</p>
+<p><strong>解法：</strong> 新增一层非终结符 $P$：</p>
+$$T\to T*F\mid F,\qquad F\to P\,\hat{}\,F\mid P,\qquad P\to (E)\mid n$$
+<p>递归出现在运算符<strong>右侧</strong>（右递归），所以 <code>2^3^2</code> 被解析为 $2^{(3^2)}=512$，而不是 $(2^3)^2=64$。同理，$E\to E+T$ 是左递归，对应左结合。</p>
+<p>可以用 Python 验证（Python 用 <code>**</code> 表示乘方）：</p>
+<pre><code>print(2 + 3 * 4)    # 14
+print(2 ** 3 ** 2)  # 512</code></pre>
+<p><strong>解题要诀：</strong> 优先级看层次（层次越深，结合越紧），结合性看递归方向（左递归为左结合，右递归为右结合）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

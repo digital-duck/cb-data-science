@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Proportion | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidence-interval-proportion">Confidence Interval Proportion</h2>
+<p>A <strong>confidence interval for a population proportion</strong> is a range of plausible values for an unknown proportion $p$, built from a random sample. If $X$ of $n$ sampled individuals have a trait, then $X \sim \text{Binomial}(n,p)$ (independent trials), and the sample proportion $\hat p = X/n$ satisfies</p>
+$$E[\hat p]=p,\qquad \text{SD}(\hat p)=\sqrt{\frac{p(1-p)}{n}}.$$
+<p>By the Central Limit Theorem, for large $n$,</p>
+$$Z=\frac{\hat p-p}{\sqrt{p(1-p)/n}} \approx N(0,1),$$
+<p>so $P(-z^<em> \le Z \le z^</em>) \approx C$, where $C$ is the confidence level. Since $p$ is unknown, we replace it in the standard deviation with $\hat p$, giving the <strong>standard error</strong>. Solving for $p$ yields the <strong>Wald interval</strong>:</p>
+$$\boxed{\hat p \pm z^*\sqrt{\frac{\hat p(1-\hat p)}{n}}}$$
+<p>Common critical values $z^*$ are 1.645 (90%), 1.960 (95%), and 2.576 (99%).</p>
+<p><strong>Conditions:</strong> the sample is random; $n$ is at most 10% of the population if sampling without replacement; and $n\hat p \ge 10$ and $n(1-\hat p)\ge 10$.</p>
+<p>The confidence level describes the <em>method</em>: about 95% of intervals built this way from repeated samples would capture $p$. It is not the probability that $p$ lies in one computed interval.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>In a random sample of 400 students from a large university, 232 support a later library closing time. Find a 95% confidence interval.</p>
+<p>Here $\hat p = 232/400 = 0.58$. There are 232 successes and 168 failures, both at least 10.</p>
+$$SE=\sqrt{\frac{(0.58)(0.42)}{400}}\approx 0.0247$$
+$$0.58 \pm 1.96(0.0247) = 0.58 \pm 0.048 \;\Rightarrow\; (0.532,\ 0.628)$$
+<p>We are 95% confident that between 53.2% and 62.8% of all students support the change. Because the whole interval exceeds 0.50, the data support a majority.</p>
+<h3 id="problem-solving-application-choosing-a-sample-size">Problem-Solving Application: Choosing a Sample Size</h3>
+<p>A pollster wants a margin of error of at most $E=0.03$ at 95% confidence. How many people are needed?</p>
+<p>Require $z^*\sqrt{p(1-p)/n}\le E$, so</p>
+$$n \ge \frac{(z^*)^2\,p(1-p)}{E^2}.$$
+<p>With no prior estimate, use $p=0.5$, which maximizes $p(1-p)$:</p>
+$$n \ge \frac{(1.96)^2(0.25)}{(0.03)^2}\approx 1067.1$$
+<p>Round <strong>up</strong> to $n=1068$. Since $n\propto 1/E^2$, halving the margin of error requires about four times the sample.</p>
+<p><strong>Caution:</strong> the Wald interval can cover $p$ far less often than advertised when $n$ is small or $p$ is near 0 or 1. In those cases, use the Wilson score interval. No formula corrects for biased sampling.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

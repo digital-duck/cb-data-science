@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P Value | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="p-value">P Value</h2>
+<p><strong>Definition.</strong> Let $H_0$ be a null hypothesis, $T$ a test statistic, and $t_{\text{obs}}$ its observed value. The <strong>p-value</strong> is the probability, computed assuming $H_0$ is true, of a result at least as extreme as $t_{\text{obs}}$. The alternative hypothesis $H_a$ determines what "extreme" means:</p>
+<p>| Alternative | p-value | |---|---| | Right-tailed | $P(T \ge t_{\text{obs}} \mid H_0)$ | | Left-tailed | $P(T \le t_{\text{obs}} \mid H_0)$ | | Two-tailed (symmetric null distribution) | $P(\lvert T\rvert \ge \lvert t_{\text{obs}}\rvert \mid H_0)$ |</p>
+<p>A small p-value means the data would be unusual under $H_0$. Given a significance level $\alpha$ chosen <em>before</em> seeing the data, reject $H_0$ if $p \le \alpha$; otherwise, fail to reject it.</p>
+<p><strong>Worked example.</strong> A coin lands heads 16 times in 20 flips. Is it biased toward heads? Test $H_0: \pi = 0.5$ against $H_a: \pi > 0.5$, where $\pi$ is the probability of heads. Under $H_0$, the number of heads is $X \sim \text{Binomial}(20, 0.5)$, so</p>
+$$p = P(X \ge 16) = \frac{\binom{20}{16}+\binom{20}{17}+\binom{20}{18}+\binom{20}{19}+\binom{20}{20}}{2^{20}} = \frac{6196}{1{,}048{,}576} \approx 0.0059$$
+<p>At $\alpha = 0.05$, we reject $H_0$: the data give strong evidence of a bias toward heads.</p>
+<p><strong>Problem-solving application.</strong> A factory claims its bolts have mean length $\mu = 50$ mm, with known $\sigma = 2$ mm. A random sample of $n = 64$ bolts has $\bar{x} = 50.45$ mm. Has the mean shifted in <em>either</em> direction? Use $\alpha = 0.05$.</p>
+<li><strong>Hypotheses:</strong> $H_0: \mu = 50$, $H_a: \mu \ne 50$.</li>
+<li><strong>Statistic:</strong> Since $n$ is large, $\bar{X}$ is approximately normal, and</li>
+$$z = \frac{\bar{x}-\mu_0}{\sigma/\sqrt{n}} = \frac{50.45-50}{2/8} = 1.80$$
+<li><strong>p-value:</strong> $p = 2P(Z \ge 1.80) \approx 2(0.0359) = 0.0719$.</li>
+<li><strong>Conclusion:</strong> Since $p > 0.05$, fail to reject $H_0$. There is insufficient evidence that the mean has shifted.</li>
+<p>A right-tailed test would give $p \approx 0.036$ and reject $H_0$, but switching tails after seeing the data inflates the false-positive rate.</p>
+<p><strong>Interpretation traps.</strong></p>
+<li>The p-value is <strong>not</strong> $P(H_0 \text{ is true} \mid \text{data})$; it is calculated <em>assuming</em> $H_0$.</li>
+<li>A large p-value does not prove $H_0$.</li>
+<li>A small p-value does not imply a large or important effect, because large samples can detect trivial differences. Report the estimated effect and a confidence interval as well.</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

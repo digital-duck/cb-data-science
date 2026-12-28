@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataset | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dataset">Dataset</h2>
+<p><strong>Definition.</strong> A <strong>dataset</strong> is a collection of observations organized for analysis. In its most common (tabular) form, it consists of $n$ <strong>observations</strong> (rows), each recording values for the same $p$ <strong>variables</strong> (columns). If all variables are numerical, the dataset can be written as a matrix</p>
+$$X \in \mathbb{R}^{n \times p}, \qquad x_{ij} = \text{value of variable } j \text{ for observation } i.$$
+<p>Variables may be <strong>quantitative</strong> (height, temperature) or <strong>categorical</strong> (blood type, city). The type determines which operations make sense: you can average temperatures, but not ZIP codes, even though they look like numbers.</p>
+<p><strong>Worked example.</strong> A teacher records data on four students:</p>
+<p>| Student | Section | Hours studied | Score | |---|---|---|---| | 1 | A | 2 | 65 | | 2 | B | 4 | 75 | | 3 | A | 5 | 82 | | 4 | B | 9 | 94 |</p>
+<p>Here $n = 4$ and $p = 3$ (Student is an identifier, not a measured variable). Section is categorical; the other two are quantitative. The mean score is</p>
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i = \frac{65+75+82+94}{4} = 79.$$
+<p><strong>Problem-solving application.</strong> <em>Question:</em> Is more study time associated with higher scores?</p>
+<li><strong>Identify the unit of observation:</strong> one row is one student.</li>
+<li><strong>Select variables:</strong> hours ($h$) and score ($s$), both quantitative.</li>
+<li><strong>Compute:</strong> the means are $\bar{h} = 5$ and $\bar{s} = 79$. The sample correlation is</li>
+$$r = \frac{\sum (h_i-\bar h)(s_i-\bar s)}{\sqrt{\sum (h_i-\bar h)^2 \sum (s_i-\bar s)^2}} = \frac{42+4+0+60}{\sqrt{26 \cdot 450}} \approx 0.98.$$
+<li><strong>Interpret:</strong> the value indicates a strong positive linear association. It does <em>not</em> show that studying <em>caused</em> the higher scores, since prior knowledge could influence both. With only four observations, the estimate is also very unstable.</li>
+<p>Before analyzing any dataset, check for missing values, inconsistent units (minutes mixed with hours), duplicate rows, and how the data were collected. A flawless calculation on a biased sample still produces a misleading conclusion.</p>
+<p><strong>Try it.</strong> A fifth student studied $20$ hours and scored $60$. Recompute $r$. You should get a <em>negative</em> value, showing how a single outlier can reverse an apparent trend. Then decide what you would check before keeping or removing that row.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,33 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="confidence-interval">Confidence Interval</h2>
-<p><strong>Definition.</strong> Let $X_1, X_2, \ldots, X_n$ be independent and identically distributed random variables from a population with unknown parameter $\theta$. A <strong>confidence interval</strong> at confidence level $1 - \alpha$ is a pair of statistics $(L, U)$, both functions of the sample, such that</p>
-$$P(L \leq \theta \leq U) = 1 - \alpha.$$
-<p>The value $1 - \alpha$ is called the <strong>coverage probability</strong>. Common choices are $0.90$, $0.95$, and $0.99$. A critical point of interpretation: the interval $(L, U)$ is random — it varies from sample to sample — while $\theta$ is fixed. The correct reading is therefore "95% of all intervals constructed by this procedure will contain $\theta$," not "there is a 95% probability that $\theta$ lies in this particular interval."</p>
-<p><strong>Worked Example.</strong> A quality engineer measures the fill volume (mL) of $n = 36$ bottles and obtains a sample mean $\bar{x} = 500.4$ mL and sample standard deviation $s = 1.8$ mL. Construct a 95% confidence interval for the true mean fill $\mu$.</p>
-<p>Because $n$ is large, the Central Limit Theorem justifies using the standard normal. The critical value is $z_{0.025} = 1.96$. The standard error is</p>
-$$\text{SE} = \frac{s}{\sqrt{n}} = \frac{1.8}{\sqrt{36}} = 0.30.$$
-<p>The 95% confidence interval is therefore</p>
-$$\bar{x} \pm z_{0.025} \cdot \text{SE} = 500.4 \pm 1.96 \times 0.30 = (499.81,\ 500.99) \text{ mL}.$$
-<p><strong>Key Theorem (Coverage of the Z-Interval).</strong> If $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \mathcal{N}(\mu, \sigma^2)$ with $\sigma^2$ known, the interval</p>
-$$\left(\bar{X} - z_{\alpha/2}\frac{\sigma}{\sqrt{n}},\; \bar{X} + z_{\alpha/2}\frac{\sigma}{\sqrt{n}}\right)$$
-<p>has exact coverage $1 - \alpha$. When $\sigma$ is unknown and replaced by the sample standard deviation $s$, the exact interval uses the $t_{n-1}$ distribution; the $z$-approximation remains valid for $n \geq 30$ by the Central Limit Theorem.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import numpy as np
-from scipy import stats
-
-rng = np.random.default_rng(42)
-sample = rng.normal(loc=500, scale=1.8, size=36)
-
-mean = sample.mean()
-se   = sample.std(ddof=1) / np.sqrt(len(sample))
-ci   = stats.t.interval(0.95, df=len(sample)-1, loc=mean, scale=se)
-
-print(f"Sample mean : {mean:.3f} mL")
-print(f"95% CI      : ({ci[0]:.3f}, {ci[1]:.3f}) mL")</code></pre>
-<p>Running this cell prints a $t$-based interval that tightens as $n$ grows, illustrating how larger samples yield more precise estimates of $\mu$.</p>
+<p>A <strong>confidence interval</strong> is a range computed from sample data by a method that captures an unknown population parameter $\theta$ with a stated long-run success rate. A $100(1-\alpha)\%$ confidence interval is a pair of statistics $L$ and $U$ satisfying</p>
+$$P(L \le \theta \le U) = 1-\alpha .$$
+<p>The endpoints $L$ and $U$ are random because they change from sample to sample, while $\theta$ is fixed. So "95% confidence" means that about 95% of intervals built this way would contain $\theta$. It does <em>not</em> mean that one computed interval has a 95% probability of containing it.</p>
+<h3 id="where-the-formula-comes-from">Where the Formula Comes From</h3>
+<p>Take a random sample of size $n$ from a normal population with unknown mean $\mu$ and known standard deviation $\sigma$. The sample mean $\bar{X}$ satisfies</p>
+$$Z = \frac{\bar{X}-\mu}{\sigma/\sqrt{n}} \sim N(0,1).$$
+<p>Choose $z^<em>$ so that $P(-z^</em> \le Z \le z^*) = 1-\alpha$. Solving the inequalities for $\mu$ gives</p>
+$$P\left(\bar{X} - z^*\frac{\sigma}{\sqrt{n}} \le \mu \le \bar{X} + z^*\frac{\sigma}{\sqrt{n}}\right) = 1-\alpha.$$
+<p>The interval is therefore $\bar{x} \pm E$, where $E = z^<em>\sigma/\sqrt{n}$ is the <strong>margin of error</strong>. For 90%, 95%, and 99% confidence, $z^</em>$ is about $1.645$, $1.960$, and $2.576$. By the Central Limit Theorem, the interval is approximately valid for many non-normal populations when $n$ is large.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A machine fills bottles with $\sigma = 8$ mL. A random sample of 64 bottles has $\bar{x} = 502$ mL. For 95% confidence,</p>
+$$E = 1.96 \cdot \frac{8}{\sqrt{64}} = 1.96,$$
+<p>so the interval is $(500.04,\ 503.96)$ mL. Because the whole interval lies above 500 mL, the data suggest the machine's mean fill exceeds 500 mL. This says nothing about where 95% of individual bottles fall.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The engineer wants a margin of error of at most 1 mL at 95% confidence. How many bottles are needed?</p>
+<p><strong>Solution:</strong> Require $E \le 1$ and solve for $n$:</p>
+$$n \ge \left(\frac{z^*\sigma}{E}\right)^2 = \left(\frac{1.96 \cdot 8}{1}\right)^2 \approx 245.9.$$
+<p>Round <strong>up</strong>: $n = 246$.</p>
+<p>Notice the trade-off. Since $E \propto 1/\sqrt{n}$, halving the margin of error requires about four times as much data. Raising the confidence level increases $z^*$ and widens the interval.</p>
+<p>If $\sigma$ is unknown, as is usual in practice, replace it with the sample standard deviation $s$ and replace $z^<em>$ with $t^</em>$ from the $t$-distribution with $n-1$ degrees of freedom.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

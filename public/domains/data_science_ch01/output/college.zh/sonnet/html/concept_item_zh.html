@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Item | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="item-数据项">Item（数据项）</h2>
+<h3 id="定义">定义</h3>
+<p><strong>Item（数据项）</strong> 是数据集中一个独一无二的数据实体，也称为<strong>条目（entry）</strong>或<strong>实例（instance）</strong>。设数据集有 $n$ 个数据项，每项用 $d$ 个属性描述，则可记为</p>
+$$D=\{x_1, x_2, \dots, x_n\},\qquad x_i=(x_{i1}, x_{i2}, \dots, x_{id})$$
+<p>在表格中，一行通常对应一个数据项，一列对应一个属性。</p>
+<p>需要区分“身份”与“取值”：两名学生可以同名、同分，但仍是两个数据项。因此常用<strong>标识符</strong>（如学号）作区分。形式上，标识函数 $\text{id}: D\to K$（$K$ 为键的集合）必须是<strong>单射</strong>：</p>
+$$x_i\neq x_j \implies \text{id}(x_i)\neq \text{id}(x_j)$$
+<p>一行究竟代表什么，称为数据的<strong>粒度</strong>。分析之前必须先确定粒度。</p>
+<h3 id="例题">例题</h3>
+<p>某成绩表如下：</p>
+<p>| 记录号 | 学号 | 科目 | 分数 | |---|---|---|---| | 1 | S01 | 数学 | 90 | | 2 | S01 | 物理 | 80 | | 3 | S02 | 数学 | 70 | | 4 | S02 | 数学 | 70 |</p>
+<p>已知第 4 行是重复录入。问：有多少个数据项？平均分是多少？</p>
+<p><strong>解：</strong> 若数据项定义为“一次考试成绩”，则（学号，科目）是标识符。第 3、4 行的键相同，应视为同一项，故 $n=3$，平均分为</p>
+$$\bar{s}=\frac{90+80+70}{3}=80$$
+<p>若不去重，会得到 $\frac{310}{4}=77.5$，结果出现偏差。</p>
+<p>若数据项定义为“一名学生”，则 $n=2$。S01 的均分为 85，S02 为 70，学生层面的平均分是 $77.5$。可见粒度不同，答案可能不同。</p>
+<h3 id="问题求解应用">问题求解应用</h3>
+<p>检查唯一性时，逐对比较需要 $\binom{n}{2}=\frac{n(n-1)}{2}$ 次，时间复杂度为 $O(n^2)$。改用哈希集合记录已出现的键，平均时间可降为 $O(n)$，代价是 $O(n)$ 的额外空间。</p>
+<pre><code>def deduplicate(rows):
+    seen, items = set(), []
+    for r in rows:
+        key = (r["学号"], r["科目"])   # 由粒度决定键
+        if key not in seen:
+            seen.add(key)
+            items.append(r)
+    return items</code></pre>
+<p><strong>解题步骤：</strong></p>
+<li>明确一个数据项代表什么；</li>
+<li>选定能唯一标识它的键；</li>
+<li>检查重复与冲突（键相同而取值不同时，须核查来源，不能随意删除）；</li>
+<li>最后才计数与统计。</li>
+<p><strong>练习：</strong> 若学生可以补考同一科目，上述键是否仍然有效？（提示：不再有效，键中应加入考试日期或考试次数。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

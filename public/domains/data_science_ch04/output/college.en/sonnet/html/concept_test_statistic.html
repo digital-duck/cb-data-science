@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="test-statistic">Test Statistic</h2>
-<p><strong>Definition.</strong> A <em>test statistic</em> is a real-valued function $T = T(X_1, X_2, \ldots, X_n)$ of the sample data whose sampling distribution under the null hypothesis $H_0$ is completely or approximately known. It compresses the evidence in the data into a single number that can be compared against a reference distribution to assess whether observed deviations from $H_0$ are attributable to chance.</p>
-<p>Formally, given a null hypothesis $H_0 : \theta \in \Theta_0$ and a sample of $n$ independent observations from a population with parameter $\theta$, a test statistic satisfies two requirements: (i) it is a measurable function of the data alone—no unknown parameters may appear in its computed value—and (ii) its distribution under $H_0$ is tractable, enabling the computation of a $p$-value or a critical region.</p>
-<p><strong>Worked Example.</strong> Suppose $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \mathcal{N}(\mu, \sigma^2)$ with $\sigma^2$ unknown, and we test $H_0 : \mu = \mu_0$ against $H_1 : \mu \neq \mu_0$. Define the one-sample $t$-statistic:</p>
-$$T = \frac{\bar{X} - \mu_0}{S / \sqrt{n}},$$
-<p>where $\bar{X} = \frac{1}{n}\sum_{i=1}^n X_i$ is the sample mean and $S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2$ is the sample variance. For $n = 16$, $\bar{x} = 52.4$, $s = 4.8$, and $\mu_0 = 50$:</p>
-$$t_{\text{obs}} = \frac{52.4 - 50}{4.8 / \sqrt{16}} = \frac{2.4}{1.2} = 2.0.$$
-<p>Under $H_0$, $T \sim t_{15}$. The two-tailed $p$-value is $P(|t_{15}| \geq 2.0) \approx 0.064$.</p>
-<p><strong>Key Theorem (Pivotal Distribution).</strong> If $X_i \overset{\text{iid}}{\sim} \mathcal{N}(\mu, \sigma^2)$, then under $H_0 : \mu = \mu_0$ the statistic $T = (\bar{X} - \mu_0)/(S/\sqrt{n})$ follows a Student's $t$-distribution with $n - 1$ degrees of freedom, regardless of the true value of $\sigma^2$. This <em>pivotal</em> property—that the distribution of $T$ is free of nuisance parameters—is what makes $T$ a valid test statistic.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from scipy import stats
-import numpy as np
-
-rng = np.random.default_rng(42)
-data = rng.normal(loc=52.4, scale=4.8, size=16)
-
-t_stat, p_value = stats.ttest_1samp(data, popmean=50)
-print(f"t = {t_stat:.4f},  p = {p_value:.4f}")
-
-# Visualise the t_{15} distribution and mark t_obs
-import sympy as sp
-x = sp.Symbol('x')
-sp.plot(sp.stats.density(sp.stats.StudentT('T', 15))(x), (x, -4, 4))</code></pre>
+<p>A <strong>test statistic</strong> is a number computed from sample data that measures how far the observed result is from what the null hypothesis $H_0$ predicts. Many common test statistics have the form</p>
+$$\text{test statistic} = \frac{\text{estimate} - \text{null value}}{\text{standard error}}$$
+<p>The numerator is the observed discrepancy. The denominator is the typical size of that discrepancy due to random sampling. A value near 0 is consistent with $H_0$, while a value far from 0 in the direction of the alternative $H_a$ is evidence against it.</p>
+<p>For a mean with unknown population standard deviation, use</p>
+$$t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}}$$
+<p>If $H_0$ is true, observations are independent, and the population is normal, $t$ follows a $t$-distribution with $n-1$ degrees of freedom. For a proportion with a large sample, use</p>
+$$z = \frac{\hat{p} - p_0}{\sqrt{p_0(1-p_0)/n}}$$
+<p>which is approximately standard normal under $H_0$. Knowing this reference distribution lets us convert the statistic into a <strong>p-value</strong>: the probability, assuming $H_0$, of a statistic at least as extreme as the one observed.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A machine should fill bottles with a mean of 500 mL. A random sample of $n = 25$ bottles gives $\bar{x} = 496$ mL and $s = 10$ mL. Test $H_0: \mu = 500$ against $H_a: \mu \neq 500$ at $\alpha = 0.05$, assuming fill volumes are roughly normal.</p>
+$$t = \frac{496 - 500}{10/\sqrt{25}} = \frac{-4}{2} = -2.00$$
+<p>The sample mean is 2 standard errors below the claimed mean. With 24 degrees of freedom, the two-sided p-value is about $0.057$. Since $0.057 > 0.05$, we <strong>fail to reject</strong> $H_0$. This does not prove the machine is accurate; the evidence is just not strong enough at this level.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> If $\bar{x}$ and $s$ stayed the same, what is the smallest sample size that would lead to rejecting $H_0$?</p>
+<p><strong>Strategy:</strong> Express $|t|$ in terms of $n$, then compare it with the critical value $t^*$, which also depends on $n$.</p>
+$$|t| = \frac{4}{10/\sqrt{n}} = 0.4\sqrt{n}$$
+<p>| $n$ | $\lvert t\rvert$ | $t^*$ (df $= n-1$) | Decision | |---|---|---|---| | 26 | 2.040 | 2.060 | Fail to reject | | 27 | 2.078 | 2.056 | Reject |</p>
+<p>The answer is $n = 27$. The same 4 mL shortfall becomes stronger evidence as $n$ grows because the standard error shrinks. Statistical significance therefore does not measure practical importance: always report the size of the effect along with the test statistic.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

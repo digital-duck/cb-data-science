@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantitative Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="quantitative-data">Quantitative Data</h2>
+<p><strong>定量数据</strong>（quantitative data）是用数值表示“数量多少”或“量值大小”的数据，对它做算术运算有实际意义。判断时不能只看“是不是数字”：邮政编码、球衣号码虽然是数字，求平均却毫无意义，因此属于<strong>定性数据</strong>。</p>
+<p>定量数据分为两类：</p>
+<li><strong>离散型</strong>：取值可以逐一列举，通常来自计数，如缺课次数 $0,1,2,\dots$</li>
+<li><strong>连续型</strong>：可在某一区间内任意取值，通常来自测量，如身高、时间。记录时的四舍五入不会改变它的连续本质。</li>
+<p>描述一组定量数据 $x_1,\dots,x_n$，常用均值 $\bar{x}$ 衡量中心，用样本标准差 $s$ 衡量离散程度：</p>
+$$\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i,\qquad s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}$$
+<h3 id="例题">例题</h3>
+<p>8 名学生每周自习时间（小时）为 $2,3,3,4,5,5,6,12$。时间是<strong>连续型</strong>定量数据。</p>
+<li><strong>均值</strong>：$\bar{x}=40/8=5$。</li>
+<li><strong>中位数</strong>：中间两数的平均，即 $(4+5)/2=4.5$。</li>
+<li><strong>标准差</strong>：离差平方和为 $9+4+4+1+0+0+1+49=68$，故 $s=\sqrt{68/7}\approx 3.12$。</li>
+<p><strong>解读</strong>：均值高于中位数，主要是被 $12$ 拉高的。去掉它后，均值降为 $4$，中位数仅降为 $4$。可见中位数对极端值更稳健。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题 1</strong>：甲班 30 人平均 72 分，乙班 20 人平均 82 分。两班总平均是多少？</p>
+<p>不能直接取 $(72+82)/2=77$，应按人数加权：</p>
+$$\bar{x}=\frac{30\times72+20\times82}{50}=76$$
+<p><strong>问题 2</strong>：若所有成绩都加 5 分，均值和标准差如何变化？</p>
+<p>一般地，令 $y_i=ax_i+b$，则 $\bar{y}=a\bar{x}+b$，$s_y=|a|\,s_x$。这里 $a=1,\ b=5$，所以均值增加 5，标准差不变：整体平移不改变数据的分散程度。</p>
+<p><strong>问题 3</strong>：$20^\circ\text{C}$ 是 $10^\circ\text{C}$ 的“两倍热”吗？</p>
+<p>不是。摄氏温标的零点是人为规定的（<strong>定距尺度</strong>），差值有意义，比值没有。换成有绝对零点的开尔文温标（<strong>定比尺度</strong>），$293.15/283.15\approx1.035$。</p>
+<p><strong>解题清单</strong>：先确认算术运算是否有意义，再区分离散与连续，检查极端值，最后确认能否比较比值。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

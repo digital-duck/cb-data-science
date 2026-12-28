@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,37 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="univariate-data">Univariate Data</h2>
-<p><strong>Definition.</strong> A <em>univariate dataset</em> is a finite sequence of real-valued observations of a single measurable attribute. Formally, let $\Omega$ be a sample space and $X : \Omega \to \mathbb{R}$ a random variable. Observing $X$ on $n$ independent draws produces the dataset</p>
-$$\mathcal{D} = \{x_1, x_2, \ldots, x_n\} \subset \mathbb{R},$$
-<p>where each $x_i = X(\omega_i)$ for some outcome $\omega_i \in \Omega$. The prefix <em>uni-</em> (Latin: one) emphasises that exactly one attribute is recorded per observation; no pairing with a second variable is implied. Univariate analysis therefore concerns the distribution of a single quantity — its centre, spread, shape, and extremes.</p>
-<p><strong>Worked Example.</strong> A laboratory thermometer records the following seven daily high temperatures (°C) in a city during one week:</p>
-$$22,\ 19,\ 25,\ 23,\ 18,\ 21,\ 24.$$
-<p>This is a univariate dataset with $n = 7$. Sorting the values gives the <em>order statistics</em> $x_{(1)} \le x_{(2)} \le \cdots \le x_{(7)}$:</p>
-$$18,\ 19,\ 21,\ 22,\ 23,\ 24,\ 25.$$
-<p>The sample mean is</p>
-$$\bar{x} = \frac{1}{7}\sum_{i=1}^{7} x_i = \frac{152}{7} \approx 21.71 \text{ °C},$$
-<p>and the sample variance is</p>
-$$s^2 = \frac{1}{n-1}\sum_{i=1}^{7}(x_i - \bar{x})^2 \approx 5.90 \text{ °C}^2.$$
-<p><strong>Key Theorem (Law of Large Numbers).</strong> Let $X_1, X_2, \ldots$ be independent, identically distributed random variables with finite mean $\mu = \mathbb{E}[X]$. Then the sample mean converges in probability to the true mean:</p>
-$$\bar{X}_n = \frac{1}{n}\sum_{i=1}^{n} X_i \xrightarrow{p} \mu \quad \text{as } n \to \infty.$$
-<p>This guarantees that collecting more univariate observations drives the sample mean arbitrarily close to the population mean, providing the theoretical foundation for statistical estimation from data.</p>
-<p><strong>Lab Cell (SymPy/Python).</strong></p>
-<pre><code>from sympy.stats import Normal, E, variance, sample
-import sympy as sp
-
-X = Normal('X', mean=sp.Rational(22), std=sp.sqrt(6))
-print("Population mean    :", E(X))
-print("Population variance:", variance(X))
-
-data = [22, 19, 25, 23, 18, 21, 24]
-n = len(data)
-x_bar = sp.Rational(sum(data), n)
-s2 = sum((sp.Rational(x) - x_bar)**2 for x in data) / (n - 1)
-print("Sample mean        :", x_bar)
-print("Sample variance    :", sp.nsimplify(s2))</code></pre>
-<p>Running this cell confirms the hand calculations above and illustrates how symbolic computation preserves exact rational arithmetic throughout.</p>
+<p><strong>Univariate data</strong> consists of observations of a single characteristic, one value for each individual or object studied. A sample of $n$ observations is written $x_1, x_2, \dots, x_n$. The heights of students are univariate data, and so are the blood types of donors. The values may be numbers or labels.</p>
+<p>With only one characteristic recorded, the goal is to describe its <strong>distribution</strong>: which values occur and how often. For numerical data, you can do this with familiar tools. Ask where the values are centered (mean or median), how spread out they are (maximum minus minimum), and whether any values sit far from the rest.</p>
+<p>Univariate data cannot reveal relationships between characteristics. A list of commute times alone cannot tell you whether students who live farther away wake up earlier.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Nine students each report one value, their commute time in minutes:</p>
+$$12,\ 15,\ 8,\ 20,\ 14,\ 10,\ 18,\ 15,\ 50$$
+<p>This is univariate data with $n = 9$. Ordering the values makes the distribution easier to see:</p>
+$$8,\ 10,\ 12,\ 14,\ 15,\ 15,\ 18,\ 20,\ 50$$
+<li><strong>Center:</strong> The mean is $162/9 = 18$ minutes. The median, the 5th ordered value, is $15$ minutes.</li>
+<li><strong>Spread:</strong> The times cover $50 - 8 = 42$ minutes.</li>
+<li><strong>Pattern:</strong> Eight times fall between $8$ and $20$ minutes, while $50$ lies far above them.</li>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The school wants to report a "typical" commute. Should it use the mean or the median?</p>
+<p><strong>Step 1: Find the unusual value.</strong> The ordered list shows a gap of $30$ minutes between $20$ and $50$.</p>
+<p><strong>Step 2: Test its influence.</strong> Without $50$, the mean is $112/8 = 14$ and the median is $(14+15)/2 = 14.5$. Including that one student raises the mean by $4$ minutes but the median by only $0.5$.</p>
+<p><strong>Step 3: Decide.</strong> Report the median, $15$ minutes, because it better represents the group and is less affected by the single long commute. Do not delete the $50$ automatically. If it is a recording error, correct it. If it is real, keep it and mention it alongside the median.</p>
+<p><strong>Try it:</strong> Suppose the $50$ had been recorded as $500$. What happens to the mean, the median, and the maximum minus minimum?</p>
+<p><strong>Answer:</strong> The mean rises to $68$, the median stays at $15$, and the maximum minus minimum rises to $492$. A single recording error can badly distort some summaries, so inspect the individual values before reporting them.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

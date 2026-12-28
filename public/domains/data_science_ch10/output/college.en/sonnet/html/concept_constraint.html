@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constraint | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="constraint">Constraint</h2>
+<p>A <strong>constraint</strong> is a known limit or restriction imposed on a project or its solution. Budgets, deadlines, staff availability, legal requirements, and required platforms are common examples. A constraint differs from an <strong>assumption</strong>, which is something you believe but have not verified. "We have \$12,000" is a constraint. "This feature will take four weeks to build" is an assumption.</p>
+<p>A solution that satisfies every constraint is <strong>feasible</strong>. A constraint that actually stops you from doing more is <strong>binding</strong>, while one with room to spare has <strong>slack</strong>. Constraints tell you which solutions are allowed; your goals tell you which allowed solution is best.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A team is building a campus app with these constraints:</p>
+<li>The budget is \$12,000, and one developer-week costs \$1,500.</li>
+<li>Two developers are available for six weeks.</li>
+<li>The app must include login.</li>
+<p>Effort estimates and user-value scores (both assumptions) are:</p>
+<p>| Feature | Developer-weeks | Value | |---|---|---| | Login | 3 | required | | Search | 4 | 5 | | Offline mode | 5 | 7 | | Chat | 6 | 9 |</p>
+<p>Let $E$ be total effort in developer-weeks. The two resource limits are</p>
+$$1500E \le 12000 \;\Rightarrow\; E \le 8, \qquad E \le 2 \times 6 = 12.$$
+<p>Both must hold, so $E \le 8$. The budget is binding, and staff time has slack.</p>
+<p>Login uses 3 developer-weeks, leaving 5. Search and offline mode each fit, but chat does not. Offline mode has the higher value, so build <strong>login and offline mode</strong>, with $E = 8$.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>A sponsor offers to raise the budget to \$18,000. What should change?</p>
+<li><strong>Recompute each limit.</strong> The budget now allows $E \le 12$, matching the staff limit of $E \le 12$.</li>
+<li><strong>Subtract mandatory work.</strong> After login, $12 - 3 = 9$ developer-weeks remain.</li>
+<li><strong>Compare feasible choices.</strong> Search plus offline mode takes 9 and scores 12. Chat alone takes 6 and scores 9. Chat plus either other feature exceeds 9.</li>
+<li><strong>Decide.</strong> Build login, search, and offline mode.</li>
+<p>Now suppose the sponsor offers \$24,000 instead. The budget would allow $E \le 16$, but the team can still supply only 12. The extra money adds nothing unless it can also buy more staff or time. To improve a project, first identify the binding constraint, then ask whether it can truly be changed.</p>
+<p>Finally, test your assumptions. If offline mode actually takes 6 developer-weeks, the 12-week plan needs 13 and is no longer feasible. The limit has not changed, but your knowledge of what fits within it has.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

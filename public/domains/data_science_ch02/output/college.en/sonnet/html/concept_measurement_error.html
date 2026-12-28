@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measurement Error | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="measurement-error">Measurement Error</h2>
+<p><strong>Measurement error</strong> is the difference between a recorded value and the true value of the quantity being measured. It can arise from instruments, human recording, environmental conditions, or data processing. If $x$ is the true value and $y_i$ is the $i$-th measurement, a standard model is</p>
+$$y_i = x + b + \varepsilon_i$$
+<li><strong>Systematic error (bias)</strong> $b$ shifts every reading consistently, as with a scale that was not zeroed.</li>
+<li><strong>Random error</strong> $\varepsilon_i$ fluctuates between readings, with $E[\varepsilon_i]=0$ and $\mathrm{Var}(\varepsilon_i)=\sigma^2$.</li>
+<p>If the random errors are uncorrelated, the mean $\bar{y}$ of $n$ readings satisfies</p>
+$$E[(\bar{y}-x)^2] = b^2 + \frac{\sigma^2}{n}$$
+<p><strong>Why:</strong> $\bar{y}-x = b+\bar{\varepsilon}$. Squaring and taking expectations gives $b^2 + 2bE[\bar{\varepsilon}] + E[\bar{\varepsilon}^2]$. The middle term is zero, and uncorrelatedness gives $E[\bar{\varepsilon}^2]=\sigma^2/n$.</p>
+<p>The key consequence is that averaging shrinks random error but leaves bias untouched.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A $100.0$ g reference mass is weighed five times: $102.3,\ 101.8,\ 102.1,\ 101.9,\ 102.4$ g.</p>
+<p>The mean is $\bar{y}=102.1$ g, so the estimated bias is $\hat{b}=102.1-100.0=2.1$ g.</p>
+<p>The sample standard deviation measures random scatter:</p>
+$$s=\sqrt{\frac{\sum (y_i-\bar{y})^2}{n-1}}=\sqrt{\frac{0.26}{4}}\approx 0.25 \text{ g}$$
+<p>The standard error of the mean is $s/\sqrt{5}\approx 0.11$ g. The offset of $2.1$ g is far larger, so the scale is clearly biased. It is precise (readings cluster tightly) but not accurate.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The same scale reads an unknown sample, with $\sigma \approx 0.25$ g. You need a root-mean-square error of at most $0.15$ g. How should you proceed?</p>
+<p><strong>Without calibration,</strong> the RMS error is $\sqrt{2.1^2+0.25^2/n}\ge 2.1$ g. No number of repetitions meets the target.</p>
+<p><strong>With calibration,</strong> subtract $2.1$ g from each reading, assuming the bias is the same at the sample's mass. The calibration estimate has its own uncertainty, with variance $\sigma^2/5$, so the total is</p>
+$$\text{RMSE}=\sigma\sqrt{\frac{1}{n}+\frac{1}{5}}\le 0.15$$
+<p>Solving, $\frac{1}{n}\le 0.36-0.20=0.16$, so $n\ge 6.25$. Take <strong>7 readings</strong> and subtract $2.1$ g from their mean.</p>
+<p><strong>Strategy:</strong> First identify which error dominates. Fix bias through calibration or better design, then reduce random error through replication. Collecting more data from a flawed process only gives a more precise wrong answer.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas Library | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pandas-library">Pandas Library</h2>
+<p><strong>Pandas</strong> 是一个用于数据处理与分析的 Python 库。它有两个核心数据结构：</p>
+<li><strong>Series</strong>：带标签的一维数组，例如一列成绩。</li>
+<li><strong>DataFrame</strong>：带行标签和列名的二维表格，每一列都是一个 Series，各列的数据类型可以不同。</li>
+<p>它的关键思想是<strong>按标签操作整列数据</strong>：两个 Series 相运算时，会按行标签自动对齐，而不是只看排列位置。筛选、分组和汇总通常也不需要手写循环。</p>
+<h3 id="例题-计算各班平均分">例题：计算各班平均分</h3>
+<p>已知五名学生的成绩，其中一人缺考（记为缺失值 <code>None</code>）。</p>
+<pre><code>import pandas as pd
+
+df = pd.DataFrame({
+    "姓名": ["小明", "小红", "小刚", "小丽", "小华"],
+    "班级": ["A", "B", "A", "B", "A"],
+    "分数": [85, 92, None, 78, 91]
+})
+
+print(df[df["分数"] &gt;= 90]["姓名"].tolist())
+# ['小红', '小华']
+
+print(df.groupby("班级")["分数"].mean().to_dict())
+# {'A': 88.0, 'B': 85.0}</code></pre>
+<p><code>df["分数"] &gt;= 90</code> 生成一列布尔值，用来挑出满足条件的行。<code>groupby</code> 则执行“<strong>拆分—计算—合并</strong>”：先按班级分组，再分别求平均，最后汇总结果。注意 <code>mean()</code> 默认跳过缺失值，所以 A 班的平均分是 $(85+91)/2=88$，而不是除以 3。</p>
+<h3 id="解题应用-找出高于本班平均分的学生">解题应用：找出高于本班平均分的学生</h3>
+<p><strong>问题</strong>：学校决定用本班平均分暂时填补缺考成绩，再找出成绩高于本班平均分的学生。</p>
+<p><strong>思路</strong>：每一行都要与“自己班级”的平均分比较，因此结果必须和原表行数相同。<code>mean()</code> 每班只返回一个值，而 <code>transform("mean")</code> 会把该值分配给组内每一行。</p>
+<pre><code>avg = df.groupby("班级")["分数"].transform("mean")
+df["填补分数"] = df["分数"].fillna(avg)
+result = df[df["填补分数"] &gt; avg]
+
+print(result["姓名"].tolist())
+# ['小红', '小华']</code></pre>
+<p><strong>检验</strong>：小刚的成绩被填为 88，恰好等于 A 班均值，因此不满足“高于”。小明的 85 分低于 88，也未入选。</p>
+<p><strong>易错提醒</strong>：缺考不等于 0 分。若改用 <code>fillna(0)</code>，A 班均值会从 88 降到约 58.7，小明也会被误判为高于平均分。处理缺失值之前，应先弄清它在实际问题中的含义；填补值只是估计，最好另存一列，保留原始数据。</p>
+<p><strong>练习</strong>：如何按“填补分数”从高到低排列全表？提示：使用 <code>sort_values</code>，并设置参数 <code>ascending=False</code>。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

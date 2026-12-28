@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Colab | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="google-colab">Google Colab</h2>
+<p><strong>定义。</strong> Google Colab（Colaboratory）是 Google 提供的基于云端的 Jupyter Notebook 环境，可在浏览器中编写和运行 <code>.ipynb</code> 文件，基础版免费。笔记本由<strong>代码单元格</strong>和<strong>文本单元格</strong>（支持 Markdown 与 LaTeX）组成。代码并不在你的电脑上运行，而是在 Google 分配的临时虚拟机（称为<strong>运行时</strong>）中执行。由此有三条关键性质：</p>
+<li><strong>状态驻留在内存中</strong>：变量取决于单元格的<strong>执行顺序</strong>，而非排列顺序。</li>
+<li><strong>运行时是临时的</strong>：断开或回收后，内存中的变量和虚拟机上的文件都会丢失，笔记本本身则保存在云端硬盘等处。</li>
+<li><strong>资源有限</strong>：免费版可申请 GPU 等加速器，但不保证可用，时长与配额也会变动。</li>
+<p><strong>示例。</strong> 用蒙特卡洛方法估计 $\pi$。在单位正方形内均匀取点，点落入四分之一圆的概率为 $\pi/4$。</p>
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(seed=42)  # 固定种子，便于复现
+n = 1_000_000
+x, y = rng.random(n), rng.random(n)
+pi_hat = 4 * np.mean(x**2 + y**2 &lt;= 1)
+print(pi_hat)</code></pre>
+<p>按 <code>Shift+Enter</code> 运行，结果应接近 $3.14$。估计量的标准误差为</p>
+$$\mathrm{SE}=4\sqrt{\frac{p(1-p)}{n}},\qquad p=\frac{\pi}{4}$$
+<p>当 $n=10^6$ 时，$\mathrm{SE}\approx 0.0016$。</p>
+<p><strong>解题应用。</strong></p>
+<p><em>问题一：要让标准误差降到原来的十分之一，需要多少个点？</em> 由于 $\mathrm{SE}\propto 1/\sqrt{n}$，$n$ 须扩大 $100$ 倍，即 $10^8$。此时仅 <code>x</code>、<code>y</code> 两个 64 位浮点数组就需 $2\times 10^8\times 8=1.6$ GB，中间数组还会占用更多内存，可能导致运行时崩溃。解决办法是分批计算：</p>
+<pre><code>hits, batch = 0, 1_000_000
+for _ in range(100):
+    x, y = rng.random(batch), rng.random(batch)
+    hits += np.sum(x**2 + y**2 &lt;= 1)
+print(4 * hits / (100 * batch))</code></pre>
+<p>这样总时间仍为 $O(n)$，但额外内存由 $O(n)$ 降为 $O(b)$，其中 $b$ 为批大小。</p>
+<p><em>问题二：昨天能运行的笔记本，今天报错 <code>NameError: name 'rng' is not defined</code>，为什么？</em> 新运行时的内存是空的，定义 <code>rng</code> 的单元格尚未执行。可选择“代码执行程序 → 全部运行”。提交作业前，应“重启会话并全部运行”，确认笔记本不依赖残留变量。需要长期保留的数据，可挂载云端硬盘：</p>
+<pre><code>from google.colab import drive
+drive.mount('/content/drive')</code></pre>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

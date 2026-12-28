@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression Error Measures | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="regression-error-measures">Regression Error Measures</h2>
+<p><strong>Definition.</strong> A regression model predicts numbers. For observations $i = 1, \dots, n$ with actual value $y_i$ and prediction $\hat{y}_i$, the <em>residual</em> is $e_i = y_i - \hat{y}_i$. Error measures condense the residuals into one number, where smaller is better. Simply averaging $e_i$ fails because positive and negative errors cancel.</p>
+<p>| Measure | Formula | Units | Character | |---|---|---|---| | Mean Absolute Error | $\text{MAE} = \frac{1}{n}\sum \lvert e_i\rvert$ | same as $y$ | weights errors linearly | | Mean Squared Error | $\text{MSE} = \frac{1}{n}\sum e_i^2$ | $y$ squared | penalizes large errors heavily | | Root Mean Squared Error | $\text{RMSE} = \sqrt{\text{MSE}}$ | same as $y$ | sensitive to outliers | | Mean Absolute Percentage Error | $\text{MAPE} = \frac{100\%}{n}\sum \left\lvert \frac{e_i}{y_i}\right\rvert$ | percent | relative; undefined if $y_i = 0$ |</p>
+<p><strong>Why the choice matters.</strong> Suppose every case gets the same constant prediction $c$. MSE is minimized by the <strong>mean</strong> of the $y_i$, since $\frac{d}{dc}\frac{1}{n}\sum (y_i-c)^2 = -\frac{2}{n}\sum (y_i - c) = 0$ gives $c = \bar{y}$. MAE is minimized by the <strong>median</strong>, because its slope balances only when equally many points lie above and below $c$. Thus squared error is pulled toward extreme values, while absolute error resists them. It is also always true that $\text{RMSE} \ge \text{MAE}$, with equality only when all $\lvert e_i\rvert$ are equal, because the variance of $\lvert e_i\rvert$ is $\text{MSE} - \text{MAE}^2 \ge 0$.</p>
+<p><strong>Worked example.</strong> A model forecasts daily sales:</p>
+<p>| $y_i$ | $\hat{y}_i$ | $e_i$ | $\lvert e_i\rvert$ | $e_i^2$ | $\lvert e_i/y_i\rvert$ | |---|---|---|---|---|---| | 100 | 110 | −10 | 10 | 100 | 0.10 | | 200 | 190 | 10 | 10 | 100 | 0.05 | | 50 | 60 | −10 | 10 | 100 | 0.20 | | 400 | 350 | 50 | 50 | 2500 | 0.125 |</p>
+<p>So $\text{MAE} = 80/4 = 20$, $\text{MSE} = 2800/4 = 700$, $\text{RMSE} = \sqrt{700} \approx 26.5$, and $\text{MAPE} = (0.475/4)\times 100\% \approx 11.9\%$. The single miss of 50 supplies 62.5% of the total absolute error but about 89% of the total squared error.</p>
+<p><strong>Problem-solving application.</strong> Model A has absolute errors $(10, 10, 10, 50)$, as above. Model B has $(24, 24, 24, 24)$. Which is better?</p>
+<li>MAE: A scores 20 and B scores 24, so <strong>A wins</strong>.</li>
+<li>RMSE: A scores 26.5 and B scores 24, so <strong>B wins</strong>.</li>
+<p>The metrics disagree, so decide from the cost of mistakes. If a 50-unit miss causes a stockout far more damaging than several small misses, choose B using RMSE. If cost grows proportionally with units missed, choose A using MAE. If you must compare products selling at very different volumes, consider MAPE, but note that for positive $y_i$ and nonnegative predictions, an underforecast can cost at most 100%, while an overforecast has no upper limit. Optimizing MAPE therefore favors low predictions.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

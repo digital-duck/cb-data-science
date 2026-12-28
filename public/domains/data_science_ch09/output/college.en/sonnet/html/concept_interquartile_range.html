@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interquartile Range | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="interquartile-range">Interquartile Range</h2>
+<p>The <strong>interquartile range (IQR)</strong> measures the spread of the middle 50% of a data set:</p>
+$$\text{IQR} = Q_3 - Q_1$$
+<p>Here $Q_1$ (the first quartile) and $Q_3$ (the third quartile) mark approximately the 25th and 75th percentiles. To find them, sort the data, split it at the median, and take the median of each half. When the number of values $n$ is odd, this text excludes the overall median from both halves. Software may use other quartile conventions and give slightly different answers.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Eleven delivery times, in minutes, are</p>
+$$12,\ 15,\ 17,\ 18,\ 20,\ 22,\ 23,\ 25,\ 28,\ 30,\ 55$$
+<p>The median is the 6th value, $22$. The lower half is $12, 15, 17, 18, 20$, so $Q_1 = 17$. The upper half is $23, 25, 28, 30, 55$, so $Q_3 = 28$. Therefore $\text{IQR} = 28 - 17 = 11$ minutes.</p>
+<p>Changing $55$ to $550$ leaves the IQR at $11$, while the range jumps from $43$ to $538$. This resistance to extreme values makes the IQR useful for skewed data.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Flagging outliers.</strong> A common rule marks a value as a potential outlier if it lies outside the <em>fences</em></p>
+$$[\,Q_1 - 1.5\,\text{IQR},\; Q_3 + 1.5\,\text{IQR}\,]$$
+<p>For the delivery data, the fences are $[0.5,\ 44.5]$, so $55$ is flagged. This is a signal to investigate, not automatic permission to delete the value.</p>
+<p><strong>Transforming data.</strong> Suppose each delivery costs $y = 2x + 5$ dollars, where $x$ is its time. You can find the new IQR without recalculating the quartiles.</p>
+<p><strong>Theorem.</strong> If $y_i = ax_i + b$, then $\text{IQR}_y = |a|\,\text{IQR}_x$.</p>
+<p><strong>Proof.</strong> If $a \ge 0$, the order of the data is preserved, so</p>
+$$\text{IQR}_y = (aQ_3 + b) - (aQ_1 + b) = a(Q_3 - Q_1)$$
+<p>If $a < 0$, the order reverses, so the new third quartile is $aQ_1 + b$ and the new first quartile is $aQ_3 + b$. Their difference is $-a(Q_3 - Q_1)$. In both cases the result is $|a|\,\text{IQR}_x$. $\blacksquare$</p>
+<p>The cost IQR is therefore $2(11) = 22$ dollars. The added $5$ shifts every value equally and does not affect spread.</p>
+<p><strong>Try it.</strong> A second courier has $Q_1 = 19$ and $Q_3 = 25$. Which courier is more consistent? Its IQR is $6$ minutes, compared with $11$, so the second courier's middle 50% of times is more tightly clustered. This does not show that every delivery is faster or more predictable.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

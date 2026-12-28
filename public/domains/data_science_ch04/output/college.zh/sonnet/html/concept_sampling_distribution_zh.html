@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sampling Distribution | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sampling-distribution-抽樣分配">Sampling Distribution（抽樣分配）</h2>
+<h3 id="定義">定義</h3>
+<p>從母體中抽取大小為 $n$ 的<strong>所有可能隨機樣本</strong>，每個樣本算出一個統計量（例如樣本平均數 $\bar X$），這些值的機率分配就稱為該統計量的<strong>抽樣分配</strong>。</p>
+<p>需區分三種分配：<strong>母體分配</strong>（個體的值）、<strong>樣本資料分配</strong>（某一次抽到的 $n$ 個值）、<strong>抽樣分配</strong>（統計量在重複抽樣下的值）。</p>
+<p>若母體平均為 $\mu$、標準差為 $\sigma$，且 $X_1,\dots,X_n$ 獨立同分配，則</p>
+$$E[\bar X]=\mu,\qquad \mathrm{Var}(\bar X)=\frac{1}{n^2}\sum_{i=1}^{n}\mathrm{Var}(X_i)=\frac{\sigma^2}{n}$$
+<p>因此 $\bar X$ 是 $\mu$ 的不偏估計量，其標準差 $\sigma/\sqrt n$ 稱為<strong>標準誤</strong>。</p>
+<p><strong>中央極限定理</strong>：若上述條件成立且 $0<\sigma^2<\infty$，則當 $n\to\infty$，</p>
+$$\frac{\bar X-\mu}{\sigma/\sqrt n}\xrightarrow{d}N(0,1)$$
+<p>即使母體不是常態，大樣本的 $\bar X$ 也近似常態。若母體本身是常態，則任何 $n$ 下 $\bar X$ 都恰為常態。</p>
+<h3 id="範例演算">範例演算</h3>
+<p>母體為 $\{2,4,6\}$，各值機率相等，故 $\mu=4$、$\sigma^2=8/3$。以<strong>放回</strong>方式抽 $n=2$，共有 $9$ 個等可能的有序樣本：</p>
+<p>| $\bar x$ | 2 | 3 | 4 | 5 | 6 | |---|---|---|---|---|---| | $P(\bar X=\bar x)$ | 1/9 | 2/9 | 3/9 | 2/9 | 1/9 |</p>
+<p>驗算：$E[\bar X]=4=\mu$，且</p>
+$$\mathrm{Var}(\bar X)=\frac{4(1)+1(2)+0(3)+1(2)+4(1)}{9}=\frac{4}{3}=\frac{\sigma^2}{2}$$
+<p>母體分配是平坦的，但 $\bar X$ 的分配已呈中央高、兩側低。</p>
+<h3 id="解題應用">解題應用</h3>
+<p><strong>問題</strong>：某飲料裝瓶量的 $\mu=500$ mL、$\sigma=12$ mL。隨機抽 $36$ 瓶，平均低於 $496$ mL 的機率是多少？</p>
+<p><strong>步驟 1</strong>：辨認對象。題目問的是<strong>平均</strong>，不是單瓶，所以要用抽樣分配。</p>
+<p><strong>步驟 2</strong>：計算標準誤 $\sigma/\sqrt n=12/6=2$。</p>
+<p><strong>步驟 3</strong>：$n=36$ 夠大（假設母體偏態不嚴重），由中央極限定理，$\bar X$ 近似 $N(500,\,2^2)$。</p>
+<p><strong>步驟 4</strong>：標準化：</p>
+$$P(\bar X<496)\approx P\left(Z<\frac{496-500}{2}\right)=P(Z<-2)\approx 0.0228$$
+<p><strong>解讀</strong>：若機器運作正常，這種結果只有約 $2.3\%$ 的機率發生；一旦觀察到，就有理由檢查機器。這正是假設檢定的核心邏輯。</p>
+<p><strong>常見陷阱</strong>：標準誤與 $\sqrt n$ 成反比，要讓標準誤減半，樣本數必須變成 <strong>4 倍</strong>，而非 2 倍。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Divide | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="digital-divide">Digital Divide</h2>
+<p>The <strong>digital divide</strong> is the gap between people who can benefit from digital technologies and people who cannot. It has three layers:</p>
+<li><strong>Access:</strong> having a suitable device and a reliable, affordable connection</li>
+<li><strong>Skills:</strong> knowing how to find, judge, and create information</li>
+<li><strong>Use:</strong> being able to turn access and skills into benefits such as schooling, jobs, or healthcare</li>
+<p>The divide appears between countries, between urban and rural areas, and across income, age, and disability groups. It is not a simple yes-or-no condition: a student with only a shared phone is online but still disadvantaged when writing a research paper.</p>
+<h3 id="worked-example-measuring-a-gap">Worked Example: Measuring a Gap</h3>
+<p>Suppose 9,200 of 10,000 urban households have broadband, compared with 2,200 of 4,000 rural households.</p>
+$$\text{Urban rate} = \frac{9200}{10000} = 92\% \qquad \text{Rural rate} = \frac{2200}{4000} = 55\%$$
+<p>The <strong>absolute gap</strong> is $92 - 55 = 37$ percentage points. The <strong>relative ratio</strong> is $92/55 \approx 1.67$, so urban households are about 1.67 times as likely to have broadband.</p>
+<p>To close the gap, the rural area needs $0.92 \times 4000 = 3680$ connected households, or $1480$ more than it has now.</p>
+<h3 id="problem-solving-application-spending-a-limited-budget">Problem-Solving Application: Spending a Limited Budget</h3>
+<p>In a school, 90 students lack home internet, 150 lack a laptop, and 60 lack both. A laptop costs \$250, a year of internet costs \$200, and the budget is \$30,000.</p>
+<p><strong>Step 1: Avoid double-counting.</strong> The number of students needing help is</p>
+$$90 + 150 - 60 = 180$$
+<p>This includes 30 who need only internet, 90 who need only a laptop, and 60 who need both.</p>
+<p><strong>Step 2: Compare the cost with the budget.</strong> Helping everyone costs $150(250) + 90(200) = \$55{,}500$, so the school must prioritize.</p>
+<p><strong>Step 3: Compare strategies.</strong></p>
+<p>| Strategy | Spending order | Students fully equipped | |---|---|---| | Most students first | Internet only, then laptop only, then both | $30 + 90 + 3 = 123$ | | Greatest need first | Both, then internet only | $60 + 15 = 75$ |</p>
+<p>The first strategy helps 48 more students, but leaves 57 of the most disadvantaged without full access. Arithmetic reveals this trade-off but cannot decide which goal is fairer.</p>
+<p><strong>Step 4: Check the other layers.</strong> Equipment alone does not close the divide. The school should also budget for training and technical support, then measure whether students can actually complete online work. That may mean equipping fewer students in order to support them well.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

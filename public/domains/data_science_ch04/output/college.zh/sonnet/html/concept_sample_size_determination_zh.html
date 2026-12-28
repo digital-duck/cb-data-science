@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sample Size Determination | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sample-size-determination">Sample Size Determination</h2>
+<p><strong>样本量确定</strong>是指在收集数据之前，计算出为达到指定的置信水平和<strong>误差界限</strong> $E$（置信区间的半宽）所需的最小样本量 $n$。</p>
+<p><strong>估计均值。</strong> 设总体标准差 $\sigma$ 已知，样本为简单随机样本，且总体服从正态分布或 $n$ 足够大，则误差界限为 $E = z_{\alpha/2}\,\sigma/\sqrt{n}$。要求误差不超过 $E$，解不等式得</p>
+$$n \ge \left(\frac{z_{\alpha/2}\,\sigma}{E}\right)^2$$
+<p><strong>估计比例。</strong> 在大样本正态近似下，$E = z_{\alpha/2}\sqrt{p(1-p)/n}$，因此</p>
+$$n \ge \frac{z_{\alpha/2}^2\,p(1-p)}{E^2}$$
+<p>若对 $p$ 一无所知，取 $p=0.5$。理由是 $p(1-p)=\tfrac14-(p-\tfrac12)^2\le\tfrac14$，此时所需样本量最大，因而最保险。</p>
+<p>两个公式的结果都要<strong>向上取整</strong>。由于 $n\propto 1/E^2$，误差界限减半，样本量约变为原来的 4 倍。</p>
+<h3 id="例题">例题</h3>
+<p>某考试成绩的 $\sigma=15$ 分。要以 95% 的置信水平估计平均分，且误差不超过 3 分，至少需要抽取多少人？</p>
+<p>取 $z_{0.025}=1.96$：</p>
+$$n \ge \left(\frac{1.96\times 15}{3}\right)^2 = 96.04$$
+<p>故至少需要 <strong>97 人</strong>。若只取 96 人，误差界限会略大于 3 分。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 某市想调查居民使用共享单车的比例，要求置信水平 95%，误差不超过 3 个百分点。以往研究显示该比例约为 20%，预计问卷回收率为 60%。应发放多少份问卷？</p>
+<p><strong>第一步：确定所需的有效样本量。</strong></p>
+$$n \ge \frac{1.96^2\times 0.2\times 0.8}{0.03^2}\approx 682.95$$
+<p>即需要 683 份有效问卷。</p>
+<p><strong>第二步：按回收率调整。</strong></p>
+$$n_{\text{发放}} \ge \frac{683}{0.6}\approx 1138.3$$
+<p>应发放 <strong>1139 份</strong>。</p>
+<p><strong>第三步：检查假设。</strong> 如果不采用以往的 20%，而保守地取 $p=0.5$，则需 1068 份有效问卷，应发放 1780 份。先验信息可以节省成本，但若真实比例比 20% 更接近 50%，实际误差就会超过预期。</p>
+<p>还要注意，增加发放量只能弥补回收数量的不足，不能消除<strong>无应答偏差</strong>：如果愿意回答的人恰好更常骑车，样本再大，估计仍会系统性偏高。</p>
+<p><strong>自测：</strong> 若将例题中的误差界限缩小到 1.5 分，需要多少人？（答案：$384.16$，向上取整为 385 人。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

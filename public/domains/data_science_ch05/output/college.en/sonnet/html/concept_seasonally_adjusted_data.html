@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seasonally Adjusted Data | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="seasonally-adjusted-data">Seasonally Adjusted Data</h2>
+<p><strong>Seasonally adjusted data</strong> are what remains after the estimated seasonal component is removed from a time series. In an <strong>additive</strong> decomposition, each observation is written as</p>
+$$y_t = T_t + S_t + R_t,$$
+<p>where $T_t$ is the trend-cycle, $S_t$ is the seasonal component, and $R_t$ is the remainder. The seasonally adjusted value is</p>
+$$y_t - \hat{S}_t = \hat{T}_t + \hat{R}_t.$$
+<p>The hats denote estimates. When seasonal swings grow in proportion to the level of the series, a <strong>multiplicative</strong> model $y_t = T_t \times S_t \times R_t$ fits better, and you adjust by dividing: $y_t / \hat{S}_t = \hat{T}_t \times \hat{R}_t$.</p>
+<p>Adjusted data are closely related to the trend-cycle but are not identical to it. They still contain the remainder, so they are usually more jagged than the trend-cycle curve.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A shop's quarterly sales (in thousands of dollars) have estimated additive seasonal components that repeat each year and sum to zero.</p>
+<p>| Quarter | $y_t$ | $\hat{S}_t$ | $y_t - \hat{S}_t$ | |---|---|---|---| | Q1 | 170 | $-30$ | 200 | | Q2 | 215 | $+10$ | 205 | | Q3 | 260 | $+50$ | 210 | | Q4 | 186 | $-30$ | 216 |</p>
+<p>Raw sales fall by 74 from Q3 to Q4, which looks alarming. Adjusted sales <em>rise</em> by 6. The drop is smaller than the usual seasonal decline of 80, so underlying performance improved.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem 1.</strong> A retailer sells \$120,000 in November and \$150,000 in December. The multiplicative seasonal indices are 1.00 and 1.30. Did underlying business improve?</p>
+<p><strong>Solution.</strong> Divide each value by its index:</p>
+$$\text{Nov: } \frac{120{,}000}{1.00} = 120{,}000, \qquad \text{Dec: } \frac{150{,}000}{1.30} \approx 115{,}385.$$
+<p>Although raw sales rose 25%, adjusted sales fell about 3.8%. December was weak <em>for a December</em>.</p>
+<p><strong>Problem 2.</strong> Using the table, forecast next year's Q1 sales.</p>
+<p><strong>Solution.</strong> Forecast the adjusted series first, then restore seasonality. The average change in adjusted sales is $(216 - 200)/3 \approx 5.33$ per quarter. Assuming this continues, the next adjusted value is about $221.33$. Adding the Q1 component gives</p>
+$$\hat{y} = 221.33 + (-30) \approx 191.3,$$
+<p>or about \$191,300.</p>
+<p><strong>Strategy:</strong> use adjusted data to judge underlying movement, and add (or multiply) the seasonal component back when you need a prediction of actual observed values. Remember that a single unusual change may come from $R_t$ rather than a real turn in the trend.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

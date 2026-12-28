@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White Noise | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="white-noise">White Noise</h2>
+<p><strong>定义</strong>　时间序列 $\{\varepsilon_t\}$ 称为<strong>白噪声</strong>，记作 $\varepsilon_t \sim \mathrm{WN}(0,\sigma^2)$，若对所有 $t$ 和 $s\neq t$ 有：</p>
+$$E[\varepsilon_t]=0,\qquad \mathrm{Var}(\varepsilon_t)=\sigma^2<\infty,\qquad \mathrm{Cov}(\varepsilon_t,\varepsilon_s)=0$$
+<p>因此，其自相关函数在滞后 $k=0$ 时 $\rho(0)=1$，在 $k\neq 0$ 时 $\rho(k)=0$。它的功率谱密度为常数 $f(\omega)=\sigma^2/2\pi$，即各频率强度相同，“白”字正源于与白光的类比。</p>
+<p>注意：<strong>不相关不等于独立</strong>。白噪声只排除了线性关系；若各项还独立同分布，则称为独立白噪声。白噪声的过去值无法用于改进对未来的<em>线性</em>预测。</p>
+<p><strong>例题</strong>　设 $\varepsilon_t \sim \mathrm{WN}(0,\sigma^2)$，差分序列 $Y_t=\varepsilon_t-\varepsilon_{t-1}$ 是白噪声吗？</p>
+<li>均值：$E[Y_t]=0-0=0$</li>
+<li>方差：$\mathrm{Var}(Y_t)=\sigma^2+\sigma^2=2\sigma^2$</li>
+<li>滞后 1 协方差：$\mathrm{Cov}(\varepsilon_t-\varepsilon_{t-1},\ \varepsilon_{t-1}-\varepsilon_{t-2})=-\sigma^2$</li>
+<p>故 $\rho(1)=-\sigma^2/2\sigma^2=-0.5\neq 0$，$Y_t$ <strong>不是</strong>白噪声。可见均值和方差恒定还不够，对白噪声做差分反而会引入相关性。</p>
+<p><strong>解题应用：检验数据是否为白噪声</strong>　某序列有 $T=100$ 个观测值，前 5 个样本自相关系数为 $0.25,\ -0.08,\ 0.05,\ 0.11,\ -0.03$。</p>
+<p><strong>方法一：逐个检查。</strong> 若序列是独立白噪声，大样本下 $r_k$ 近似服从 $N(0,1/T)$，95% 界限为 $\pm1.96/\sqrt{100}=\pm0.196$。这里 $r_1=0.25$ 超出界限。</p>
+<p><strong>方法二：联合检验。</strong> Ljung–Box 统计量为</p>
+$$Q=T(T+2)\sum_{k=1}^{h}\frac{r_k^2}{T-k}$$
+<p>原假设为白噪声时，$Q$ 近似服从 $\chi^2_h$。代入 $h=5$ 得 $Q\approx 8.75<11.07$（5% 临界值），<strong>不能拒绝</strong>原假设。</p>
+<p><strong>如何解读？</strong> 若只检验滞后 1，则 $Q\approx 6.44>3.84$，会拒绝原假设。联合检验把单个显著信号与其他较小的值合并，检验力被稀释。因此应结合问题背景事先选定 $h$：如果理论上预期存在短期相关，就应重点考察小滞后，而不是事后挑选有利的结果。另外，“不能拒绝”并不等于证明了序列是白噪声。</p>
+<p>若检验对象是 ARMA$(p,q)$ 模型的残差，自由度应改为 $h-p-q$。残差中若仍有显著相关，说明模型尚未提取完可预测的结构。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensitivity Analysis | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sensitivity-analysis">Sensitivity Analysis</h2>
+<p><strong>Definition.</strong> Sensitivity analysis measures how much each uncertain input contributes to changes or uncertainty in a model's output. For a model $y = f(x_1,\dots,x_n)$, <strong>local</strong> analysis examines small changes about a nominal point using the partial derivative $\partial f/\partial x_i$. The dimensionless <em>normalized sensitivity</em> is</p>
+$$S_i = \frac{\partial f}{\partial x_i}\cdot\frac{x_i}{y}.$$
+<p>It says that a 1% change in $x_i$ changes $y$ by about $S_i$%. If inputs are independent and their uncertainties are small, linearizing $f$ gives</p>
+$$\sigma_y^2 \approx \sum_{i=1}^{n}\left(\frac{\partial f}{\partial x_i}\right)^2\sigma_i^2.$$
+<p><strong>Global</strong> analysis instead varies inputs over their full ranges. The first-order Sobol index, $\operatorname{Var}(\mathbb{E}[y\mid x_i])/\operatorname{Var}(y)$, is the fraction of output variance explained by $x_i$ alone.</p>
+<p><strong>Worked example.</strong> A pendulum's period is $T = 2\pi\sqrt{L/g}$. Suppose $L = 1.00 \pm 0.02$ m and $g = 9.81 \pm 0.01$ m/s², with independent standard uncertainties.</p>
+<p>Because $T \propto L^{1/2}g^{-1/2}$, we have $S_L = 0.5$ and $S_g = -0.5$. For a power law, the relative uncertainties combine as</p>
+$$\frac{\sigma_T}{T} \approx \sqrt{(0.5 \times 2\%)^2 + (0.5 \times 0.102\%)^2} \approx 1.001\%.$$
+<p>Since $T \approx 2.006$ s, $\sigma_T \approx 0.020$ s. The two sensitivities have equal magnitude, yet length supplies over 99% of the variance because it is far more uncertain.</p>
+<pre class="mermaid">flowchart LR
+    A["Length uncertainty: 2%"] -->|"sensitivity 0.5"| C["Period uncertainty: about 1%"]
+    B["Gravity uncertainty: 0.1%"] -->|"sensitivity -0.5"| C
+    C --> D["Priority: measure length better"]</pre>
+<p><em>Each input's influence on the output depends on both its sensitivity and its uncertainty.</em></p>
+<p><strong>Problem-solving application.</strong> A cylinder's volume is $V = \pi r^2 h$. Both $r$ and $h$ have 1% independent uncertainty, and you can afford to improve only one measurement to 0.5%. Which should you choose?</p>
+<li>Find the sensitivities: $S_r = 2$ and $S_h = 1$.</li>
+<li>Compute the baseline: $\sqrt{(2\times1)^2 + (1\times1)^2} \approx 2.24\%$.</li>
+<li>Improve $r$: $\sqrt{1^2 + 1^2} \approx 1.41\%$.</li>
+<li>Improve $h$: $\sqrt{2^2 + 0.5^2} \approx 2.06\%$.</li>
+<p>Improve the radius. In general, rank inputs by $|S_i|\,\sigma_i/|x_i|$, not by $|S_i|$ alone. If uncertainties are large, inputs interact strongly, or $f$ is highly nonlinear, this local approximation can mislead, so use a global method such as Monte Carlo sampling with Sobol indices.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

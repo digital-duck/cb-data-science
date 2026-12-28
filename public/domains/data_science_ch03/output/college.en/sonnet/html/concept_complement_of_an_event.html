@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complement Of An Event | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="complement-of-an-event">Complement Of An Event</h2>
+<h3 id="definition">Definition</h3>
+<p>Let $S$ be a sample space and $A \subseteq S$ an event. The <strong>complement</strong> of $A$, written $A^c$, is the set of all outcomes in $S$ that are <em>not</em> in $A$:</p>
+$$A^c = \{\omega \in S : \omega \notin A\}$$
+<p><strong>Theorem (Complement Rule).</strong> $P(A^c) = 1 - P(A)$.</p>
+<p><strong>Proof.</strong> By the definition above, $A$ and $A^c$ share no outcomes ($A \cap A^c = \varnothing$) and together make up the whole sample space ($A \cup A^c = S$). Recall that probabilities add for events that share no outcomes, so $P(A \cup A^c) = P(A) + P(A^c)$. Since $P(S) = 1$, it follows that $P(A) + P(A^c) = 1$. $\blacksquare$</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Roll two fair six-sided dice. Find the probability that the sum is at least 4.</p>
+<p>Let $A$ = "sum is at least 4." Counting $A$ directly means adding cases for sums 4 through 12. The complement is much smaller: $A^c$ = "sum is 2 or 3" $= \{(1,1), (1,2), (2,1)\}$.</p>
+<p>With 36 equally likely outcomes,</p>
+$$P(A) = 1 - P(A^c) = 1 - \frac{3}{36} = \frac{11}{12}$$
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>The phrase <strong>"at least one"</strong> is a strong signal to use the complement, because the opposite of "at least one" is "none," which is often a single, easily computed case.</p>
+<p><strong>Problem.</strong> Each login attempt by an automated test independently fails with probability $0.05$. How many attempts are needed for the probability of observing at least one failure to exceed $0.90$?</p>
+<p><strong>Solve.</strong> Let $A$ = "at least one failure in $n$ attempts." Then $A^c$ = "all $n$ attempts succeed." Each attempt succeeds with probability $0.95$, and you can recall that probabilities of independent outcomes multiply, so $P(A^c) = (0.95)^n$. We need</p>
+$$1 - (0.95)^n > 0.90 \quad\Longrightarrow\quad (0.95)^n < 0.10$$
+<p>Take natural logarithms. Because $\ln 0.95 < 0$, dividing by it reverses the inequality:</p>
+$$n > \frac{\ln 0.10}{\ln 0.95} \approx 44.9$$
+<p>So $n = 45$ attempts are required.</p>
+<p><strong>Check your complement.</strong> Negate the event carefully: the complement of "more than 3" is "3 or fewer," not "fewer than 3." Together, $A$ and $A^c$ must cover every outcome exactly once.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

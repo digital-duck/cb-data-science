@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Layered Approach | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="layered-approach">Layered Approach</h2>
+<p>A <strong>layered approach</strong> is a writing strategy that organizes a report into levels of increasing detail, so that different readers can each stop at the depth they need. The top layer (usually an executive summary) gives the conclusion and recommended action. The middle layer (the body) explains the reasoning and main evidence. The bottom layer (appendices) holds the technical material, such as raw data, derivations, code, and test procedures.</p>
+<p>Two rules make the layers work. First, <strong>each layer must stand on its own</strong>: a reader who stops after the summary should still reach the correct decision. Second, <strong>the layers must agree</strong>: every claim higher up should be traceable to support lower down. A layered report is therefore more than a long report with a summary attached.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>An engineering student team tests whether a pedestrian bridge model meets a 500 N load requirement. Their readers are a client, a supervising engineer, and a future student team.</p>
+<p>| Layer | Reader | Content | |---|---|---| | Executive summary | Client | "The bridge held 620 N, exceeding the 500 N requirement by 24%. One joint cracked first and should be reinforced." | | Body | Supervising engineer | Test setup, load–deflection graph, analysis of the joint failure, proposed fix | | Appendices | Future team | Raw sensor readings, calibration records, calculations, build drawings |</p>
+<p>The margin is $(620 - 500)/500 = 24\%$. The client gets the result and the action without reading a graph. The engineer can judge the reasoning, and the future team can reproduce the test.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> Your draft report on a school's energy use opens with three pages on how electricity meters were read. The principal, who must approve funding for new lighting, says, "I can't tell what you want me to do." Restructure it.</p>
+<p><strong>Solution.</strong></p>
+<li><strong>Identify readers and their questions.</strong> The principal asks, "What should I fund, and why?" The facilities manager asks, "Is the estimate sound?" An auditor asks, "Can I check the numbers?"</li>
+<li><strong>Write the top layer first.</strong> State the request, cost, expected savings, and main uncertainty in a few sentences.</li>
+<li><strong>Build the body.</strong> Include only the evidence needed to justify that request, such as current consumption, projected savings, and assumptions.</li>
+<li><strong>Move detail down.</strong> The meter-reading procedure and data tables go to appendices, each cited from the body ("see Appendix A").</li>
+<li><strong>Test the layers.</strong> Have someone read only the summary and state the decision being requested. If they cannot, revise it.</li>
+<p><strong>Watch for a common error:</strong> do not bury a critical limitation in an appendix. If the savings estimate assumes the lights run 10 hours a day and that assumption could change the decision, it belongs in the summary. Sort material by <em>what the reader needs in order to act</em>, not simply by how technical it is.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

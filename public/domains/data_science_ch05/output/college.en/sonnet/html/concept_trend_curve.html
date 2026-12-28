@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Curve | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="trend-curve">Trend Curve</h2>
+<p>A <strong>trend curve</strong> is a line or curve $T(t)$ that models the long-run level of a time series, acting as a "moving mean" around which observations fluctuate. We write each observation as</p>
+$$y_t = T(t) + e_t,$$
+<p>where $e_t$ is the deviation from trend (noise, and possibly seasonal or cyclical effects). A trend curve can come from a fitted formula (linear, quadratic, exponential) or from local averaging (a moving average).</p>
+<p>For a linear trend $T(t) = a + bt$, the <strong>least-squares</strong> method chooses $a$ and $b$ to minimize $\sum (y_t - a - bt)^2$. Setting both partial derivatives to zero gives</p>
+$$b = \frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2}, \qquad a = \bar y - b\bar t.$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A shop's sales (in thousands of dollars) over five months are $12, 15, 14, 19, 20$.</p>
+<p>Here $\bar t = 3$ and $\bar y = 16$. The deviations of $t$ are $-2,-1,0,1,2$, and those of $y_t$ are $-4,-1,-2,3,4$. Therefore</p>
+$$b = \frac{8+1+0+3+8}{4+1+0+1+4} = 2, \qquad a = 16 - 2(3) = 10.$$
+<p>The trend line is $T(t) = 10 + 2t$: sales rise by about \$2,000 per month. The residuals $0, 1, -2, 1, 0$ sum to zero, as they must for a least-squares line with an intercept.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> Quarterly demand is $20, 30, 25, 45, 24, 34, 29, 49$. Forecast quarter 12.</p>
+<p><strong>Strategy.</strong> The pattern repeats every four quarters, so average over exactly one full cycle to cancel the seasonal effect. The first 4-quarter averages are $30, 31, 32, 33, 34$. Each falls <em>between</em> two quarters, so average adjacent pairs to center them:</p>
+$$T(3)=30.5,\; T(4)=31.5,\; T(5)=32.5,\; T(6)=33.5.$$
+<p>The trend rises by $1$ unit per quarter. Extending it gives $T(12) = 33.5 + 6(1) = 39.5$.</p>
+<p>Quarter 12 is a fourth quarter, like quarter 4, where demand exceeded trend by $45 - 31.5 = 13.5$. The forecast is</p>
+$$\hat y_{12} = 39.5 + 13.5 = 53.$$
+<p><strong>Check your reasoning.</strong> The trend value $39.5$ describes the typical level, while $53$ predicts a specific season. This forecast assumes that both the slope and the seasonal pattern persist, an assumption that becomes riskier the farther you extrapolate.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

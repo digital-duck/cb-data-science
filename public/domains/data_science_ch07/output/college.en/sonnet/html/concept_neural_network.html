@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,39 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="neural-network">Neural Network</h2>
-<p><strong>Definition.</strong> A <em>neural network</em> is a parameterized function $f_\theta : \mathbb{R}^n \to \mathbb{R}^m$ composed of alternating linear maps and nonlinear activations. A feedforward network with $L$ layers is defined by the recurrence</p>
-$$
-\mathbf{a}^{(0)} = \mathbf{x}, \qquad \mathbf{a}^{(\ell)} = \sigma\!\left(W^{(\ell)}\mathbf{a}^{(\ell-1)} + \mathbf{b}^{(\ell)}\right), \quad \ell = 1, \dots, L,
-$$
-<p>where $W^{(\ell)} \in \mathbb{R}^{d_\ell \times d_{\ell-1}}$ is the weight matrix, $\mathbf{b}^{(\ell)} \in \mathbb{R}^{d_\ell}$ is the bias vector, and $\sigma$ is a scalar activation applied elementwise. The output is $f_\theta(\mathbf{x}) = \mathbf{a}^{(L)}$, and the full parameter vector is $\theta = \{W^{(\ell)}, \mathbf{b}^{(\ell)}\}_{\ell=1}^{L}$.</p>
-<p><strong>Worked Example.</strong> Consider a two-layer network with architecture $2 \to 3 \to 1$ and ReLU activation $\sigma(z) = \max(0, z)$. Let</p>
-$$
-W^{(1)} = \begin{pmatrix} 1 & 0 \\ -1 & 1 \\ 0 & 1 \end{pmatrix}, \quad \mathbf{b}^{(1)} = \mathbf{0}, \quad W^{(2)} = \begin{pmatrix} 1 & 1 & -1 \end{pmatrix}, \quad b^{(2)} = 0.
-$$
-<p>For input $\mathbf{x} = (2, -1)^\top$, the hidden pre-activation is $W^{(1)}\mathbf{x} = (2, -3, -1)^\top$. After ReLU: $\mathbf{a}^{(1)} = (2, 0, 0)^\top$. The output is $f_\theta(\mathbf{x}) = W^{(2)}\mathbf{a}^{(1)} = 2$.</p>
-<p><strong>Key Theorem (Universal Approximation).</strong> Let $\sigma$ be any continuous, non-polynomial activation function. Then for every continuous function $g : [0,1]^n \to \mathbb{R}$ and every $\varepsilon > 0$, there exists a single-hidden-layer network $f_\theta$ such that</p>
-$$
-\sup_{\mathbf{x} \in [0,1]^n} |f_\theta(\mathbf{x}) - g(\mathbf{x})| < \varepsilon.
-$$
-<p>The proof sketch proceeds by showing that finite linear combinations of shifted copies of $\sigma$ are dense in $C([0,1]^n)$ under the supremum norm; because $\sigma$ is non-polynomial, no finite combination can vanish identically, which supplies the necessary density. Crucially, the theorem guarantees existence but provides no bound on the required width or a practical learning algorithm.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-x1, x2 = sp.symbols('x1 x2')
-x = sp.Matrix([x1, x2])
-
-W1 = sp.Matrix([[1, 0], [-1, 1], [0, 1]])
-b1 = sp.zeros(3, 1)
-W2 = sp.Matrix([[1, 1, -1]])
-
-relu = lambda v: v.applyfunc(lambda z: sp.Max(0, z))
-
-a1 = relu(W1 * x + b1)
-output = W2 * a1
-sp.pprint(sp.simplify(output[0, 0]))</code></pre>
-<p>Running this cell with $\mathbf{x} = (2, -1)^\top$ recovers the scalar output $2$, confirming the worked example symbolically.</p>
+<p>A <strong>neural network</strong> is a function built by connecting simple units called <em>neurons</em>. Each neuron takes a weighted sum of its inputs, adds a bias $b$, and applies a nonlinear <strong>activation function</strong>. Throughout this section, the activation is the step function $s(z) = 1$ if $z > 0$, and $0$ otherwise:</p>
+$$a = s\left(\sum_{i=1}^{n} w_i x_i + b\right)$$
+<p>Neurons are arranged in layers: the inputs feed one or more <strong>hidden layers</strong>, which feed an <strong>output layer</strong>. The weights and biases are the network's adjustable <em>parameters</em>, usually learned from labeled examples. The nonlinearity is essential: without it, a weighted sum of weighted sums is still just a weighted sum plus a constant, so extra layers would add nothing.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A network has two inputs, two hidden neurons, and one output neuron. Classify $\mathbf{x} = (1, 2)$.</p>
+<p><strong>Hidden layer:</strong></p>
+$$h_1 = s(0.5(1) + 0.5(2) - 0.5) = s(1) = 1$$
+$$h_2 = s(1(1) - 1(2) + 0) = s(-1) = 0$$
+<p><strong>Output layer:</strong></p>
+$$y = s(2h_1 + 1h_2 - 1) = s(1) = 1$$
+<p>The network predicts <strong>class 1</strong>. Notice that each layer's outputs become the next layer's inputs.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Classify XOR, which outputs 1 only when exactly one of two binary inputs is 1.</p>
+<p><strong>Can one neuron do it?</strong> The four input cases require $b \le 0$, $w_1 + b > 0$, $w_2 + b > 0$, and $w_1 + w_2 + b \le 0$. Adding the middle two inequalities and subtracting $b$ gives $w_1 + w_2 + b > -b \ge 0$, which contradicts the last one. So no single neuron works: it draws only one straight boundary, and no single line separates XOR's two classes.</p>
+<p><strong>Add a hidden layer.</strong> Break the task into simpler questions:</p>
+<li>$h_1 = s(x_1 + x_2 - 0.5)$: is <em>at least one</em> input on?</li>
+<li>$h_2 = s(x_1 + x_2 - 1.5)$: are <em>both</em> inputs on?</li>
+<li>$y = s(h_1 - h_2 - 0.5)$: at least one, but not both?</li>
+<p>| $(x_1, x_2)$ | $h_1$ | $h_2$ | $y$ | |---|---|---|---| | $(0,0)$ | 0 | 0 | 0 | | $(0,1)$ | 1 | 0 | 1 | | $(1,0)$ | 1 | 0 | 1 | | $(1,1)$ | 1 | 1 | 0 |</p>
+<p><strong>Strategy:</strong> when one neuron cannot solve a problem, use hidden neurons to answer intermediate questions, then combine their answers. Here we chose the weights by hand. In practice, training finds them automatically, using smoother activations that show how small weight changes affect the output.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

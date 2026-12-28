@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,31 +43,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="correlation-coefficient">Correlation Coefficient</h2>
-<p><strong>Definition.</strong> Given two random variables $X$ and $Y$ with finite variances, the <em>Pearson correlation coefficient</em> is defined as</p>
-$$\rho(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \, \sigma_Y}$$
-<p>where $\operatorname{Cov}(X, Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)]$ is the covariance, and $\sigma_X, \sigma_Y > 0$ are the respective standard deviations. For a finite sample of $n$ paired observations $\{(x_i, y_i)\}_{i=1}^n$, the sample correlation coefficient is</p>
-$$r = \frac{\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^n (x_i - \bar{x})^2}\,\sqrt{\sum_{i=1}^n (y_i - \bar{y})^2}}.$$
-<p>The coefficient $r$ is dimensionless and satisfies $-1 \le r \le 1$. A value of $r = 1$ indicates perfect positive linear association, $r = -1$ perfect negative linear association, and $r = 0$ the absence of linear association (though nonlinear dependence may still be present).</p>
-<p><strong>Worked Example.</strong> Consider the five data pairs $(1, 2),\,(2, 4),\,(3, 5),\,(4, 4),\,(5, 5)$. The sample means are $\bar{x} = 3$ and $\bar{y} = 4$. Computing termwise:</p>
-$$\sum (x_i - \bar{x})(y_i - \bar{y}) = (-2)(-2) + (-1)(0) + (0)(1) + (1)(0) + (2)(1) = 6.$$
-$$\sum (x_i - \bar{x})^2 = 4+1+0+1+4 = 10, \qquad \sum (y_i - \bar{y})^2 = 4+0+1+0+1 = 6.$$
-<p>Therefore $r = 6 / \sqrt{10 \cdot 6} = 6/\sqrt{60} \approx 0.775$, indicating a moderately strong positive linear relationship.</p>
-<p><strong>Theorem (Cauchy–Schwarz Bound).</strong> For any sample, $|r| \le 1$, with equality if and only if the points are collinear. This follows directly from the Cauchy–Schwarz inequality applied to the vectors $\mathbf{u} = (x_i - \bar{x})$ and $\mathbf{v} = (y_i - \bar{y})$ in $\mathbb{R}^n$: $|\mathbf{u} \cdot \mathbf{v}| \le \|\mathbf{u}\|\,\|\mathbf{v}\|$.</p>
-<p><strong>Lab Cell (SymPy).</strong></p>
-<pre><code>from sympy.stats import correlation, Normal, E
-import numpy as np
-
-x = [1, 2, 3, 4, 5]
-y = [2, 4, 5, 4, 5]
-
-x_bar, y_bar = np.mean(x), np.mean(y)
-num   = sum((xi - x_bar)*(yi - y_bar) for xi, yi in zip(x, y))
-denom = (sum((xi - x_bar)**2 for xi in x) *
-         sum((yi - y_bar)**2 for yi in y))**0.5
-r = num / denom
-print(f"r = {r:.4f}")   # Expected: 0.7746</code></pre>
+<p><strong>Definition.</strong> For paired data $(x_1,y_1),\dots,(x_n,y_n)$, the <strong>Pearson correlation coefficient</strong> is</p>
+$$r=\frac{\sum (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum (x_i-\bar x)^2}\,\sqrt{\sum (y_i-\bar y)^2}}$$
+<p>It measures the strength and direction of the <em>linear</em> relationship between $x$ and $y$. A point adds to the numerator when both deviations have the same sign, and subtracts when they differ.</p>
+<p><strong>Why $-1\le r\le 1$.</strong> Let $u_i=x_i-\bar x$ and $v_i=y_i-\bar y$, so $r=\dfrac{\mathbf u\cdot\mathbf v}{\|\mathbf u\|\,\|\mathbf v\|}$. The Cauchy–Schwarz inequality states $|\mathbf u\cdot\mathbf v|\le\|\mathbf u\|\,\|\mathbf v\|$, so $|r|\le 1$. Equality holds exactly when $\mathbf v=c\,\mathbf u$, meaning every point lies on one non-horizontal, non-vertical line. Thus $r$ is the cosine of the angle between the centered data vectors. It is undefined if either variable is constant.</p>
+<p><strong>Worked example.</strong> Hours studied $x=(1,2,3,4,5)$ and quiz scores $y=(2,4,5,4,5)$ give $\bar x=3$ and $\bar y=4$.</p>
+<li>$u=(-2,-1,0,1,2)$</li>
+<li>$v=(-2,0,1,0,1)$</li>
+<li>$\sum u_iv_i=4+0+0+0+2=6$</li>
+<li>$\sum u_i^2=10$ and $\sum v_i^2=6$</li>
+$$r=\frac{6}{\sqrt{10\cdot 6}}\approx 0.775$$
+<p>This indicates a fairly strong positive linear association.</p>
+<p><strong>Problem-solving application.</strong> A student computes $r=0$ for $x=(-2,-1,0,1,2)$ and $y=(4,1,0,1,4)$ and concludes the variables are unrelated. Is that right?</p>
+<p>Check the structure: $y=x^2$ exactly, so $y$ is completely determined by $x$. Since $\bar x=0$ and $\bar y=2$,</p>
+$$\sum u_iv_i=(-2)(2)+(-1)(-1)+0+(1)(-1)+(2)(2)=0$$
+<p>The left and right halves cancel. The correct conclusion is that there is no <em>linear</em> association, not no association.</p>
+<p>Use this checklist on any correlation problem:</p>
+<li><strong>Plot first.</strong> Look for curvature, clusters, and outliers, since one extreme point can greatly change $r$.</li>
+<li><strong>Interpret sign and size separately.</strong> $r=-0.9$ is a stronger linear relationship than $r=0.5$.</li>
+<li><strong>Use $r^2$ for explained variation.</strong> In the study example, $r^2=0.6$, so a least-squares line accounts for 60% of the variation in scores.</li>
+<li><strong>Do not infer causation.</strong> A lurking variable, such as prior knowledge, could influence both study time and scores.</li>
+<p><strong>Try it.</strong> If every $x_i$ is converted from hours to minutes, what happens to $r$? Deviations in $x$ are multiplied by 60 in both numerator and denominator, so $r$ is unchanged. In general, rescaling by $x'=ax+b$ preserves $r$ when $a>0$ and flips its sign when $a<0$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

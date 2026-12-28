@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="data-analysis">Data Analysis</h2>
-<p><strong>Definition.</strong> <em>Data analysis</em> is the systematic process of inspecting, cleaning, transforming, and modeling a collection of observations in order to extract meaningful information, draw conclusions, and support decision-making. Formally, let $\mathcal{D} = \{x_1, x_2, \ldots, x_n\}$ be a finite sample drawn from a population with unknown distribution $F$. Data analysis seeks to estimate properties of $F$—such as its mean $\mu$, variance $\sigma^2$, or shape—using functionals of the empirical distribution $\hat{F}_n$, defined by $\hat{F}_n(t) = \frac{1}{n}\sum_{i=1}^{n}\mathbf{1}[x_i \leq t]$.</p>
-<p><strong>Worked Example.</strong> Suppose a student records the daily high temperatures (in °C) over ten consecutive days:</p>
-$$\mathcal{D} = \{22, 25, 19, 28, 23, 21, 30, 26, 24, 20\}$$
-<p>The sample mean is</p>
-$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i = \frac{238}{10} = 23.8 \text{ °C}.$$
-<p>The sample variance, corrected for bias by Bessel's correction, is</p>
-$$s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2 = \frac{1}{9}\sum_{i=1}^{n}(x_i - 23.8)^2 \approx 11.73 \text{ °C}^2,$$
-<p>giving a sample standard deviation of $s \approx 3.42$ °C. These two statistics together provide a concise summary of the distribution's location and spread.</p>
-<p><strong>Key Theorem (Glivenko–Cantelli).</strong> For independent and identically distributed observations, the empirical distribution $\hat{F}_n$ converges uniformly to the true distribution $F$ almost surely:</p>
-$$\sup_{t \in \mathbb{R}} \left|\hat{F}_n(t) - F(t)\right| \xrightarrow{a.s.} 0 \quad \text{as } n \to \infty.$$
-<p>This result guarantees that sufficiently large samples carry faithful information about the underlying population, providing the theoretical foundation for sample-based inference.</p>
-<p><strong>Lab Cell (SymPy).</strong></p>
-<pre><code>from sympy.stats import Normal, E, variance, std
-from sympy import symbols, Rational, sqrt, N
-
-data = [22, 25, 19, 28, 23, 21, 30, 26, 24, 20]
-n = len(data)
-mean = Rational(sum(data), n)
-var  = Rational(sum((x - mean)**2 for x in data), n - 1)
-
-print("Sample mean    :", mean)          # 119/5
-print("Sample variance:", float(var))    # 11.7333...
-print("Sample std dev :", float(sqrt(var)))  # 3.4254...</code></pre>
-<p>Running this cell verifies the hand calculations and introduces the use of exact rational arithmetic to avoid floating-point rounding during exploratory analysis.</p>
+<p><strong>Definition.</strong> Data analysis is the examination and interpretation of prepared (cleaned, consistently formatted) data to uncover patterns and support conclusions. Its mathematical core is summarizing observations and modeling relationships among them.</p>
+<p>For paired data $(x_i, y_i)$, $i=1,\dots,n$, the means $\bar{x}, \bar{y}$ describe center, and the sample standard deviation $s_x=\sqrt{\frac{1}{n-1}\sum (x_i-\bar{x})^2}$ describes spread. Let $S_{xx}=\sum(x_i-\bar x)^2$, $S_{yy}=\sum(y_i-\bar y)^2$, and $S_{xy}=\sum(x_i-\bar x)(y_i-\bar y)$. The correlation $r = S_{xy}/\sqrt{S_{xx}S_{yy}}$ measures the strength of a <em>linear</em> association, with $-1\le r\le 1$.</p>
+<p><strong>Theorem (least squares).</strong> If $S_{xx}>0$, the line $\hat y=a+bx$ minimizing $E=\sum (y_i-a-bx_i)^2$ has $b=S_{xy}/S_{xx}$ and $a=\bar y-b\bar x$.</p>
+<p><em>Proof.</em> Let $c=a-\bar y+b\bar x$. Expanding, and noting that deviations from a mean sum to zero,</p>
+$$E=S_{yy}-2bS_{xy}+b^2S_{xx}+nc^2.$$
+<p>This is smallest when $c=0$ and, since it is an upward parabola in $b$, when $b=S_{xy}/S_{xx}$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Five students report study hours $x=(1,2,3,4,5)$ and quiz scores $y=(52,60,63,71,74)$.</p>
+<p>Here $\bar x=3$, $\bar y=64$, $S_{xx}=10$, $S_{xy}=56$, and $S_{yy}=330-0=330$. So $b=5.6$, $a=64-5.6(3)=47.2$, and</p>
+$$r=\frac{56}{\sqrt{10\cdot 330}}\approx 0.975.$$
+<p>Each additional hour is associated with about 5.6 more points. Since $r^2\approx 0.95$, the line accounts for about 95% of the variation in scores.</p>
+<p><strong>Problem-solving application.</strong> <em>Should you predict the score for 12 hours of study?</em></p>
+<li><strong>Compute:</strong> $\hat y = 47.2+5.6(12)=114.4$.</li>
+<li><strong>Sanity-check:</strong> On a 100-point quiz, this is impossible.</li>
+<li><strong>Diagnose:</strong> $x=12$ lies far outside the observed range $[1,5]$. This is <em>extrapolation</em>, and nothing in the data shows the linear trend continues.</li>
+<li><strong>Check residuals:</strong> Within the range, $e_i=y_i-\hat y_i$ equals $(-0.8, 1.6, -1.0, 1.4, -1.2)$. They are small and sum to zero. The sum is guaranteed by least squares, so it does not validate the model; inspect residuals for curves or outliers instead.</li>
+<li><strong>Interpret carefully:</strong> Correlation does not establish causation. Motivation could raise both study time and scores; a randomized experiment would better isolate the effect of studying.</li>
+<p>A reliable analysis therefore follows a cycle: summarize, model, check assumptions, and state conclusions only as strongly as the data support.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

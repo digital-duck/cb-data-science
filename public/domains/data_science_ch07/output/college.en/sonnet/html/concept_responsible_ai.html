@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsible Ai | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="responsible-ai">Responsible Ai</h2>
+<p><strong>Responsible AI</strong> is the practice of designing and deploying AI systems so that they are <em>fair</em> (errors and benefits are not unjustly distributed), <em>transparent</em> (people can learn how and why decisions are made), and <em>accountable</em> (a named person or organization answers for harms and can correct them). Fairness can be measured. For true outcome $Y$, prediction $\hat{Y}$, and group $G=g$:</p>
+<li><strong>Selection rate:</strong> $P(\hat{Y}=1 \mid G=g)$. Equal rates give <em>demographic parity</em>.</li>
+<li><strong>True positive rate (TPR):</strong> $P(\hat{Y}=1 \mid Y=1, G=g)$. Equal rates give <em>equal opportunity</em>.</li>
+<h3 id="worked-example">Worked example</h3>
+<p>A model screens 100 loan applicants from each of two groups. "Qualified" means the applicant would repay.</p>
+<p>| Group | Qualified | Qualified and approved | Unqualified and approved | |---|---|---|---| | A | 60 | 45 | 5 | | B | 40 | 24 | 6 |</p>
+<p>Selection rates are $50/100 = 0.50$ for A and $30/100 = 0.30$ for B. Their ratio, $0.30/0.50 = 0.60$, falls below the $0.80$ "four-fifths" screening guideline from US employment practice, which signals a need to investigate. TPRs are $45/60 = 0.75$ and $24/40 = 0.60$, so qualified members of B are rejected more often.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Task:</strong> Equalize TPR. Suppose lowering B's approval threshold approves 30 qualified and 12 unqualified applicants.</p>
+<p>B's TPR becomes $30/40 = 0.75$, and the selection ratio rises to $0.42/0.50 = 0.84$. However, B's false positive rate (FPR) is now $12/60 = 0.20$, versus $5/40 = 0.125$ for A. Precision (the share of approvals that repay) is $30/42 \approx 0.71$, versus $0.90$.</p>
+<p>This tension has a mathematical basis. Let $p$ be a group's fraction of qualified applicants and $v$ its precision. Counting false positives two ways gives</p>
+$$\text{FPR} = \frac{p}{1-p}\cdot\frac{1-v}{v}\cdot\text{TPR}.$$
+<p>Therefore, if two groups have different $p$, equal TPR and equal precision $v<1$ (with TPR $>0$) force <em>unequal</em> FPRs. No threshold choice escapes this.</p>
+<p>A responsible team therefore:</p>
+<li>Chooses a fairness criterion based on which errors cause the most harm, and documents why.</li>
+<li>Checks whether the labels themselves reflect past discrimination.</li>
+<li>Confirms the remedy is lawful, since group-specific thresholds are prohibited in many lending and hiring settings.</li>
+<li>Explains decisions, offers appeals, assigns an owner, and re-audits after deployment.</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandas Library | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="pandas-library">Pandas Library</h2>
+<p><strong>Pandas</strong> is a Python library for manipulating and analyzing labeled, tabular data. It has two core structures:</p>
+<li>A <strong>Series</strong> is a one-dimensional array whose values each have a label. The labels form its <strong>index</strong>.</li>
+<li>A <strong>DataFrame</strong> is a two-dimensional table of columns that share one row index. Each column is a Series, and different columns may hold different data types.</li>
+<p>Unlike a plain array, pandas combines Series by <strong>matching labels, not positions</strong>. For Series $a$ and $b$ with unique index sets $I_a$ and $I_b$, the sum $c = a + b$ is indexed by $I_a \cup I_b$:</p>
+$$
+c_i = \begin{cases} a_i + b_i & i \in I_a \cap I_b \\ \text{NaN (missing)} & \text{otherwise} \end{cases}
+$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A store records sales, but one price is missing. Find the total revenue by region.</p>
+<pre><code>import pandas as pd
+
+sales = pd.DataFrame({
+    "region": ["North", "South", "North", "South"],
+    "units":  [10, 4, 6, 8],
+    "price":  [2.5, 5.0, None, 5.0],
+})
+
+# 1. Fill a missing price with that region's median price
+typical = sales.groupby("region")["price"].transform("median")
+sales["price"] = sales["price"].fillna(typical)
+
+# 2. Compute a new column for all rows at once
+sales["revenue"] = sales["units"] * sales["price"]
+
+# 3. Split by region, sum each group, combine the results
+revenue = sales.groupby("region")["revenue"].sum()
+print(revenue)   # North 40.0, South 60.0</code></pre>
+<p>Step 3 follows the <strong>split-apply-combine</strong> pattern. Note the difference between the two group operations: <code>transform</code> returns one value per original row, while <code>sum</code> returns one value per group.</p>
+<p>Filling the price is an assumption, not a recovered fact. Here it contributes $6 \times 2.5 = 15$ of North's revenue, so you should report it.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Sales targets arrive in a different order and include a new West region with no sales. What fraction of its target did each region reach?</p>
+<pre><code>target = pd.Series({"West": 30, "South": 50, "North": 50})
+
+attained = revenue.div(target, fill_value=0)
+print(attained.sort_values())
+# West 0.0, North 0.8, South 1.2</code></pre>
+<p><strong>Reasoning:</strong> Label alignment pairs each region correctly despite the different order. Writing <code>revenue / target</code> would give West <code>NaN</code>. Setting <code>fill_value=0</code> states that no recorded sales means zero revenue.</p>
+<p><strong>Try it:</strong> Compute each sale's share of its region's revenue. Use <code>transform("sum")</code> to build the denominator, then check that the shares within each region add to $1$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

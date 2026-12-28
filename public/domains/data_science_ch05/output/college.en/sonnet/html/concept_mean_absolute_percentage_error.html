@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mean Absolute Percentage Error | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mean-absolute-percentage-error">Mean Absolute Percentage Error</h2>
+<p><strong>Definition.</strong> Given actual values $y_1,\dots,y_n$ (all nonzero) and predictions $\hat{y}_1,\dots,\hat{y}_n$, the <strong>mean absolute percentage error</strong> is</p>
+$$\text{MAPE} = \frac{100\%}{n}\sum_{i=1}^{n}\left|\frac{y_i-\hat{y}_i}{y_i}\right|.$$
+<p>Each term is an error <em>relative to the actual value</em>, so units cancel. Rescaling every $y_i$ and $\hat{y}_i$ by the same $c\neq 0$ leaves MAPE unchanged, which lets you compare forecasts of dollars with forecasts of kilograms. MAPE is undefined if any $y_i=0$ and can become enormous when some $y_i$ is near zero.</p>
+<p><strong>Worked example.</strong> A shop forecasts daily sales:</p>
+<p>| Day | Actual $y$ | Forecast $\hat{y}$ | $\lvert y-\hat{y}\rvert / \lvert y\rvert$ | |---|---|---|---| | 1 | 100 | 90 | 0.10 | | 2 | 200 | 230 | 0.15 | | 3 | 50 | 60 | 0.20 |</p>
+$$\text{MAPE} = \frac{100\%}{3}(0.10+0.15+0.20)=15\%$$
+<p>On average, a forecast misses by 15% of the actual value.</p>
+<p><strong>Problem-solving application: which constant forecast is best?</strong> Demand on three days is $10, 20, 60$. You must predict one number $c$ for all three.</p>
+<p>To minimize MAPE, minimize</p>
+$$f(c)=\sum_i w_i\,|y_i-c|,\qquad w_i=\frac{1}{|y_i|}.$$
+<p><strong>Result.</strong> A minimizer of $f$ is a <em>weighted median</em> of the data with weights $w_i$.</p>
+<p><em>Proof.</em> $f$ is convex and piecewise linear. Between data points, its slope is</p>
+$$f'(c)=\sum_{y_i<c}w_i-\sum_{y_i>c}w_i.$$
+<p>The slope is negative while less than half the total weight lies below $c$, and positive once more than half does. The minimum is where the sign changes. $\qquad\blacksquare$</p>
+<p>Here the weights are $\tfrac{1}{10},\tfrac{1}{20},\tfrac{1}{60}$, or $6:3:1$. The value $10$ alone holds 60% of the total weight, so $c=10$.</p>
+<p>Compare the candidates:</p>
+<li>$c=10$: MAPE $=\frac{100\%}{3}\left(0+0.5+0.833\right)\approx 44.4\%$</li>
+<li>$c=20$ (ordinary median): $\frac{100\%}{3}(1+0+0.667)\approx 55.6\%$</li>
+<li>$c=30$ (mean): $\frac{100\%}{3}(2+0.5+0.5)=100\%$</li>
+<p><strong>The lesson.</strong> MAPE favors low forecasts. For positive data, underforecasting can cost at most 100% per point (at $\hat{y}=0$), while overforecasting has no upper limit. Before choosing MAPE, ask whether this asymmetry matches your real costs. If running out of stock is worse than overstocking, a model tuned to MAPE may push you the wrong way.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,37 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="transformer-model">Transformer Model</h2>
-<p><strong>Definition.</strong> A <em>transformer model</em> is a sequence-to-sequence neural architecture that computes output representations entirely through attention mechanisms and position-wise feed-forward layers, without any recurrence or convolution. Given an input sequence of token embeddings $\mathbf{X} \in \mathbb{R}^{n \times d_{\text{model}}}$, the model produces contextualized representations by stacking $L$ identical encoder blocks, each consisting of a multi-head self-attention sublayer followed by a feed-forward sublayer, with residual connections and layer normalization applied after each.</p>
-<p>The central computation is <em>scaled dot-product attention</em>. For query matrix $Q \in \mathbb{R}^{n \times d_k}$, key matrix $K \in \mathbb{R}^{n \times d_k}$, and value matrix $V \in \mathbb{R}^{n \times d_v}$, the attention output is</p>
-$$\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V.$$
-<p>The factor $\sqrt{d_k}$ prevents the dot products from growing large in magnitude, which would push the softmax into regions of near-zero gradient. Multi-head attention projects $Q$, $K$, $V$ into $h$ independent subspaces, computes attention in each, then concatenates and projects the results:</p>
-$$\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1,\ldots,\text{head}_h)\,W^O, \quad \text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V).$$
-<p><strong>Worked example.</strong> Let $n = 2$, $d_k = 2$, and suppose</p>
-$$Q = K = \begin{pmatrix}1 & 0\\ 0 & 1\end{pmatrix}, \quad V = \begin{pmatrix}1 & 0\\ 0 & 1\end{pmatrix}.$$
-<p>The raw score matrix is $QK^\top / \sqrt{2} = I/\sqrt{2}$. After softmax row-wise, each row becomes approximately $(0.731, 0.269)$ (the diagonal entry wins). The output is a convex combination of value rows, so token 1 attends primarily to itself — a sensible identity-like behavior confirming that the mechanism recovers local focus when no cross-token signal is present.</p>
-<p><strong>Key theorem (Universal approximation via attention).</strong> Any continuous sequence-to-sequence function on a compact domain can be approximated to arbitrary precision by a sufficiently deep transformer with ReLU feed-forward sublayers. This result, established by Yun et al. (2020), parallels the classical universal approximation theorem for MLPs but applies to the sequence-function setting.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>import sympy as sp
-
-d_k = 2
-Q = sp.Matrix([[1, 0], [0, 1]])
-K = Q; V = Q
-scores = Q * K.T / sp.sqrt(d_k)
-
-def softmax_row(M):
-    rows = []
-    for i in range(M.rows):
-        row = M.row(i)
-        exps = [sp.exp(x) for x in row]
-        s = sum(exps)
-        rows.append([e / s for e in exps])
-    return sp.Matrix(rows)
-
-A = softmax_row(scores)
-output = A * V
-sp.pprint(output.applyfunc(lambda x: sp.nsimplify(x, rational=False)))</code></pre>
+<p>A <strong>transformer</strong> is a neural network that processes a sequence of tokens (such as words) by letting every token draw information directly from other tokens through <strong>self-attention</strong>. Distant tokens are therefore connected in one step, rather than through a long chain as in recurrent networks.</p>
+<p>Each token's vector is multiplied by learned matrices to produce a <strong>query</strong> (what it seeks), a <strong>key</strong> (what it offers for matching), and a <strong>value</strong> (the content it passes on). Stacking these as rows of $Q$, $K$, and $V$:</p>
+$$\text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
+<p>Here $d_k$ is the key dimension, and softmax turns each row of scores into positive weights summing to 1. If query and key components are independent with mean 0 and variance 1, their dot product has variance $d_k$. Dividing by $\sqrt{d_k}$ restores variance 1 and keeps softmax from saturating.</p>
+<p>A full transformer layer runs several attention "heads" in parallel, then applies a feed-forward network, with residual connections and normalization. Because attention alone ignores word order, position information must also be supplied.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $d_k=4$, $q=(2,0,0,0)$, with keys $k_1=(1,0,0,0)$, $k_2=(0,1,0,0)$, $k_3=(1,1,0,0)$ and values $v_1=(10,0)$, $v_2=(0,10)$, $v_3=(4,4)$.</p>
+<li><strong>Scores:</strong> $q\cdot k_i = (2,0,2)$.</li>
+<li><strong>Scale</strong> by $\sqrt{4}=2$: $(1,0,1)$.</li>
+<li><strong>Softmax:</strong> $(e,1,e)/(2e+1)\approx(0.422,\,0.155,\,0.422)$.</li>
+<li><strong>Weighted sum:</strong> $0.422v_1+0.155v_2+0.422v_3\approx(5.91,\,3.24)$.</li>
+<p>The output is a blend dominated by the two tokens whose keys match the query.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A layer has 32 heads and stores every attention score in 2 bytes. How much memory do the scores need for $n=8{,}000$ tokens? What happens at $16{,}000$?</p>
+<p><strong>Solution:</strong> Each head compares all token pairs, giving an $n\times n$ matrix:</p>
+$$32 \times 8{,}000^2 \times 2 \text{ bytes} \approx 4.1 \text{ GB}$$
+<p>Since memory grows as $O(n^2)$, doubling $n$ quadruples it to about $16.4$ GB, for just one layer.</p>
+<p><strong>Takeaway:</strong> Long-range access has a quadratic price. Computing all scores also takes $O(n^2 d)$ time for model width $d$. Memory-efficient implementations compute scores in blocks without storing the full matrix, reducing memory use, but exact attention still performs quadratic work.</p>
+<p><strong>Try it:</strong> In the worked example, change $q$ to $(0,2,0,0)$. Which values now dominate, and what is the output?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

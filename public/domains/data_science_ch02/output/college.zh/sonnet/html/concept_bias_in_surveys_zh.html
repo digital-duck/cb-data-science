@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias In Surveys | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bias-in-surveys">Bias In Surveys</h2>
+<p><strong>调查偏差</strong>是指调查结果系统性地偏离总体真实值。若要估计总体比例 $p$，估计量为 $\hat p$，则偏差定义为</p>
+$$\text{Bias}(\hat p)=E[\hat p]-p$$
+<p>它不同于随机抽样误差：扩大样本量能减小随机波动，却<strong>不能消除偏差</strong>。常见来源有两类：</p>
+<li><strong>抽样偏差</strong>：样本不能代表总体，例如覆盖不全、自愿应答或无应答。</li>
+<li><strong>措辞偏差</strong>：问题具有诱导性（“你难道不同意……吗？”），或预设了前提（“你对食堂的糟糕服务有多不满？”）。</li>
+<p>设总体中能被抽到的群体占比为 $W$，其支持率为 $p_c$；抽不到的群体支持率为 $p_u$。则 $p=Wp_c+(1-W)p_u$。若在可覆盖群体中随机抽样，则 $E[\hat p]=p_c$，因此</p>
+$$\text{Bias}=p_c-p=(1-W)(p_c-p_u)$$
+<p>可见，当覆盖不全（$W<1$）<strong>且</strong>两个群体意见不同时，就会产生覆盖偏差。</p>
+<h3 id="例题">例题</h3>
+<p>某校想了解学生是否支持延长图书馆开放时间，但只在图书馆内发放问卷。假设常去图书馆的学生占 30%，支持率为 80%；其余学生占 70%，支持率为 30%，且不会被抽到。</p>
+<p>真实支持率为</p>
+$$p=0.3\times0.8+0.7\times0.3=0.45$$
+<p>调查的期望结果却是 $0.80$，偏差为 $0.80-0.45=0.35$，即高估 35 个百分点。即使发放一万份问卷，这一偏差依然存在。改进办法是从全校名册中随机抽样，并跟进未回复者。</p>
+<h3 id="解题应用-检测措辞偏差">解题应用：检测措辞偏差</h3>
+<p><strong>问题</strong>：将 400 名学生随机分为两组，每组 200 人。A 组回答“为了保护学生健康，你是否支持禁售含糖饮料？”，支持率 62%；B 组回答“你是否支持禁售含糖饮料？”，支持率 48%。措辞是否影响了结果？</p>
+<p><strong>分析</strong>：随机分组使两组具有可比性。原假设为两种措辞下的支持率相同，合并比例 $\bar p=0.55$，于是</p>
+$$z=\frac{0.62-0.48}{\sqrt{0.55\times0.45\left(\frac{1}{200}+\frac{1}{200}\right)}}\approx 2.81$$
+<p>由于 $|z|>1.96$，在 5% 显著性水平下拒绝原假设：措辞确实影响了回答。A 版本附加了正当化理由，应采用更中立的 B 版本。</p>
+<p><strong>解题检查清单</strong>：先问“谁没有机会被抽到或没有回答？”，再问“题目是否暗示了答案？”，最后判断偏差的可能方向。注意，B 版本措辞中立并不保证结果无偏，样本的代表性仍需单独检查。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

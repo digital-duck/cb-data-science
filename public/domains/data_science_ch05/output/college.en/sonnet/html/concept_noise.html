@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,39 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="noise">Noise</h2>
-<p><strong>Definition.</strong> In the context of signal processing and probability theory, <em>noise</em> refers to any random or deterministic disturbance that corrupts an observed signal. Formally, let $s(t)$ denote a deterministic signal and $\eta(t)$ a random process. The <em>observed signal</em> is modeled as</p>
-$$x(t) = s(t) + \eta(t),$$
-<p>where $\eta(t)$ is characterized by its probability distribution, mean, and power spectral density. The most common assumption is <em>additive white Gaussian noise</em> (AWGN), in which $\eta(t) \sim \mathcal{N}(0, \sigma^2)$ independently at each time step, meaning the noise has zero mean, variance $\sigma^2$, and a flat power spectrum across all frequencies.</p>
-<p>The <em>signal-to-noise ratio</em> (SNR) quantifies the relative strength of the signal versus the noise:</p>
-$$\mathrm{SNR} = \frac{P_s}{P_n} = \frac{\mathbb{E}[s(t)^2]}{\mathbb{E}[\eta(t)^2]},$$
-<p>often expressed in decibels as $\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}(\mathrm{SNR})$.</p>
-<p><strong>Worked Example.</strong> Suppose $s(t) = \sin(2\pi t)$ is sampled at $N = 100$ equally spaced points on $[0, 1]$, and corrupted by AWGN with $\sigma = 0.5$. The signal power is $P_s = \tfrac{1}{2}$ (the mean square of a sine wave over a full period), and the noise power is $P_n = \sigma^2 = 0.25$. Thus</p>
-$$\mathrm{SNR} = \frac{0.5}{0.25} = 2, \qquad \mathrm{SNR}_{\mathrm{dB}} = 10\log_{10}(2) \approx 3.01 \text{ dB}.$$
-<p><strong>Key Theorem (Central Limit Theorem for Noise).</strong> If $\eta(t)$ is formed as the sum of $n$ independent, identically distributed random variables each with mean $0$ and variance $\sigma_0^2$, then as $n \to \infty$,</p>
-$$\eta(t) \xrightarrow{d} \mathcal{N}(0,\, n\sigma_0^2).$$
-<p>This theorem justifies the Gaussian noise model in practice: physical noise arising from many independent microscopic sources (thermal fluctuations, shot noise) is well approximated by a Gaussian distribution.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-from sympy import *
-
-t_vals = np.linspace(0, 1, 100)
-s = np.sin(2 * np.pi * t_vals)
-rng = np.random.default_rng(42)
-eta = rng.normal(0, 0.5, size=100)
-x = s + eta
-
-signal_power = np.mean(s**2)
-noise_power  = np.mean(eta**2)
-snr_db = 10 * np.log10(signal_power / noise_power)
-print(f"SNR = {snr_db:.2f} dB")
-
-plt.plot(t_vals, s, label="Clean signal")
-plt.plot(t_vals, x, alpha=0.6, label="Noisy observation")
-plt.legend(); plt.xlabel("t"); plt.title("Signal vs. Noisy Observation")
-plt.show()</code></pre>
+<p><strong>Definition.</strong> Noise is the random, unpredictable variation in a time series that remains after trend, seasonal, and cyclic components are accounted for. In the additive model</p>
+$$y_t = T_t + S_t + C_t + \varepsilon_t,$$
+<p>the noise is $\varepsilon_t$. The simplest model for it is <strong>white noise</strong>, which satisfies, for all $t$:</p>
+$$E[\varepsilon_t]=0,\qquad \operatorname{Var}(\varepsilon_t)=\sigma^2,\qquad \operatorname{Cov}(\varepsilon_t,\varepsilon_s)=0 \;\;(t\neq s).$$
+<p>So white noise has no average bias, constant spread, and no linear memory: past values do not help a linear forecast. Real leftover variation need not behave this way. If it shows a pattern, the model has missed some structure.</p>
+<p><strong>Why averaging helps.</strong> For the mean of $m$ white-noise terms, the zero covariances let variances add:</p>
+$$\operatorname{Var}\!\left(\frac1m\sum_{i=1}^{m}\varepsilon_i\right)=\frac{1}{m^2}\cdot m\sigma^2=\frac{\sigma^2}{m}.$$
+<p>The standard deviation of the average is therefore $\sigma/\sqrt m$.</p>
+<p><strong>Worked example.</strong> A shop's daily sales (in units) have no seasonal or cyclic component and follow the known trend $T_t = 100+2t$. Observed values for $t=1,\dots,5$ are $105, 101, 107, 106, 111$.</p>
+<li>Compute the trend: $102, 104, 106, 108, 110$.</li>
+<li>Subtract it from the observations to get the noise values: $3, -3, 1, -2, 1$.</li>
+<li>Their mean is $0/5=0$, consistent with zero-mean noise.</li>
+<li>Estimate the variance. Because the trend was given rather than fitted, and the noise mean is zero, average the squares over all five values:</li>
+$$\sigma^2\approx\frac{9+9+1+4+1}{5}=4.8,\qquad \sigma\approx 2.19.$$
+<p>A typical day deviates from trend by about 2 units. Five points are too few to confirm that the noise is white.</p>
+<p><strong>Problem-solving application.</strong> A sensor reading a constant temperature has white noise with $\sigma = 0.8^\circ$C. How many readings must be averaged so the standard deviation of the average is at most $0.1^\circ$C?</p>
+<p>Require $\sigma/\sqrt m \le 0.1$:</p>
+$$\sqrt m \ge \frac{0.8}{0.1}=8 \quad\Rightarrow\quad m\ge 64.$$
+<p>Note the cost: halving that target to $0.05^\circ$C requires $256$ readings, four times as many.</p>
+<p><strong>Check your reasoning.</strong> Suppose the values left after removing a model's trend are $+4,+3,+3,-2,-4,-3$. Their mean is about zero, yet neighbors tend to share a sign. This suggests that nearby errors move together, perhaps because of an unmodeled cycle. Averaging adjacent readings would then reduce error more slowly than $\sigma/\sqrt m$ predicts, so improve the model before treating these values as noise.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

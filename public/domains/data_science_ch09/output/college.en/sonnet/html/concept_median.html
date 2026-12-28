@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Median | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="median">Median</h2>
+<p><strong>Definition.</strong> Given $n$ observations sorted so that $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, the <strong>median</strong> $\tilde{x}$ is</p>
+$$\tilde{x}=\begin{cases} x_{((n+1)/2)}, & n \text{ odd}\\[4pt] \dfrac{x_{(n/2)}+x_{(n/2+1)}}{2}, & n \text{ even.}\end{cases}$$
+<p>At least half the data are $\le \tilde{x}$, and at least half are $\ge \tilde{x}$. Because it depends on order rather than magnitude, extreme values have little influence on it.</p>
+<p><strong>Worked example.</strong> Five commute times, in minutes, are $22, 15, 95, 18, 20$. Sorting gives $15, 18, 20, 22, 95$. Since $n=5$, the median is $x_{(3)}=20$. The mean is $170/5=34$, which is longer than four of the five commutes. If $95$ became $950$, the mean would jump to $205$, but the median would remain $20$.</p>
+<p><strong>Why it is "central."</strong> The median minimizes the total absolute distance $f(c)=\sum_{i=1}^n |x_i-c|$.</p>
+<p><em>Proof.</em> Pair the smallest value with the largest, the second smallest with the second largest, and so on. For a pair $a\le b$, the triangle inequality gives $|a-c|+|b-c|\ge b-a$, with equality exactly when $a\le c\le b$. The median lies inside every such interval, so it attains the minimum for every pair at once. When $n$ is odd, the unpaired term $|x_{((n+1)/2)}-c|$ is also minimized at $c=\tilde{x}$. $\blacksquare$</p>
+<p><strong>Problem-solving application.</strong> A town plans one bus stop on a straight road. Riders live at kilometers $1, 2, 4, 7, 16$. Where should the stop go to minimize total walking distance?</p>
+<p>This is exactly the minimization above, so choose the median, kilometer $4$. The total walk is $3+2+0+3+12=20$ km. The mean location, kilometer $6$, gives $5+4+2+1+10=22$ km.</p>
+<p>Now suppose a sixth rider moves in at kilometer $18$. The two middle values are $4$ and $7$, so the conventional median is $5.5$. However, the theorem's pairing argument shows that <em>every</em> point in $[4,7]$ is optimal, each giving a total of $35$ km. The town can therefore use other criteria, such as safety, to pick a site within that interval.</p>
+<p><strong>Computing it.</strong> Sorting and then indexing takes $O(n\log n)$ time. For large datasets, selection algorithms such as Quickselect find the median without fully sorting, in $O(n)$ expected time (though $O(n^2)$ in the worst case). The median-of-medians method guarantees $O(n)$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

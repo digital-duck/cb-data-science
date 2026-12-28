@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Json Format | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="json-format">Json Format</h2>
+<h3 id="定义">定义</h3>
+<p><strong>JSON</strong>（JavaScript Object Notation）是一种用纯文本表示结构化数据的格式。它源自 JavaScript 的对象语法，但独立于任何编程语言，常用于网络接口、配置文件和数据集。</p>
+<p>它有两种组合结构：</p>
+<li><strong>对象</strong> <code>{ }</code>：一组“键: 值”对，键必须是双引号字符串。</li>
+<li><strong>数组</strong> <code>[ ]</code>：一组有顺序的值。</li>
+<p>值只能是字符串、数字、布尔值（<code>true</code>/<code>false</code>）、<code>null</code>、对象或数组。对象和数组可以层层嵌套，因此能描述复杂的层级数据。</p>
+<h3 id="示例解析">示例解析</h3>
+<pre><code>{
+  "class": "高二(1)班",
+  "students": [
+    { "name": "王芳", "scores": [90, 84], "leader": true },
+    { "name": "李明", "scores": [78, 88], "leader": false }
+  ]
+}</code></pre>
+<p>读取数据时，从最外层逐级向内定位。以 Python 变量 <code>data</code> 表示解析结果，<code>data["students"][1]["scores"][0]</code> 的含义是：取 <code>students</code> 数组中的第 2 个元素（下标从 0 开始），再取其第 1 个成绩，结果为 <code>78</code>。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 下面的文本无法解析。请找出错误，并计算该学生的平均分。</p>
+<pre><code>{ name: "陈强", "scores": [80, 90, 94,], }</code></pre>
+<p><strong>第一步：排查语法。</strong> 共有三处错误：</p>
+<li>键 <code>name</code> 缺少双引号。</li>
+<li>数组末尾的 <code>94,</code> 多了逗号。</li>
+<li>对象末尾多了逗号。</li>
+<p>另外要注意，标准 JSON 也不允许注释、单引号字符串、<code>undefined</code> 和 <code>NaN</code>。</p>
+<p><strong>第二步：修正并编程求解。</strong></p>
+<pre><code>import json
+
+text = '{"name": "陈强", "scores": [80, 90, 94]}'
+data = json.loads(text)          # 字符串 → 字典
+avg = sum(data["scores"]) / len(data["scores"])
+data["average"] = avg
+print(json.dumps(data, ensure_ascii=False))  # 字典 → 字符串</code></pre>
+<p>输出：</p>
+<pre><code>{"name": "陈强", "scores": [80, 90, 94], "average": 88.0}</code></pre>
+<p><strong>方法小结：</strong> 处理 JSON 问题可按“校验语法 → 解析 → 按键或下标访问 → 计算 → 序列化”的顺序进行。遇到解析错误时，先查看报错给出的行号和列号，再检查该位置及其前面的引号、逗号和括号。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

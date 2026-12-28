@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuous Random Variable | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="continuous-random-variable">Continuous Random Variable</h2>
+<p>A random variable $X$ is <strong>continuous</strong> if there is a function $f(x)$, called its <strong>probability density function (PDF)</strong>, such that for all $a \le b$:</p>
+$$P(a \le X \le b) = \int_a^b f(x)\,dx, \qquad f(x) \ge 0, \qquad \int_{-\infty}^{\infty} f(x)\,dx = 1$$
+<p>Such variables typically model measurements (time, length, voltage) that can take any value in an interval. Probability is <em>area</em> under the density curve. The height $f(x)$ is not itself a probability and may exceed 1.</p>
+<p>The <strong>cumulative distribution function (CDF)</strong> is $F(x) = P(X \le x) = \int_{-\infty}^{x} f(t)\,dt$. Therefore $P(a \le X \le b) = F(b) - F(a)$, and $f(x) = F'(x)$ wherever $f$ is continuous.</p>
+<p><strong>Theorem.</strong> For any single value $c$, $P(X = c) = 0$.</p>
+<p><strong>Proof.</strong> For every $\varepsilon > 0$,</p>
+$$0 \le P(X=c) \le \int_{c-\varepsilon}^{c+\varepsilon} f(x)\,dx.$$
+<p>The integral approaches $0$ as $\varepsilon \to 0$, so $P(X=c)=0$. $\blacksquare$</p>
+<p>Consequently, $<$ and $\le$ give the same probabilities. A probability of zero does not mean the value is impossible.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A sensor's error $X$ (in mm) has density $f(x) = k(1-x^2)$ on $[-1,1]$ and $0$ elsewhere. Find $k$ and $P(|X| \le 0.5)$.</p>
+<p>Total area must equal 1:</p>
+$$\int_{-1}^{1} k(1-x^2)\,dx = \frac{4k}{3} = 1 \implies k = \frac{3}{4}$$
+<p>Then</p>
+$$P(|X|\le 0.5) = \frac34\int_{-0.5}^{0.5}(1-x^2)\,dx = \frac34\left[x - \frac{x^3}{3}\right]_{-0.5}^{0.5} = \frac{11}{16} \approx 0.69$$
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A component's lifetime $T$ (in years) has density $f(t) = \frac15 e^{-t/5}$ for $t \ge 0$. A manufacturer wants at most 10% of components to fail under warranty. How long can the warranty be?</p>
+<p><strong>Strategy:</strong> the unknown is an interval endpoint, so build the CDF and solve an inequality.</p>
+$$F(w) = \int_0^w \tfrac15 e^{-t/5}\,dt = 1 - e^{-w/5} \le 0.10$$
+$$w \le -5\ln(0.90) \approx 0.527 \text{ years}$$
+<p>The warranty should be at most about <strong>6.3 months</strong>, even though the mean lifetime, $E[T] = \int_0^\infty t f(t)\,dt$, is 5 years. An average alone says little about early failures.</p>
+<p><strong>Try it:</strong> For the same component, show that $P(T > 8 \mid T > 3) = P(T > 5)$. What does this "memoryless" property imply about aging, and is it realistic for a car tire?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Mean Known Sd | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidence-interval-mean-known-sd">Confidence Interval Mean Known Sd</h2>
+<p>A <strong>confidence interval</strong> for a population mean $\mu$ is a range of plausible values built from sample data. Suppose $X_1,\dots,X_n$ are a random sample from a population with unknown mean $\mu$ and <strong>known</strong> standard deviation $\sigma$. The $100(1-\alpha)\%$ interval is</p>
+$$\bar{x} \pm z_{\alpha/2}\,\frac{\sigma}{\sqrt{n}}$$
+<p>Here $\sigma/\sqrt{n}$ is the <strong>standard error</strong>, and $z_{\alpha/2}$ is the standard normal value with upper-tail area $\alpha/2$. For 90%, 95%, and 99% confidence, $z_{\alpha/2}$ is $1.645$, $1.960$, and $2.576$. The method requires a normal population or a sample large enough for the Central Limit Theorem to apply (often $n \ge 30$, more if strongly skewed).</p>
+<p><strong>Why it works.</strong> Under these conditions, $Z = \dfrac{\bar{X}-\mu}{\sigma/\sqrt{n}}$ is exactly or approximately standard normal, so</p>
+$$P\left(-z_{\alpha/2} \le Z \le z_{\alpha/2}\right) = 1-\alpha$$
+<p>Solving the inequalities for $\mu$ gives</p>
+$$P\left(\bar{X} - z_{\alpha/2}\tfrac{\sigma}{\sqrt{n}} \le \mu \le \bar{X} + z_{\alpha/2}\tfrac{\sigma}{\sqrt{n}}\right) = 1-\alpha$$
+<p>The endpoints are random, but $\mu$ is fixed. "95% confidence" means that about 95% of intervals produced by this procedure, over many samples, would capture $\mu$. It does <em>not</em> mean a particular computed interval has a 95% probability of containing it.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A bottling machine has a known $\sigma = 4$ mL. A random sample of $n = 64$ bottles has $\bar{x} = 498.2$ mL. Find a 95% interval for the mean fill.</p>
+<li>Standard error: $4/\sqrt{64} = 0.5$</li>
+<li>Margin of error: $E = 1.960(0.5) = 0.98$</li>
+<li>Interval: $498.2 \pm 0.98 = (497.22,\ 499.18)$ mL</li>
+<p>We are 95% confident that the mean fill is between 497.22 and 499.18 mL.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Decision.</strong> The label claims 500 mL. Since 500 lies above the entire interval, the data suggest the machine is underfilling on average.</p>
+<p><strong>Planning.</strong> The engineer now wants 99% confidence with a margin of at most $0.5$ mL. Set $E = z_{\alpha/2}\,\sigma/\sqrt{n}$ and solve for $n$:</p>
+$$n \ge \left(\frac{z_{\alpha/2}\,\sigma}{E}\right)^2 = \left(\frac{2.576 \times 4}{0.5}\right)^2 \approx 424.7$$
+<p>Always round <strong>up</strong>, so $n = 425$ bottles.</p>
+<p>Notice the trade-offs: higher confidence widens an interval, while more data narrows it. Because width is proportional to $1/\sqrt{n}$, halving the margin of error requires about four times as many observations.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trimmed Mean | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="trimmed-mean">Trimmed Mean</h2>
+<p><strong>定义</strong></p>
+<p>截尾均值（trimmed mean）是将数据排序后，从两端各删去一定比例的值，再对剩余数据求平均。设排序后的数据为 $x_{(1)} \le x_{(2)} \le \cdots \le x_{(n)}$，每端的截尾比例为 $\alpha$（$0 \le \alpha < 0.5$），取 $k = \lfloor \alpha n \rfloor$，则</p>
+$$\bar{x}_{\alpha} = \frac{1}{n-2k}\sum_{i=k+1}^{n-k} x_{(i)}$$
+<p>当 $\alpha = 0$ 时，它就是普通均值；当 $\alpha$ 接近 $0.5$ 时，它趋近于中位数。只要一端的异常值不超过 $k$ 个，无论它们多么极端，都无法把结果任意拉远。（当 $\alpha n$ 不是整数时，不同软件的处理方式可能不同，本节采用向下取整。）</p>
+<p><strong>例题</strong></p>
+<p>十次测量值（已排序）为：2, 65, 68, 70, 72, 74, 75, 77, 79, 98。求 10% 截尾均值。</p>
+<li>计算每端删除个数：$k = \lfloor 0.1 \times 10 \rfloor = 1$。</li>
+<li>删去最小值 2 和最大值 98。</li>
+<li>对剩余 8 个值求平均：$\bar{x}_{0.1} = 580/8 = 72.5$。</li>
+<p>普通均值为 $680/10 = 68$，明显被数值 2 拉低；截尾均值 72.5 更能代表数据的主体，也接近中位数 73。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题：</strong> 七位评委打分，去掉一个最高分和一个最低分后取平均。已知六个分数为 8.0, 8.5, 8.5, 9.0, 9.0, 9.5。第七个分数 $x$ 至少为多少，最终得分才能达到 8.8？</p>
+<p><strong>分析：</strong> $x$ 的大小决定哪些值被删去，因此需要分情况讨论。</p>
+<li>若 $x < 8.0$：保留 8.0, 8.5, 8.5, 9.0, 9.0，得分为 $8.6$。</li>
+<li>若 $8.0 \le x \le 9.5$：两端删去 8.0 和 9.5，得分为 $(35+x)/5$。</li>
+<li>若 $x > 9.5$：保留 8.5, 8.5, 9.0, 9.0, 9.5，得分为 $8.9$。</li>
+<p>令 $(35+x)/5 \ge 8.8$，解得 $x \ge 9.0$。结合第三种情况，答案是 <strong>$x \ge 9.0$</strong>。</p>
+<p>注意，无论第七位评委打多少分，最终得分都被限制在 $[8.6,\ 8.9]$ 内，这正是截尾均值抵抗极端值的体现。</p>
+<p><strong>使用提示：</strong> $\alpha$ 应在查看结果之前确定，不能为了得到想要的数值而事后调整。被删去的数据也未必是错误的，报告时应注明截尾比例。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

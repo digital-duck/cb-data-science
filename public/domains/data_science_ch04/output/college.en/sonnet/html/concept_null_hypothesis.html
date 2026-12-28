@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,27 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="null-hypothesis">Null Hypothesis</h2>
-<p><strong>Definition.</strong> In statistical hypothesis testing, the <em>null hypothesis</em>, denoted $H_0$, is a precise, falsifiable statement about a population parameter that asserts no effect, no difference, or no relationship between variables. It serves as the default position that data must provide sufficient evidence to overturn. Formally, given a parameter $\theta$, the null hypothesis takes the form $H_0\colon \theta = \theta_0$ for some specified value $\theta_0$, while the <em>alternative hypothesis</em> $H_1$ specifies the region of departure (e.g., $H_1\colon \theta \neq \theta_0$, $\theta > \theta_0$, or $\theta < \theta_0$). The null hypothesis is never "accepted"; it is either <em>rejected</em> or <em>not rejected</em> based on evidence.</p>
-<p><strong>Worked Example.</strong> A pharmaceutical researcher claims a new analgesic reduces mean recovery time below the historical mean of $\mu_0 = 72$ hours. She records recovery times $x_1, \ldots, x_{n}$ for $n = 40$ patients and computes the sample mean $\bar{x} = 68.3$ hours with sample standard deviation $s = 11.2$ hours. The hypotheses are:</p>
-$$H_0\colon \mu = 72 \qquad \text{vs.} \qquad H_1\colon \mu < 72.$$
-<p>The test statistic under $H_0$ is the one-sample $t$-statistic:</p>
-$$t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}} = \frac{68.3 - 72}{11.2/\sqrt{40}} \approx -2.09.$$
-<p>With $n - 1 = 39$ degrees of freedom, the one-tailed $p$-value is $P(T_{39} \leq -2.09) \approx 0.022$. At significance level $\alpha = 0.05$, since $p < \alpha$, she rejects $H_0$.</p>
-<p><strong>Key Theorem (Neyman–Pearson Lemma).</strong> For testing a simple null $H_0\colon \theta = \theta_0$ against a simple alternative $H_1\colon \theta = \theta_1$, the most powerful test of size $\alpha$ rejects $H_0$ when the <em>likelihood ratio</em> exceeds a critical threshold:</p>
-$$\Lambda(x) = \frac{\mathcal{L}(\theta_1 \mid x)}{\mathcal{L}(\theta_0 \mid x)} > k_\alpha,$$
-<p>where $\mathcal{L}(\theta \mid x)$ denotes the likelihood of parameter $\theta$ given the observed data $x$. This lemma establishes that rejecting $H_0$ in favour of $H_1$ should be driven by how much more probable the data are under $H_1$ than under $H_0$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from scipy import stats
-import numpy as np
-
-rng = np.random.default_rng(42)
-sample = rng.normal(loc=68.3, scale=11.2, size=40)
-
-t_stat, p_value = stats.ttest_1samp(sample, popmean=72, alternative='less')
-print(f"t = {t_stat:.3f},  p = {p_value:.4f}")
-# Reject H₀ if p &lt; 0.05</code></pre>
+<p><strong>Definition.</strong> The <em>null hypothesis</em>, $H_0$, is a statement of no effect or no change that sets a population parameter $\theta$ equal to a specific value:</p>
+$$H_0:\ \theta = \theta_0$$
+<p>It describes a <strong>parameter</strong> (such as a proportion $p$ or mean $\mu$), never a sample statistic ($\hat p$ or $\bar x$).</p>
+<p>We assume $H_0$ is true and ask how surprising the data would be under that assumption. The equality matters because it fixes a specific sampling distribution from which probabilities can be computed. The logic resembles proof by contradiction, but the conclusion is probabilistic: we either <strong>reject</strong> $H_0$ or <strong>fail to reject</strong> it. We never prove it true.</p>
+<p><strong>Worked example.</strong> A coin lands heads 62 times in 100 independent flips. Is it biased?</p>
+<p>Let $p$ be the probability of heads. "No bias" means</p>
+$$H_0: p = 0.5$$
+<p>The competing claim is $p \neq 0.5$. If $H_0$ is true, the number of heads is approximately normal with</p>
+$$\text{mean} = 100(0.5) = 50, \qquad \text{SD} = \sqrt{100(0.5)(0.5)} = 5$$
+<p>The observed 62 is $(62-50)/5 = 2.4$ standard deviations above the mean. Under this normal approximation, the chance of landing at least that far from 50, in either direction, is about $0.016$. Using a cutoff of $0.05$, chosen in advance, this result is surprising enough to reject $H_0$: the data give evidence that the coin is biased.</p>
+<p><strong>Problem-solving application.</strong> A factory claims its bolts have mean length 40 mm. An engineer samples 64 bolts and finds a mean of 40.3 mm. The population standard deviation is known to be 1.6 mm. Either too long or too short is a defect.</p>
+<li><strong>Parameter:</strong> $\mu$, the mean length of all bolts produced.</li>
+<li><strong>Null hypothesis:</strong> $H_0: \mu = 40$, tested against $\mu \neq 40$.</li>
+<li><strong>Behavior under $H_0$:</strong> The sample mean is approximately normal, centered at 40, with SD $1.6/\sqrt{64} = 0.2$.</li>
+<li><strong>Surprise:</strong> The result is $(40.3-40)/0.2 = 1.5$ standard deviations from center. The chance of being at least this far away is about $0.134$.</li>
+<li><strong>Conclusion:</strong> Since $0.134 > 0.05$, we fail to reject $H_0$. There is not convincing evidence that the mean differs from 40 mm.</li>
+<p>This does <strong>not</strong> show that $\mu$ is exactly 40 mm. A small real shift might go undetected with this sample size. Also, $0.134$ is not the probability that $H_0$ is true; it is a probability about data, calculated by assuming $H_0$.</p>
+<p><strong>Try it:</strong> A website's historical click rate is 8%. After a redesign, you want to know whether the rate <em>increased</em>. State $H_0$ and the competing claim. (Answer: $H_0: p = 0.08$; competing claim: $p > 0.08$.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

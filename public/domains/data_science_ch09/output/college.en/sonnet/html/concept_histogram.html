@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histogram | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="histogram">Histogram</h2>
+<p>A histogram displays how a numerical data set is distributed by grouping values into equal-width <strong>class intervals</strong> (also called bins) and drawing a bar over each interval whose height equals the frequency — the count of data points that fall inside it. Because the horizontal axis represents a continuous numerical scale, the bars are drawn contiguously, with no gaps between them. This is what distinguishes a histogram from a bar chart, where the categories are discrete and gaps between bars are conventional. The vertical axis can show raw frequency or relative frequency (proportion of the total), and the choice of bin width strongly affects the picture: too few bins hides structure, too many bins makes the shape look noisy.</p>
+<p><strong>Worked example.</strong> Suppose 20 students' quiz scores (out of 10) are recorded: 3, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 6, 7, 5, 8, 9, 6. Using class intervals of width 2 — $[2,4)$, $[4,6)$, $[6,8)$, $[8,10]$ — we tally frequencies: 1, 3, 8, 8. Plotting bars of these heights over the four intervals shows a distribution skewed toward higher scores, with a peak in the upper half — information that is invisible from the raw list of numbers alone.</p>
+<p><strong>Problem-solving application.</strong> Choosing bin width is a genuine quantitative decision, not an aesthetic one. A common rule of thumb, Sturges' rule, suggests the number of bins $k$ for $n$ data points as</p>
+$$
+k = \lceil \log_2 n \rceil + 1.
+$$
+<p>For $n = 20$, this gives $k = \lceil 4.32 \rceil + 1 = 6$ bins, and bin width is then $\text{width} = \dfrac{\text{range}}{k}$. This matters in practice: a histogram with too coarse a bin width can mask a bimodal distribution (two distinct peaks, suggesting two subpopulations), while one that is too fine can make a smooth underlying pattern look like random noise. When comparing histograms across data sets of different sizes, converting to relative frequency (dividing each bar's count by $n$) is essential — otherwise differences in height reflect sample size rather than shape.</p>
+<pre class="mermaid">flowchart LR
+    A[Raw data] --> B[Divide into equal class intervals]
+    B --> C[Count frequency per interval]
+    C --> D[Draw contiguous bars, height = frequency]</pre>
+<p><em>Steps for constructing a histogram from raw data; note the absence of gaps between bars, unlike a bar chart.</em></p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

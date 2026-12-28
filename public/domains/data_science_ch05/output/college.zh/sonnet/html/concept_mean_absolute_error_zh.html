@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mean Absolute Error | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mean-absolute-error">Mean Absolute Error</h2>
+<p><strong>定义</strong></p>
+<p>平均绝对误差（MAE）衡量预测误差的平均大小。设实际值为 $y_t$，预测值为 $\hat{y}_t$，误差 $e_t = y_t - \hat{y}_t$，则</p>
+$$\text{MAE} = \frac{1}{n}\sum_{t=1}^{n}|e_t|$$
+<p>取绝对值可避免正负误差相互抵消。MAE 与原数据单位相同（如“件”“°C”），所以容易解释；但它<strong>依赖尺度</strong>，不能直接比较量级或单位不同的序列。</p>
+<p><strong>例题</strong></p>
+<p>某商店 5 天的销量与预测如下（单位：件）：</p>
+<p>| 天 | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | 实际 $y_t$ | 100 | 120 | 130 | 110 | 140 | | 预测 $\hat{y}_t$ | 110 | 115 | 120 | 115 | 100 | | $\lvert e_t\rvert$ | 10 | 5 | 10 | 5 | 40 |</p>
+$$\text{MAE}=\frac{10+5+10+5+40}{5}=14\text{ 件}$$
+<p>即预测平均偏离实际值 14 件。注意这个数字不说明偏高还是偏低。</p>
+<p><strong>解题应用一：选择模型</strong></p>
+<p>上述模型记为 A。模型 B 每天的绝对误差都是 15 件。应选哪个？</p>
+<p>均方根误差定义为 $\text{RMSE}=\sqrt{\frac1n\sum e_t^2}$。</p>
+<p>| 模型 | MAE | RMSE | |---|---|---| | A | 14 | $\sqrt{370}\approx 19.2$ | | B | 15 | 15 |</p>
+<p>两个指标结论相反。若损失与误差大小成正比（每错一件的代价相同），选 A；若大误差代价格外高（如严重缺货），RMSE 对大误差惩罚更重，应选 B。</p>
+<p><strong>解题应用二：最优常数预测</strong></p>
+<p><strong>定理</strong>：使 $f(c)=\frac1n\sum|y_i-c|$ 最小的 $c$ 是数据的<strong>中位数</strong>。</p>
+<p><strong>证明</strong>：当 $c$ 不等于任何数据点时，</p>
+$$f'(c)=\frac{\#\{y_i<c\}-\#\{y_i>c\}}{n}$$
+<p>中位数左侧 $f'(c)\le 0$，右侧 $f'(c)\ge 0$，又因 $f$ 连续，故中位数处取得最小值。$\blacksquare$</p>
+<p>例如需求为 $8, 9, 10, 11, 52$。用中位数 10 预测，MAE 为 9.2；用均值 18 预测，MAE 为 13.6。可见按 MAE 优化的预测瞄准的是“典型值”，受极端值影响较小。如果业务关心总需求量，这种特性反而可能造成系统性低估。</p>
+<p><strong>练习</strong>：若把例题中所有数据改用“打”（12 件）为单位，MAE 变为多少？（答：$14/12\approx1.17$ 打。预测质量没有改变，只是尺度变了。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

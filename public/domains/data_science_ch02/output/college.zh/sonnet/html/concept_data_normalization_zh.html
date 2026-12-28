@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Normalization | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-normalization">Data Normalization</h2>
+<p><strong>定义。</strong> “数据规范化（归一化）”有两层常见含义，解决的问题不同。</p>
+<li><strong>数据库规范化</strong>：依据函数依赖分解表，减少冗余与更新异常。$X \to Y$ 表示 $X$ 的值唯一决定 $Y$ 的值。</li>
+<p>   - <strong>1NF</strong>：每个字段都是原子值。    - <strong>2NF</strong>：满足 1NF，且非主属性不部分依赖于任何候选键。    - <strong>3NF</strong>：对每个非平凡依赖 $X \to A$，要么 $X$ 是超键，要么 $A$ 是主属性（属于某个候选键）。</p>
+<li><strong>最小–最大归一化</strong>：当 $x_{\max}>x_{\min}$ 时，将数值线性映射到 $[0,1]$：</li>
+$$x'=\frac{x-x_{\min}}{x_{\max}-x_{\min}}$$
+<p>由 $0\le x-x_{\min}\le x_{\max}-x_{\min}$，三边同除以正数 $x_{\max}-x_{\min}$，即得 $0\le x'\le 1$。</p>
+<p><strong>例题 1：分解表。</strong> 关系 R（<u>订单号, 商品号</u>, 顾客号, 城市, 商品名, 数量）中，下划线部分为唯一候选键，且有：</p>
+<li>订单号 → 顾客号</li>
+<li>顾客号 → 城市</li>
+<li>商品号 → 商品名</li>
+<li>（订单号, 商品号）→ 数量</li>
+<p>“订单号 → 顾客号”和“商品号 → 商品名”是部分依赖，违反 2NF；“订单号 → 顾客号 → 城市”还形成传递依赖。分解为：</p>
+<li>订单（<u>订单号</u>, 顾客号）</li>
+<li>顾客（<u>顾客号</u>, 城市）</li>
+<li>商品（<u>商品号</u>, 商品名）</li>
+<li>明细（<u>订单号, 商品号</u>, 数量）</li>
+<p>各表均满足 3NF，并可通过公共键无损连接还原。顾客搬家时，只需修改一行。</p>
+<p><strong>例题 2：缩放数值。</strong> 成绩为 $50, 60, 80, 100$，则 $x'=(x-50)/50$，结果为 $0, 0.2, 0.6, 1$。</p>
+<p><strong>解题应用。</strong> 用上述成绩训练模型后，出现新成绩 $120$，应如何处理？</p>
+<p>应沿用<strong>训练集</strong>的参数：</p>
+$$x'=\frac{120-50}{100-50}=1.4$$
+<p>结果超出 $[0,1]$ 并非计算错误，而是说明新数据超出了训练范围。不要用测试数据重新计算最值，否则会造成信息泄漏。</p>
+<p>再考虑异常值：若训练数据中混入 $1000$，则 $80$ 会变为 $30/950\approx0.032$，原有数据被压缩到很窄的区间。此时应先核查异常值；若它真实有效，可考虑基于中位数和四分位距的稳健缩放。</p>
+<p><strong>自测：</strong> 若要映射到 $[-1,1]$，公式是什么？由 $z=2x'-1$ 可知，原成绩 $80$ 对应 $z=0.2$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

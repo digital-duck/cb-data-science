@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,36 +43,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="training-testing-set">Training Testing Set</h2>
-<p><strong>Definition.</strong> Given a dataset $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$, a <em>train–test split</em> is a partition $\mathcal{D} = \mathcal{D}_{\text{train}} \cup \mathcal{D}_{\text{test}}$ with $\mathcal{D}_{\text{train}} \cap \mathcal{D}_{\text{test}} = \emptyset$. The training set $\mathcal{D}_{\text{train}}$ (typically $70$–$80\%$ of $\mathcal{D}$) is used to fit a model $\hat{f}$; the test set $\mathcal{D}_{\text{test}}$ is held out and used solely to evaluate the generalization error of $\hat{f}$ on unseen data. The split must be performed <em>before</em> any modeling decision is made; otherwise information from the test set contaminates the training procedure, a pathology called <strong>data leakage</strong>.</p>
-<p><strong>Worked Example.</strong> Suppose $\mathcal{D}$ contains $n = 100$ observations drawn from the linear model $y = 3x + \varepsilon$, where $x \sim \mathcal{U}(0,1)$ and $\varepsilon \sim \mathcal{N}(0, 0.25)$. We allocate $80$ points to $\mathcal{D}_{\text{train}}$ and $20$ to $\mathcal{D}_{\text{test}}$. Ordinary least squares on $\mathcal{D}_{\text{train}}$ yields an estimate $\hat{\beta}$; the test mean-squared error is then</p>
-$$
-\text{MSE}_{\text{test}} = \frac{1}{|\mathcal{D}_{\text{test}}|} \sum_{(\mathbf{x},y)\in\mathcal{D}_{\text{test}}} \bigl(y - \hat{f}(\mathbf{x})\bigr)^2.
-$$
-<p>Because $\hat{f}$ was never exposed to $\mathcal{D}_{\text{test}}$, $\text{MSE}_{\text{test}}$ is an unbiased estimate of the true expected loss $\mathbb{E}[(y - \hat{f}(\mathbf{x}))^2]$.</p>
-<p><strong>Key Theorem (Bias–Variance Decomposition).</strong> For any estimator $\hat{f}$ and a fresh test point $(x_0, y_0)$,</p>
-$$
-\mathbb{E}\!\left[(y_0 - \hat{f}(x_0))^2\right] = \underbrace{\operatorname{Bias}^2(\hat{f}(x_0))}_{\text{underfitting}} + \underbrace{\operatorname{Var}(\hat{f}(x_0))}_{\text{overfitting}} + \sigma^2_\varepsilon.
-$$
-<p>The irreducible noise $\sigma^2_\varepsilon$ cannot be eliminated; a model evaluated only on training data cannot distinguish its own variance from noise, making an independent test set essential for honest model selection.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error
-import numpy as np
-
-rng = np.random.default_rng(42)
-x = rng.uniform(0, 1, 100)
-y = 3 * x + rng.normal(0, 0.5, 100)
-
-X = x.reshape(-1, 1)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-model = LinearRegression().fit(X_train, y_train)
-print("Test MSE:", mean_squared_error(y_test, model.predict(X_test)))
-print("Estimated slope:", model.coef_[0])   # should be near 3</code></pre>
-<p>Running this cell illustrates that the test MSE reflects generalization performance, not memorization of training patterns.</p>
+<p>A <strong>training set</strong> is the portion of labeled data a model learns from. A <strong>testing set</strong> is a separate portion, held back until learning is finished, used to judge whether the model is accurate enough on data it has not seen. The two must not overlap: scoring a model on its training examples is like giving students an exam made of the practice questions, which rewards memorization.</p>
+<p>For a classifier $f$ and a testing set of $n$ examples $(x_i, y_i)$, the <strong>test accuracy</strong> is</p>
+$$\hat{p} = \frac{1}{n}\sum_{i=1}^{n} \mathbf{1}\big[f(x_i) = y_i\big],$$
+<p>where $\mathbf{1}[\cdot]$ equals 1 for a correct prediction and 0 otherwise. Because $\hat{p}$ comes from a finite sample, it only <em>estimates</em> the true accuracy. If test examples are drawn independently from the same population the model will face, and were never used to build it, the standard error is approximately</p>
+$$SE = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}.$$
+<h3 id="worked-example">Worked Example</h3>
+<p>You have 200 emails labeled "spam" or "not spam." You shuffle them and use 80% (160) for training and 20% (40) for testing. The model classifies 152 training emails and 34 test emails correctly.</p>
+<li>Training accuracy: $152/160 = 95\%$</li>
+<li>Test accuracy: $\hat{p} = 34/40 = 85\%$</li>
+<li>Standard error: $\sqrt{(0.85)(0.15)/40} \approx 0.056$</li>
+<p>An approximate 95% confidence interval is $\hat{p} \pm 1.96\,SE$, or about $74\%$ to $96\%$. If the project requires 90% accuracy, the observed 85% falls short, but the interval is too wide to settle the question. The 10-point gap between training and test accuracy also suggests possible <strong>overfitting</strong>: learning quirks of the training data that do not generalize.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> How many test emails are needed to make the 95% margin of error at most 3 percentage points, assuming accuracy near 85%?</p>
+<p><strong>Solution:</strong> Require $1.96\sqrt{\hat{p}(1-\hat{p})/n} \le 0.03$ and solve for $n$:</p>
+$$n \ge \frac{(1.96)^2(0.85)(0.15)}{(0.03)^2} \approx 544.2$$
+<p>You need at least <strong>545</strong> test emails. Since precision improves with $\sqrt{n}$, halving the margin requires about four times as much test data.</p>
+<p><strong>Watch for data leakage.</strong> Suppose you try 20 model settings and keep whichever scores highest on the testing set. That score is now optimistically biased, because the test data helped choose the model. Instead, split the data three ways: train on the training set, compare settings on a <strong>validation set</strong>, and use the testing set once, for the final evaluation.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

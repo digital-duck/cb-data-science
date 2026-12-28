@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autocorrelation | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="autocorrelation">Autocorrelation</h2>
+<p><strong>Autocorrelation</strong> measures how strongly a time series is related to a copy of itself shifted by $k$ time steps (the lag). A positive value means observations $k$ steps apart tend to fall on the same side of the mean. A negative value means they tend to fall on opposite sides.</p>
+<p>Suppose the series has the same mean $\mu$ and finite variance $\sigma^2>0$ at every time, and the covariance between two observations depends only on how far apart they are. Then its autocorrelation at lag $k$ is</p>
+$$\rho(k)=\frac{E\big[(X_t-\mu)(X_{t+k}-\mu)\big]}{\sigma^2}.$$
+<p>It satisfies $\rho(0)=1$, $\rho(-k)=\rho(k)$, and $|\rho(k)|\le 1$, just like an ordinary correlation.</p>
+<p>With data $x_1,\dots,x_n$ and sample mean $\bar{x}$, we estimate it by</p>
+$$r_k=\frac{\sum_{t=1}^{n-k}(x_t-\bar{x})(x_{t+k}-\bar{x})}{\sum_{t=1}^{n}(x_t-\bar{x})^2}.$$
+<h3 id="worked-example">Worked Example</h3>
+<p>Find $r_1$ and $r_2$ for the series $2, 4, 6, 8, 10$.</p>
+<li>The mean is $\bar{x}=6$, so the deviations are $-4,-2,0,2,4$.</li>
+<li>The denominator is $16+4+0+4+16=40$.</li>
+<li>At lag 1, multiply neighboring deviations: $8+0+0+8=16$, so $r_1=16/40=0.4$.</li>
+<li>At lag 2, multiply deviations two steps apart: $0+(-4)+0=-4$, so $r_2=-4/40=-0.1$.</li>
+<p>Notice that $r_1$ is not 1, even though the data lie on a perfect line. Autocorrelation compares deviations from one overall mean, and short samples give few pairs. A trend also means the mean is not constant, so remove the trend before interpreting $r_k$ as an estimate of $\rho(k)$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A store records 100 days of sales with no trend and finds $r_1=0.06$, $r_7=0.52$, and $r_{14}=0.35$. Is there a usable pattern?</p>
+<p><strong>Strategy:</strong> Compare each value with what chance alone would produce. If the observations were independent, then for large $n$, about 95% of the values $r_k$ $(k\ge1)$ would fall within</p>
+$$\pm\frac{1.96}{\sqrt{n}}=\pm 0.196.$$
+<p><strong>Solution:</strong> The value $r_1$ lies inside this range, so there is little evidence that one day's sales help predict the next day's. Both $r_7$ and $r_{14}$ lie well outside it. Large values at 7 and 14 days point to a <strong>weekly pattern</strong>, so a forecast for next Friday should use information from previous Fridays.</p>
+<p><strong>Caution:</strong> If you check 20 lags of independent data, you should expect about one to fall outside the range by chance. Give more weight to large values that form a sensible pattern than to a single isolated one.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

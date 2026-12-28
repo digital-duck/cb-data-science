@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,25 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="ethics-in-data-science">Ethics In Data Science</h2>
-<p><strong>Definition.</strong> Ethics in data science is the systematic study of moral obligations that arise when collecting, processing, analyzing, and deploying data-driven models. It addresses three interlocking domains: <em>privacy</em> (the right of individuals to control information about themselves), <em>fairness</em> (the requirement that algorithmic decisions do not unjustly discriminate), and <em>accountability</em> (the obligation to explain, audit, and correct automated systems). Formally, a data pipeline $\mathcal{P}: \mathcal{X} \to \mathcal{Y}$ is said to satisfy <strong>demographic parity</strong> with respect to a protected attribute $A \in \{0,1\}$ if</p>
-$$P(\hat{Y} = 1 \mid A = 0) = P(\hat{Y} = 1 \mid A = 1),$$
-<p>where $\hat{Y}$ denotes the model's binary prediction. Violations of this condition constitute a measurable, quantifiable form of algorithmic bias.</p>
-<p><strong>Worked Example.</strong> A credit-scoring model trained on historical loan data produces acceptance rates of $78\%$ for group $A=0$ and $52\%$ for group $A=1$. The disparity ratio is $52/78 \approx 0.667$, below the widely-cited <strong>four-fifths rule</strong> threshold of $0.8$. One corrective strategy is <strong>reweighting</strong>: assign each training sample $(x_i, y_i)$ a weight</p>
-$$w_i = \frac{P(A)}{P(A = a_i)},$$
-<p>effectively rebalancing the empirical distribution so the model cannot exploit group membership as a proxy feature. After reweighting and retraining, practitioners re-evaluate both the disparity ratio and overall accuracy, accepting a possible accuracy–fairness trade-off as an explicit design decision rather than an overlooked artifact.</p>
-<p><strong>Key Theorem (Impossibility of Simultaneous Fairness Criteria).</strong> Chouldechova (2017) proved that when base rates differ across groups ($P(Y=1 \mid A=0) \neq P(Y=1 \mid A=1)$), no classifier can simultaneously satisfy demographic parity, equalized odds, and calibration. This result is not a failure of engineering; it is a mathematical fact that forces practitioners to <em>choose</em> which fairness criterion the application's social context demands, and to document that choice transparently.</p>
-<p><strong>Lab Cell (SymPy).</strong></p>
-<pre><code>from sympy import symbols, Rational, simplify
-
-p0, p1 = Rational(78, 100), Rational(52, 100)
-disparity_ratio = simplify(p1 / p0)
-four_fifths_satisfied = disparity_ratio &gt;= Rational(4, 5)
-
-print(f"Disparity ratio: {disparity_ratio}")          # 2/3
-print(f"Four-fifths rule satisfied: {four_fifths_satisfied}")  # False</code></pre>
-<p>Running this cell makes the bias quantification reproducible and auditable — a habit that operationalizes the accountability principle from the outset of any project.</p>
+<p><strong>Data ethics</strong> is the practice of making responsible choices at every stage of a data project: collection, analysis, use and dissemination. Four questions guide it:</p>
+<li><strong>Consent:</strong> Did people agree to this use of their data?</li>
+<li><strong>Privacy:</strong> Can someone be identified or harmed by what is stored or released?</li>
+<li><strong>Fairness:</strong> Do errors or benefits fall unevenly across groups?</li>
+<li><strong>Accountability:</strong> Can decisions be explained, challenged and corrected, and who is responsible for doing so?</li>
+<p>Legal compliance is necessary but may not settle these questions. Removing a protected attribute, such as race, also does not guarantee fairness, because other variables (such as ZIP code) can act as <strong>proxies</strong> for it.</p>
+<h3 id="worked-example-auditing-a-loan-model">Worked Example: Auditing a Loan Model</h3>
+<p>A bank tests a model on past applicants whose ability to repay is assumed to be known.</p>
+<p>| Group | Applicants | Approved | Qualified | Qualified and approved | |---|---|---|---|---| | A | 500 | 300 | 350 | 280 | | B | 300 | 120 | 150 | 90 |</p>
+<p><strong>Step 1: Compare approval rates.</strong></p>
+$$\frac{P(\text{approved}\mid B)}{P(\text{approved}\mid A)}=\frac{120/300}{300/500}=\frac{0.40}{0.60}\approx 0.67$$
+<p>This is below $0.80$, the "four-fifths rule" used in US employment guidelines as a screening heuristic. It signals a need for investigation, but does not by itself prove discrimination.</p>
+<p><strong>Step 2: Compare qualified applicants.</strong> The approval rate is $280/350 = 0.80$ for group A but $90/150 = 0.60$ for group B. A qualified person in B is twice as likely to be rejected ($40\%$ versus $20\%$).</p>
+<p><strong>Step 3: Act.</strong> Check whether B is underrepresented or mismeasured in the training data, look for proxy variables, and retest after each change. Also question the "qualified" labels, since past decisions can embed past bias.</p>
+<h3 id="problem-solving-application-releasing-data-safely">Problem-Solving Application: Releasing Data Safely</h3>
+<p>A clinic wants to share records after deleting names. However, birth date, sex and ZIP code can be matched against public records to re-identify people.</p>
+<p>One safeguard is <strong>$k$-anonymity</strong>: every combination of these identifying fields must be shared by at least $k$ records. Suppose exact ages and ZIP codes are generalized:</p>
+<p>| Age | ZIP | Diagnosis | |---|---|---| | 20–29 | 021** | Asthma | | 20–29 | 021** | Diabetes | | 20–29 | 021** | Asthma | | 30–39 | 021** | HIV | | 30–39 | 021** | HIV |</p>
+<p>The group sizes are $3$ and $2$, so the table is $2$-anonymous. Yet anyone known to be a 34-year-old in this dataset is revealed to have HIV. The remedy is to require varied sensitive values within each group (<strong>$\ell$-diversity</strong>), by merging groups or withholding records. This reduces detail, so you must weigh usefulness against risk, and even then, no single metric guarantees safety.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frequency Distribution | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="frequency-distribution-频数分布">Frequency Distribution（频数分布）</h2>
+<p><strong>定义</strong></p>
+<p><strong>频数分布</strong>是对数据集的一种整理方式：列出每个取值（或互不重叠的区间）及其出现次数。设样本量为 $n$，第 $i$ 类的<strong>频数</strong>为 $f_i$，共 $k$ 类，则有</p>
+$$\sum_{i=1}^{k} f_i = n$$
+<p>由频数可进一步得到：</p>
+<li><strong>相对频数</strong>：$r_i = f_i/n$，且 $\sum r_i = 1$；</li>
+<li><strong>累积频数</strong>：$F_i = f_1 + f_2 + \cdots + f_i$，表示不超过第 $i$ 类的数据个数（要求类别可排序）。</li>
+<p>当取值很多或数据连续时，应分组统计。各组须互斥且覆盖全部数据，常用左闭右开区间 $[a, b)$。</p>
+<p><strong>例题</strong></p>
+<p>20 名学生每周的自习时间（小时）如下：</p>
+<p>3, 7, 8, 5, 12, 9, 6, 10, 4, 8, 11, 7, 9, 13, 2, 8, 6, 14, 7, 9</p>
+<p>取组距为 3，从 2 开始分组：</p>
+<p>| 区间 | 频数 $f_i$ | 相对频数 $r_i$ | 累积频数 $F_i$ | |---|---|---|---| | $[2,5)$ | 3 | 0.15 | 3 | | $[5,8)$ | 6 | 0.30 | 9 | | $[8,11)$ | 7 | 0.35 | 16 | | $[11,14)$ | 3 | 0.15 | 19 | | $[14,17)$ | 1 | 0.05 | 20 |</p>
+<p>检验：频数之和为 $20 = n$。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题一：</strong> 自习时间少于 11 小时的学生占多少？</p>
+<p>直接读累积频数：$16/20 = 80\%$。</p>
+<p><strong>问题二：</strong> 仅凭分组表估计平均数。</p>
+<p>原始数值未知时，用组中值 $m_i$ 代表该组数据：</p>
+$$\bar{x} \approx \frac{1}{n}\sum_{i=1}^{k} f_i m_i = \frac{3(3.5)+6(6.5)+7(9.5)+3(12.5)+1(15.5)}{20} = \frac{169}{20} = 8.45$$
+<p>由原始数据算得的精确值为 $158/20 = 7.9$。差异来自<strong>分组造成的信息损失</strong>：本例中许多数据位于组中值左侧，因此估计偏高。</p>
+<p><strong>问题三：</strong> 中位数落在哪一组？</p>
+<p>$n = 20$，中位数是第 10、11 个数据的平均。由于 $F_2 = 9 < 10$ 且 $F_3 = 16 \ge 11$，两者都在 $[8,11)$ 内，故中位数也在该组。</p>
+<p><strong>解题要点：</strong> 先确认分组无重叠、无遗漏，再核对 $\sum f_i = n$。求“占比”用相对频数，求“位置”用累积频数。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

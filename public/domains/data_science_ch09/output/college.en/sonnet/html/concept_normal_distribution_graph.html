@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normal Distribution Graph | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="normal-distribution-graph">Normal Distribution Graph</h2>
+<p>A <strong>normal distribution graph</strong> is the bell-shaped plot of the probability density function of a continuous random variable $X \sim N(\mu,\sigma^2)$:</p>
+$$f(x)=\frac{1}{\sigma\sqrt{2\pi}}\,e^{-\frac{(x-\mu)^2}{2\sigma^2}}$$
+<p>The two parameters control the picture:</p>
+<li>The <strong>mean</strong> $\mu$ locates the center. The curve is symmetric about $x=\mu$, which is also the median and mode.</li>
+<li>The <strong>standard deviation</strong> $\sigma>0$ sets the spread. The peak height is $\frac{1}{\sigma\sqrt{2\pi}}$, so a larger $\sigma$ gives a shorter, wider curve.</li>
+<li>The <strong>inflection points</strong>, where the curve changes its direction of bending, are at $x=\mu\pm\sigma$. This follows from $f''(x)=f(x)\,\dfrac{(x-\mu)^2-\sigma^2}{\sigma^4}$, which changes sign there.</li>
+<p><strong>Area, not height, represents probability:</strong> $P(a\le X\le b)=\int_a^b f(x)\,dx$, and the total area is $1$. About $68\%$, $95\%$, and $99.7\%$ of the area lies within $1$, $2$, and $3$ standard deviations of $\mu$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Suppose heights in a population are normal with $\mu=170$ cm and $\sigma=8$ cm. Sketch the curve and find $P(162\le X\le 186)$.</p>
+<li><strong>Center and peak:</strong> The peak is at $x=170$, with height $\frac{1}{8\sqrt{2\pi}}\approx 0.0499$.</li>
+<li><strong>Shape:</strong> Inflection points are at $162$ and $178$. The tails approach the horizontal axis near $146$ and $194$ but never touch it.</li>
+<li><strong>Standardize</strong> using $z=\frac{x-\mu}{\sigma}$: the bounds become $z=-1$ and $z=2$.</li>
+<li><strong>Add the areas</strong> on each side of the mean. By symmetry, half of $68.27\%$ plus half of $95.45\%$ gives $34.13\%+47.72\%\approx 81.9\%$.</li>
+<h3 id="problem-solving-application-reading-a-graph-backward">Problem-Solving Application: Reading a Graph Backward</h3>
+<p>A plot of battery lifetimes peaks at $x=50$ hours with height $0.0798$. What fraction of batteries last more than $60$ hours, assuming the model is normal?</p>
+<p>The peak's location gives $\mu=50$. Its height determines the spread:</p>
+$$\sigma=\frac{1}{0.0798\sqrt{2\pi}}\approx 5$$
+<p>Then $60$ hours corresponds to $z=\frac{60-50}{5}=2$. About $95.45\%$ of the area lies within $|z|\le 2$, leaving $4.55\%$ split equally between two tails. Therefore $P(X>60)\approx 2.28\%$.</p>
+<p><strong>Strategy:</strong> Mark $\mu$ and $\sigma$, shade the requested region, convert its boundaries to $z$-scores, and use symmetry. Your sketch also provides a sanity check: a region lying entirely in one tail must have probability less than $0.5$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

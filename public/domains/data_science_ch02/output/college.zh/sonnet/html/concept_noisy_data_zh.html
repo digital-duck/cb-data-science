@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Noisy Data | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="noisy-data">Noisy Data</h2>
+<h3 id="定义">定义</h3>
+<p><strong>噪声数据</strong>（noisy data）是指含有错误、异常值或无关信息，从而掩盖真实规律的数据。常用的加性噪声模型为</p>
+$$y_i = f(x_i) + \varepsilon_i$$
+<p>其中 $f(x_i)$ 是真实信号，$\varepsilon_i$ 是噪声。常见情形有三类：</p>
+<li><strong>随机误差</strong>：如传感器读数的小幅波动。</li>
+<li><strong>异常值</strong>：如录入时多敲了一位数字。异常值也可能是真实的罕见事件。</li>
+<li><strong>无关特征</strong>：如用学号预测考试成绩。</li>
+<h3 id="例题-找出异常值">例题：找出异常值</h3>
+<p>某传感器读数为 $10, 12, 11, 13, 12, 11, 95$。95 是异常值吗？</p>
+<p><strong>方法一：标准分数。</strong> 样本均值 $\bar{x}\approx 23.43$，样本标准差 $s\approx 31.57$，故</p>
+$$z=\frac{95-23.43}{31.57}\approx 2.27$$
+<p>若以 $|z|>3$ 为标准，95 竟不算异常。原因是它同时抬高了均值和标准差，从而“掩护”了自己，这称为<strong>掩蔽效应</strong>。</p>
+<p><strong>方法二：中位数绝对偏差（MAD）。</strong> 中位数 $\tilde{x}=12$，各数与它的绝对偏差的中位数为 $\text{MAD}=1$。修正标准分数为</p>
+$$M=\frac{0.6745\,(95-12)}{1}\approx 55.98$$
+<p>它远大于常用阈值 3.5，因此应标记为异常值。中位数和 MAD 受极端值影响很小，是<strong>稳健统计量</strong>。</p>
+<p>标记之后应先核查来源。若确认 95 是录入错误且无法更正，剔除后均值从 23.43 变为 11.5。</p>
+<h3 id="解题应用-用平均抑制随机噪声">解题应用：用平均抑制随机噪声</h3>
+<p><strong>问题：</strong> 某恒定温度的测量噪声相互独立，均值为 0，标准差 $\sigma=2^\circ\text{C}$。至少平均多少次读数，才能使结果的标准差不超过 $0.5^\circ\text{C}$？</p>
+<p><strong>分析：</strong> 由独立性，方差可以相加：</p>
+$$\operatorname{Var}\left(\frac{1}{k}\sum_{i=1}^{k}\varepsilon_i\right)=\frac{1}{k^2}\cdot k\sigma^2=\frac{\sigma^2}{k}$$
+<p>因此要求 $\dfrac{2}{\sqrt{k}}\le 0.5$，解得 $k\ge 16$。</p>
+<p><strong>注意适用条件：</strong></p>
+<li>噪声减半需要 4 倍数据量。</li>
+<li>平均不能消除系统偏差。若传感器始终偏高 $1^\circ\text{C}$，平均再多次仍偏高 $1^\circ\text{C}$。</li>
+<li>若温度本身在变化，过宽的平均窗口会把真实变化一起抹平。</li>
+<li>面对尖峰型异常值，中值滤波通常比均值滤波更合适。</li>
+<p><strong>练习：</strong> 若要求标准差不超过 $0.2^\circ\text{C}$，至少需要多少次读数？（答案：100 次）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

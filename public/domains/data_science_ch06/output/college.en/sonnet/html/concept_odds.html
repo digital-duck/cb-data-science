@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odds | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="odds">Odds</h2>
+<p><strong>Definition.</strong> The <strong>odds in favor</strong> of an event $A$ are the ratio of the probability that $A$ occurs to the probability that it does not:</p>
+$$O(A)=\frac{P(A)}{1-P(A)}, \qquad P(A)\neq 1$$
+<p>Solving for $P(A)$ reverses the conversion:</p>
+$$P(A)=\frac{O(A)}{1+O(A)}$$
+<p>Probability lies in $[0,1]$, but odds lie in $[0,\infty)$. Odds of $1$ ("even odds") mean $P(A)=0.5$. Odds written $a:b$ mean $a/b$, so $P(A)=a/(a+b)$. The <strong>odds against</strong> $A$ are the reciprocal, $1/O(A)$, for $O(A)>0$.</p>
+<p>When all outcomes are equally likely, odds are simply (favorable outcomes) : (unfavorable outcomes).</p>
+<p><strong>Worked example.</strong> You draw one card from a standard 52-card deck. What are the odds in favor of drawing a heart?</p>
+<p>There are 13 hearts and 39 non-hearts, so</p>
+$$O(\text{heart})=\frac{13}{39}=\frac13,$$
+<p>or $1:3$. Check with the formula: $P=\tfrac14$, and $\tfrac{1/4}{3/4}=\tfrac13$. Note that odds of $1:3$ do <strong>not</strong> mean a probability of $1/3$.</p>
+<p><strong>Problem-solving application: updating with evidence.</strong> Odds make Bayes' theorem especially efficient. For a hypothesis $H$ and evidence $E$, write Bayes' theorem for both $H$ and its complement $H^c$:</p>
+$$P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E)}, \qquad P(H^c\mid E)=\frac{P(E\mid H^c)P(H^c)}{P(E)}$$
+<p>Dividing the first by the second cancels $P(E)$:</p>
+$$\underbrace{\frac{P(H\mid E)}{P(H^c\mid E)}}_{\text{posterior odds}}=\underbrace{\frac{P(E\mid H)}{P(E\mid H^c)}}_{\text{likelihood ratio}}\times\underbrace{\frac{P(H)}{P(H^c)}}_{\text{prior odds}}$$
+<p><em>Problem.</em> A disease affects 1% of a population. A test detects it 90% of the time and gives a false positive 5% of the time. If a randomly chosen person tests positive, how likely is it that they have the disease?</p>
+<li>Prior odds: $1:99$.</li>
+<li>Likelihood ratio: $0.90/0.05=18$.</li>
+<li>Posterior odds: $18\times\frac{1}{99}=\frac{2}{11}$, or $2:11$.</li>
+<li>Convert to probability: $\frac{2}{2+11}=\frac{2}{13}\approx 0.154$.</li>
+<p>Despite the positive result, the chance of disease is only about 15%, because the condition was rare to begin with.</p>
+<p><strong>Try it.</strong> Suppose a second test, with the same error rates and independent of the first given disease status, is also positive. Multiply again: $\frac{2}{11}\times 18=\frac{36}{11}$, giving $P=\frac{36}{47}\approx 0.766$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

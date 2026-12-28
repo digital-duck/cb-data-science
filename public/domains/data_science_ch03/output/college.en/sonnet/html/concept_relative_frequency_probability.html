@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relative Frequency Probability | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="relative-frequency-probability">Relative Frequency Probability</h2>
+<p><strong>Definition.</strong> If an experiment is repeated $n$ times and event $A$ occurs $n_A$ times, the <strong>relative frequency</strong> of $A$ is</p>
+$$f_n(A) = \frac{n_A}{n}$$
+<p>We use $f_n(A)$ as an estimate of $P(A)$. This <em>empirical</em> approach works even when outcomes are not equally likely, as with defective parts or weather. It assumes that trials are independent and that the underlying probability $p = P(A)$ stays constant.</p>
+<p><strong>Why it works.</strong> The count $n_A$ is binomial, so $f_n$ has mean $p$ and variance $p(1-p)/n$. Chebyshev's inequality then gives, for any $\varepsilon > 0$,</p>
+$$P\big(|f_n - p| \ge \varepsilon\big) \le \frac{p(1-p)}{n\varepsilon^2} \le \frac{1}{4n\varepsilon^2}$$
+<p>The last step uses $p(1-p) \le \tfrac14$. As $n \to \infty$, the bound goes to $0$. This is the <strong>Weak Law of Large Numbers</strong>: large deviations between $f_n$ and $p$ become increasingly unlikely. It does <em>not</em> say that a run of one outcome must soon be "balanced out" by the other.</p>
+<p><strong>Worked example.</strong> An inspector finds 18 defective parts among 600 sampled from Machine A.</p>
+$$P(\text{defective}) \approx \frac{18}{600} = 0.03$$
+<p>In a run of 20,000 parts from this machine, we would expect about $20{,}000 \times 0.03 = 600$ defective parts.</p>
+<p><strong>Problem-solving application.</strong></p>
+<p><em>Problem 1: Combining data.</em> Machine B produced 14 defective parts in a sample of 200, a relative frequency of $0.07$. If each machine makes half the factory's output, what is the probability that a randomly chosen part is defective?</p>
+<p>Pooling the samples gives $32/800 = 0.04$, but this is misleading because 75% of the sampled parts came from A, while A makes only 50% of the output. Weight each estimate by its share of production:</p>
+$$P(\text{defective}) \approx 0.5(0.03) + 0.5(0.07) = 0.05$$
+<p><em>Problem 2: Planning sample size.</em> How many trials guarantee at least a 95% chance that $f_n$ is within $0.02$ of $p$, when $p$ is unknown?</p>
+<p>We need the failure bound to be at most $0.05$:</p>
+$$\frac{1}{4n(0.02)^2} \le 0.05 \quad\Longrightarrow\quad n \ge 12{,}500$$
+<p>This number is sufficient but conservative. A normal approximation shows that about $2{,}401$ trials are enough. Note that halving the allowed error $\varepsilon$ requires <strong>four times</strong> as much data, under either method.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

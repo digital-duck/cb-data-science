@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attribute | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="attribute">Attribute</h2>
+<h3 id="定义">定义</h3>
+<p><strong>属性</strong>（attribute）是描述数据集中每个对象某一方面特征的量，在统计学中常称<strong>变量</strong>，在机器学习中常称<strong>特征</strong>。数据表通常以一行表示一个对象，一列表示一个属性。</p>
+<p>形式上，设 $\mathcal{O}$ 为对象集合，属性是一个映射 $X_j:\mathcal{O}\to D_j$，其中 $D_j$ 是该属性的<strong>值域</strong>。若有 $n$ 个对象、$p$ 个属性，对象 $i$ 可表示为向量 $\mathbf{x}_i=(x_{i1},\dots,x_{ip})$，其中 $x_{ij}=X_j(o_i)$。</p>
+<p>属性的类型决定了哪些运算有意义：</p>
+<p>| 类型 | 有意义的比较或运算 | 例子 | |---|---|---| | 标称 | $=,\neq$ | 血型 | | 序数 | 另加 $<,>$ | 成绩等级 | | 区间 | 另加差值 | 摄氏温度 | | 比率 | 另加比值（有真零点） | 身高 |</p>
+<h3 id="例题">例题</h3>
+<p>某学生表包含四个属性：学号、年级（高一、高二、高三）、入学年份、体重。请判断各属性的类型。</p>
+<li><strong>学号</strong>：标称。它虽由数字组成，但求平均毫无意义。</li>
+<li><strong>年级</strong>：序数。顺序明确，但“间距”未作定量定义。</li>
+<li><strong>入学年份</strong>：区间。$2026-2024=2$ 年有意义，但年份之比没有意义。</li>
+<li><strong>体重</strong>：比率。60 kg 是 30 kg 的两倍。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：按（身高，体重）判断 B 和 C 谁与 A 更相似：$A=(170,60)$，$B=(190,61)$，$C=(172,65)$，单位为 cm 和 kg。</p>
+<p>使用欧氏距离：</p>
+$$d(\mathbf{x},\mathbf{y})=\sqrt{\sum_{j=1}^{p}(x_j-y_j)^2}$$
+<p>得 $d(A,B)=\sqrt{401}\approx 20.02$，$d(A,C)=\sqrt{29}\approx 5.39$，故 C 更近。</p>
+<p>但若身高改用米，则 $d(A,B)=\sqrt{0.2^2+1^2}\approx 1.02$，$d(A,C)=\sqrt{0.02^2+5^2}\approx 5.00$，结论变成 B 更近！仅仅更换单位就改变了答案。</p>
+<p><strong>解决方法</strong>：先将每个属性标准化，$z_{ij}=(x_{ij}-\bar{x}_j)/s_j$，其中 $\bar{x}_j$ 和 $s_j$ 是属性 $j$ 的均值与标准差。两对象作差时均值会抵消。假设整个数据集中身高与体重的标准差分别为 10 cm 和 5 kg，则</p>
+$$d_z(A,B)=\sqrt{2^2+0.2^2}\approx 2.01,\quad d_z(A,C)=\sqrt{0.2^2+1^2}\approx 1.02$$
+<p>因此 C 更相似，且该结论不随单位改变。</p>
+<p><strong>解题要诀</strong>：建模前先逐一确认属性的类型与单位。标识符通常应排除，标称属性不可随意编号后计算距离，量纲不同的数值属性通常需要标准化。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

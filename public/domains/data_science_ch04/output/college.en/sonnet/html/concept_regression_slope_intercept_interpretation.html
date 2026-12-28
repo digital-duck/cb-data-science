@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression Slope Intercept Interpretation | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="regression-slope-intercept-interpretation">Regression Slope Intercept Interpretation</h2>
+<p><strong>Definition.</strong> A simple linear regression model describes the mean of $y$ at each value of $x$:</p>
+$$E[y \mid x] = \beta_0 + \beta_1 x$$
+<p>From data, we estimate it with the line $\hat{y} = b_0 + b_1 x$, where least squares chooses $b_0$ and $b_1$ to minimize $\sum (y_i - \hat{y}_i)^2$:</p>
+$$b_1 = \frac{\sum (x_i-\bar{x})(y_i-\bar{y})}{\sum (x_i-\bar{x})^2}, \qquad b_0 = \bar{y} - b_1\bar{x}$$
+<p>The <strong>slope</strong> $b_1$ is the predicted, or average, change in $y$ per one-unit increase in $x$. This follows directly from the line:</p>
+$$\hat{y}(x+1) - \hat{y}(x) = \big[b_0 + b_1(x+1)\big] - \big[b_0 + b_1x\big] = b_1$$
+<p>The <strong>intercept</strong> $b_0 = \hat{y}(0)$ is the predicted average value of $y$ when $x = 0$.</p>
+<p><strong>Worked example.</strong> Five students report hours studied, $x = 1,2,3,4,5$, and earn exam scores $y = 55,61,64,72,73$.</p>
+<p>Here $\bar{x}=3$ and $\bar{y}=65$. The sum of the products of deviations is $47$, and $\sum(x_i-\bar{x})^2 = 10$. Therefore:</p>
+$$b_1 = \frac{47}{10} = 4.7, \qquad b_0 = 65 - 4.7(3) = 50.9$$
+<p>So $\hat{y} = 50.9 + 4.7x$.</p>
+<li><strong>Slope:</strong> Each additional hour of study is associated with an average increase of $4.7$ points.</li>
+<li><strong>Intercept:</strong> A student who studies $0$ hours is predicted to score $50.9$. Since no observed student studied less than $1$ hour, this is a mild extrapolation.</li>
+<p><strong>Problem-solving application.</strong> For apartments between $400$ and $1200$ square feet, monthly rent in dollars is modeled by $\hat{y} = 450 + 1.8x$, where $x$ is floor area.</p>
+<li><strong>Compare two cases.</strong> An apartment that is $150$ square feet larger has a predicted rent that is higher by $1.8(150) = \$270$.</li>
+<li><strong>Change units.</strong> If $u = x/100$, then $\hat{y} = 450 + 180u$. The slope changes, but the predictions do not.</li>
+<li><strong>Judge the intercept.</strong> A $0$-square-foot apartment renting for $\$450$ is meaningless. The intercept positions the line, but should not be read as a real rent.</li>
+<li><strong>Make the intercept useful.</strong> Let $c = x - 800$. Then $\hat{y} = 1890 + 1.8c$, so the new intercept is the predicted rent of an $800$-square-foot apartment.</li>
+<p>When interpreting any regression, state the units, say "predicted" or "on average," and check whether $x=0$ lies within or near the data. Avoid causal language such as "adding one hour <em>raises</em> the score" unless the study design, such as a randomized experiment, supports it.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

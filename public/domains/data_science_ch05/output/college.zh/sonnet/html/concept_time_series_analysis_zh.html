@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Series Analysis | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="时间序列分析">时间序列分析</h2>
+<p><strong>定义。</strong> 时间序列是按时间顺序记录的观测值 $\{y_t\}_{t=1}^{n}$，通常间隔相等。与普通样本不同，相邻观测往往相关，顺序不可打乱。常用的加法分解模型为</p>
+$$y_t = T_t + S_t + R_t$$
+<p>其中 $T_t$ 是趋势，$S_t$ 是周期为 $m$ 的季节项（一个周期内之和为零），$R_t$ 是随机残差。若季节波动幅度随水平成比例增大，应改用乘法模型 $y_t = T_t S_t R_t$，或先取对数。</p>
+<p>估计趋势的基本工具是<strong>移动平均</strong>：取长度恰为 $m$ 的窗口，季节项便相互抵消。当 $m$ 为偶数时，需再对相邻两个均值取平均（中心化），使结果对齐到某个时间点。</p>
+<p><strong>例题。</strong> 某店连续三年的季度销量（$m=4$）如下：</p>
+<p>| 年份 | Q1 | Q2 | Q3 | Q4 | |---|---|---|---|---| | 1 | 10 | 16 | 12 | 22 | | 2 | 18 | 24 | 20 | 30 | | 3 | 26 | 32 | 28 | 38 |</p>
+<p><strong>第一步：求趋势。</strong> 前两个四季均值为 $(10+16+12+22)/4=15$ 与 $(16+12+22+18)/4=17$，故第1年Q3的趋势为 $T_3=(15+17)/2=16$。依次计算可得 $T_4=18$，$T_5=20$，每季增加 $2$。</p>
+<p><strong>第二步：求季节项。</strong> $y_t-T_t$ 在 Q1 至 Q4 上分别为 $-2, 2, -4, 4$，其和为零，无需再调整。</p>
+<p><strong>第三步：预测。</strong> 第3年Q2的趋势为 $T_{10}=30$，外推得第4年Q1（$t=13$）的趋势为 $T_{13}=36$，故 $\hat y_{13}=36+(-2)=34$。</p>
+<pre class="mermaid">flowchart LR
+    A["原始序列"] --> B["移动平均估计趋势"]
+    B --> C["去趋势，估计季节项"]
+    C --> D["检查残差"]
+    D -->|"无明显结构"| E["外推预测"]
+    D -->|"仍有规律"| F["改进模型"]</pre>
+<p><em>图：时间序列分解与预测的基本流程。</em></p>
+<p><strong>解题应用。</strong> 问题：第4年Q1实际售出 $37$ 件，能否说明需求上升？直接与上季度的 $38$ 比较，会误以为下滑。应先做季节调整：$37-(-2)=39$，高于趋势值 $36$，偏差为 $+3$。本例历史数据被模型完全拟合（数据经过理想化），因此该偏差值得关注；实际中应将它与残差标准差比较，且单个点不足以断定趋势改变。</p>
+<p><strong>进一步检验。</strong> 残差的滞后 $k$ 自相关系数为</p>
+$$r_k=\frac{\sum_{t=k+1}^{n}(R_t-\bar R)(R_{t-k}-\bar R)}{\sum_{t=1}^{n}(R_t-\bar R)^2}$$
+<p>若残差近似白噪声，大样本下约 $95\%$ 的 $r_k$ 应落在 $\pm 1.96/\sqrt{n}$ 内。明显超出此范围，说明仍有可利用的信息，可考虑自回归模型，如 $R_t=\phi R_{t-1}+\varepsilon_t$（$|\phi|<1$）。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

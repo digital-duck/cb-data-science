@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T Distribution | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="t-distribution">T Distribution</h2>
+<h3 id="定义">定义</h3>
+<p>$t$ 分布（t distribution）是一种以 0 为中心、对称的钟形分布，尾部比标准正态分布更厚。它由<strong>自由度</strong> $\nu$ 决定：若 $Z\sim N(0,1)$，$V\sim\chi^2_\nu$，且二者独立，则</p>
+$$T=\frac{Z}{\sqrt{V/\nu}}\sim t_\nu,\qquad f(t)=\frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\,\Gamma\!\left(\frac{\nu}{2}\right)}\left(1+\frac{t^2}{\nu}\right)^{-\frac{\nu+1}{2}}$$
+<p><strong>关键定理：</strong> 设 $X_1,\dots,X_n$ 独立同分布于 $N(\mu,\sigma^2)$，$n\ge 2$，$\bar X$ 与 $S$ 为样本均值和样本标准差，则</p>
+$$T=\frac{\bar X-\mu}{S/\sqrt{n}}\sim t_{n-1}$$
+<p><strong>证明要点：</strong> 令 $Z=\dfrac{\bar X-\mu}{\sigma/\sqrt n}$，$V=\dfrac{(n-1)S^2}{\sigma^2}$。对正态样本，$Z\sim N(0,1)$，$V\sim\chi^2_{n-1}$，且二者独立。代入 $Z/\sqrt{V/(n-1)}$ 后，未知的 $\sigma$ 恰好约去。</p>
+<p>厚尾来自用 $S$ 估计 $\sigma$ 所带来的额外不确定性。当 $\nu>2$ 时，$\mathrm{Var}(T)=\dfrac{\nu}{\nu-2}>1$；当 $\nu\to\infty$ 时，$t_\nu$ 趋近 $N(0,1)$。</p>
+<h3 id="例题-置信区间">例题：置信区间</h3>
+<p>某饮料标称容量为 500 mL。随机抽取 9 瓶，得 $\bar x=495$，$s=6$。假设容量服从正态分布，求 $\mu$ 的 95% 置信区间。</p>
+<p><strong>解：</strong> $\sigma$ 未知，故用 $t$ 分布，$\nu=8$，查表得 $t_{0.025,\,8}=2.306$。</p>
+$$495\pm 2.306\times\frac{6}{\sqrt9}=495\pm 4.61\;\Rightarrow\;(490.39,\ 499.61)$$
+<p>区间不含 500，说明在 5% 显著性水平下，平均容量与标称值有显著差异。若误用 $z=1.96$，误差范围只有 $3.92$，会高估估计精度。</p>
+<h3 id="解题应用-配对-t-检验">解题应用：配对 t 检验</h3>
+<p>5 名学生参加培训，成绩提高量依次为 $4,6,2,5,3$。培训后成绩是否显著提高？（$\alpha=0.05$）</p>
+<li><strong>转化问题：</strong> 前后成绩来自同一批人，应分析差值 $d_i$。假定差值为来自正态总体的随机样本。</li>
+<li><strong>建立假设：</strong> $H_0:\mu_d=0$，$H_1:\mu_d>0$。</li>
+<li><strong>计算统计量：</strong> $\bar d=4$，$s_d=\sqrt{10/4}\approx1.581$，</li>
+$$t=\frac{4-0}{1.581/\sqrt5}\approx 5.66$$
+<li><strong>作出判断：</strong> 单侧临界值 $t_{0.05,\,4}=2.132$。由于 $5.66>2.132$，拒绝 $H_0$，有充分证据表明培训后平均成绩提高。但若没有对照组，不能断定提高完全由培训引起。</li>
+<p><strong>解题提示：</strong> 先判断 $\sigma$ 是否已知，再确认数据是单样本还是配对样本，最后核对自由度与单、双侧临界值。小样本时尤其要检查是否有明显偏态或离群值。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

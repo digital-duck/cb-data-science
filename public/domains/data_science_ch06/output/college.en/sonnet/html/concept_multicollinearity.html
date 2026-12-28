@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multicollinearity | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="multicollinearity">Multicollinearity</h2>
+<p><strong>Multicollinearity</strong> occurs when two or more predictors in a regression model are highly linearly related, so they carry largely overlapping information. The model may still predict well, but it struggles to separate each predictor's individual effect.</p>
+<p>For the model $y = \beta_0 + \beta_1x_1 + \dots + \beta_px_p + \varepsilon$, with uncorrelated, constant-variance errors ($\operatorname{Var}(\varepsilon_i)=\sigma^2$), the variance of an estimated slope is</p>
+$$\operatorname{Var}(\hat\beta_j)=\frac{\sigma^2}{\sum_i (x_{ij}-\bar{x}_j)^2}\cdot\underbrace{\frac{1}{1-R_j^2}}_{\text{VIF}_j}$$
+<p>Here $R_j^2$ is the $R^2$ from regressing $x_j$ on all the <em>other</em> predictors. The <strong>variance inflation factor</strong> (VIF) measures how much the overlap inflates uncertainty. As $R_j^2 \to 1$, the variance grows without bound. If $R_j^2 = 1$ (perfect multicollinearity), $X^TX$ cannot be inverted and there is no unique least-squares solution.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Find the VIF for these two predictors.</p>
+<p>| $x_1$ | 1 | 2 | 3 | 4 | 5 | |---|---|---|---|---|---| | $x_2$ | 2 | 4 | 5 | 8 | 10 |</p>
+<p>The means are $\bar{x}_1=3$ and $\bar{x}_2=5.8$. The sums of squared and cross deviations are $S_{11}=10$, $S_{22}=40.8$, and $S_{12}=20$.</p>
+<p>With only two predictors, $R_j^2$ equals their squared correlation:</p>
+$$r^2=\frac{S_{12}^2}{S_{11}S_{22}}=\frac{400}{408}\approx 0.980,\qquad \text{VIF}=\frac{1}{1-r^2}=51$$
+<p>Each slope's standard error is $\sqrt{51}\approx 7.1$ times what it would be if the predictors were uncorrelated (holding $\sigma^2$ and predictor spread fixed). A common rule of thumb treats VIF above 5 or 10 as a warning.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A fitted model is $\hat y = 4x_1 + 1x_2$, where $x_2 \approx 2x_1$. A classmate concludes that $x_1$ matters four times as much as $x_2$. Is this justified?</p>
+<p><strong>Solution.</strong> Substitute $x_2 \approx 2x_1$:</p>
+$$\hat y \approx 4x_1 + 2x_1 = 6x_1$$
+<p>The models $\hat y = 6x_1$ and $\hat y = 3x_2$ give nearly the same predictions, despite assigning credit completely differently. The data can estimate the <em>combined</em> effect much better than the separate ones, so the conclusion is not justified. (Raw coefficients also depend on units, so their sizes alone do not rank importance.)</p>
+<p><strong>What to do</strong> depends on your goal:</p>
+<li><strong>Prediction:</strong> Keeping both may be fine if new data share the same correlation pattern.</li>
+<li><strong>Interpretation:</strong> Drop or combine redundant predictors, or collect data in which they vary more independently.</li>
+<li><strong>Stable estimation:</strong> Consider ridge regression, which accepts some bias to reduce variance.</li>
+<p>With three or more predictors, check VIFs, not just pairwise correlations. For example, $x_3=x_1+x_2$ creates perfect multicollinearity even when no single pairwise correlation equals $\pm1$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

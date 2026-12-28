@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outliers | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="outliers">Outliers</h2>
+<p>An <strong>outlier</strong> is an observation that lies unusually far from the rest of a dataset. It may be a recording error, a member of a different population, or a genuine rare event. A detection rule only <em>flags</em> a point; context decides what to do with it.</p>
+<p>Two common rules are:</p>
+<li><strong>IQR fences:</strong> with quartiles $Q_1, Q_3$ and $\text{IQR}=Q_3-Q_1$, flag $x$ if $x<Q_1-1.5\,\text{IQR}$ or $x>Q_3+1.5\,\text{IQR}$.</li>
+<li><strong>z-score:</strong> with sample mean $\bar{x}$ and standard deviation $s$, flag $x$ if $|z|=|x-\bar{x}|/s>3$.</li>
+<h3 id="worked-example">Worked Example</h3>
+<p>Commute times in minutes are $12, 14, 15, 15, 16, 17, 18, 19, 45$.</p>
+<p>The median is $16$. Taking the medians of the lower and upper halves (excluding $16$) gives $Q_1=14.5$ and $Q_3=18.5$, so $\text{IQR}=4$. The fences are $8.5$ and $24.5$, so <strong>45 is an outlier</strong>.</p>
+<p>It strongly affects the mean, which falls from $19$ to $15.75$ when 45 is removed. The median only moves from $16$ to $15.5$.</p>
+<p>Now try the z-score: $\bar{x}=19$ and $s\approx 9.97$, so $z\approx 2.61$. The rule <strong>fails to flag 45</strong>, because the extreme value inflates both $\bar{x}$ and $s$. This is called <em>masking</em>.</p>
+<p>In fact, <strong>Samuelson's inequality</strong> states that in any sample of size $n$,</p>
+$$|z_i|\le \frac{n-1}{\sqrt{n}}.$$
+<p><strong>Proof.</strong> Let $d_j=x_j-\bar{x}$. Since $\sum d_j=0$, the other $n-1$ deviations sum to $-d_i$. By the Cauchy–Schwarz inequality, their squares sum to at least $d_i^2/(n-1)$. Therefore</p>
+$$(n-1)s^2\ge d_i^2+\frac{d_i^2}{n-1}=\frac{n\,d_i^2}{n-1},$$
+<p>which rearranges to the bound. $\blacksquare$</p>
+<p>For $n=9$ the bound is $8/3\approx 2.67$, so the $|z|>3$ rule can <em>never</em> flag anything.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Find a score-based test that resists masking.</p>
+<p><strong>Strategy:</strong> Replace the mean and standard deviation with the median $\tilde{x}$ and the <strong>median absolute deviation</strong>, $\text{MAD}=\text{median}\,|x_i-\tilde{x}|$. The <em>modified z-score</em> is</p>
+$$M_i=\frac{0.6745\,(x_i-\tilde{x})}{\text{MAD}},$$
+<p>and a common cutoff is $|M_i|>3.5$.</p>
+<p><strong>Solution:</strong> The absolute deviations from $16$, in order, are $0,1,1,1,2,2,3,4,29$, so $\text{MAD}=2$. For the value 45,</p>
+$$M=\frac{0.6745(29)}{2}\approx 9.78,$$
+<p>so it is clearly flagged.</p>
+<p><strong>Your turn:</strong> Change 45 to 25. Do the IQR and modified z-score rules still flag it? Then decide what you would need to know about that commute before removing it.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

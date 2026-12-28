@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Of Sequence | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="order-of-sequence">Order Of Sequence</h2>
+<p><strong>定义。</strong> 对时间序列或数列建模时，"阶"（order）衡量模型的复杂度，常见两种含义。</p>
+<li><strong>递推（滞后）阶数</strong>：计算当前项所需回看的最远步数。若</li>
+$$x_t = c + \phi_1 x_{t-1} + \dots + \phi_p x_{t-p} \;(+\,\varepsilon_t),\quad \phi_p \neq 0,$$
+<p>则阶数为 $p$。含随机误差 $\varepsilon_t$ 时，称为 $p$ 阶自回归模型 AR($p$)。</p>
+<li><strong>多项式阶数</strong>：若 $a_n = c_k n^k + \dots + c_0$ 且 $c_k \neq 0$，则阶数（次数）为 $k$。</li>
+<p><strong>关键定理（差分判别法）。</strong> 定义 $\Delta a_n = a_{n+1}-a_n$。数列是 $k$ 次多项式，当且仅当 $\Delta^k a_n$ 为非零常数。</p>
+<p><em>证明要点：</em> 必要性：$\Delta(n^k) = kn^{k-1} + \text{低次项}$，每差分一次次数降 1，故 $\Delta^k a_n = k!\,c_k \neq 0$。充分性：对常数列逐次求和，每次次数升 1。</p>
+<p>注意两种阶数未必相等：$k$ 次多项式满足 $\Delta^{k+1}a_n=0$，即一个 $k+1$ 阶线性递推。</p>
+<p><strong>例题。</strong> 求数列 $3, 8, 17, 30, 47$ 的通项与阶数。</p>
+<p>| 层次 | 数值 | |---|---| | $a_n$ | 3, 8, 17, 30, 47 | | $\Delta a_n$ | 5, 9, 13, 17 | | $\Delta^2 a_n$ | 4, 4, 4 |</p>
+<p>二阶差分为常数，故多项式阶数 $k=2$，且 $2!\,c_2=4$，得 $c_2=2$。设 $a_n=2n^2+bn+c$（$n\ge1$），由 $a_1=3$、$a_2=8$ 解得 $b=-1$，$c=2$，即</p>
+$$a_n = 2n^2 - n + 2.$$
+<p>由 $\Delta^3 a_n=0$ 展开，得三阶递推 $a_n = 3a_{n-1}-3a_{n-2}+a_{n-3}$。</p>
+<p><strong>解题应用。</strong> 某传感器读数为 $2, 3, 5, 8, 13, 21$，应选几阶滞后模型？</p>
+<li><strong>试一阶</strong> $x_t=\phi x_{t-1}+c$：由前三项得 $3=2\phi+c$、$5=3\phi+c$，解得 $\phi=2,\ c=-1$。预测第四项为 $9$，实际为 $8$，故不成立。</li>
+<li><strong>试二阶</strong> $x_t=\phi_1x_{t-1}+\phi_2x_{t-2}$：由 $5=3\phi_1+2\phi_2$、$8=5\phi_1+3\phi_2$，解得 $\phi_1=\phi_2=1$。</li>
+<li><strong>验证</strong>：$8+5=13$，$13+8=21$，均吻合。因此阶数为 $2$，下一项预测为 $34$。</li>
+<p>实际数据含噪声，不会精确吻合。此时常用偏自相关函数（PACF）：AR($p$) 的理论 PACF 在滞后 $p$ 之后为零；也可用 AIC 或 BIC 比较不同阶数。阶数过低会遗漏规律，过高则容易拟合噪声，因此应选取能充分解释数据的最小阶数。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

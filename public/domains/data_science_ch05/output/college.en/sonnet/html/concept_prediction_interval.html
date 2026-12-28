@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Interval | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="prediction-interval">Prediction Interval</h2>
+<p>A <strong>prediction interval</strong> is a range that will contain a future observation $Y_{\text{new}}$ with a specified probability. A 95% prediction interval $[L, U]$, computed from past data, satisfies</p>
+$$P(L \le Y_{\text{new}} \le U) = 0.95.$$
+<p>The probability covers both the random sample used to build the interval and the future value. This differs from a <strong>confidence interval</strong>, which describes uncertainty about a fixed parameter such as the mean $\mu$.</p>
+<p>Suppose $Y_1,\dots,Y_n$ and $Y_{\text{new}}$ are independent $N(\mu,\sigma^2)$ variables, and we forecast with the sample mean $\bar{Y}$. The forecast error has variance</p>
+$$\operatorname{Var}(Y_{\text{new}}-\bar{Y}) = \sigma^2 + \frac{\sigma^2}{n}.$$
+<p>The first term is the natural scatter of new observations; the second is error in estimating $\mu$. Replacing $\sigma$ with the sample standard deviation $s$ gives a $t$ distribution with $n-1$ degrees of freedom, so the $100(1-\alpha)\%$ interval is</p>
+$$\bar{y} \pm t_{\alpha/2,\,n-1}\; s\sqrt{1+\frac{1}{n}}.$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A bakery records demand on 16 days, with $\bar{y}=200$ loaves and $s=20$. Assume demand is independent and normal. For 95% coverage, $t_{0.025,15}=2.131$:</p>
+$$200 \pm 2.131(20)\sqrt{1+\tfrac{1}{16}} \approx 200 \pm 43.9$$
+<p>Tomorrow's demand has a 95% prediction interval of about <strong>156 to 244 loaves</strong>. The 95% confidence interval for <em>mean</em> demand is much narrower, $200 \pm 10.7$. As $n$ grows, the confidence interval shrinks toward zero width, but the prediction interval does not, because individual days still vary.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Stocking decision.</strong> The baker wants only a 5% chance of running out. Only the upper side matters, so use a one-sided bound with $t_{0.05,15}=1.753$:</p>
+$$U = 200 + 1.753(20)\sqrt{1.0625} \approx 236.1$$
+<p>Stock <strong>237 loaves</strong>.</p>
+<p><strong>Forecasting further ahead.</strong> In a random walk, $Y_{T+h} = Y_T + \varepsilon_{T+1} + \dots + \varepsilon_{T+h}$, where the errors are independent $N(0,\sigma^2)$. Variances add, so the interval is</p>
+$$Y_T \pm z_{\alpha/2}\,\sigma\sqrt{h}.$$
+<p>With $Y_T=500$, known $\sigma=8$, and $h=4$, an 80% interval is $500 \pm 1.282(8)(2)$, or about <strong>479.5 to 520.5</strong>.</p>
+<p><strong>Check your assumptions.</strong> Skewed data, trends, or correlated errors can make these formulas misleading. In practice, compare the stated coverage with the fraction of new observations that actually fall inside your intervals.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

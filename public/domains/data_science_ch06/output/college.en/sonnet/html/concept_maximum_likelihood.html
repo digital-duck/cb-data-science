@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximum Likelihood | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="maximum-likelihood">Maximum Likelihood</h2>
+<p><strong>Definition.</strong> Maximum likelihood estimation (MLE) chooses the parameters under which the observed labels are most probable. In logistic regression, each example has features $\mathbf{x}_i$ (with a leading 1 for the intercept) and a label $y_i\in\{0,1\}$. The model predicts</p>
+$$p_i=P(y_i=1\mid \mathbf{x}_i)=\sigma(\mathbf{w}^\top\mathbf{x}_i),\qquad \sigma(z)=\frac{1}{1+e^{-z}}.$$
+<p>Assuming the labels are independent given the features, the <strong>likelihood</strong> is</p>
+$$L(\mathbf{w})=\prod_{i=1}^{n}p_i^{\,y_i}(1-p_i)^{1-y_i}.$$
+<p>Each factor is the probability the model assigned to the label that actually occurred. The estimate is $\hat{\mathbf{w}}=\arg\max_{\mathbf{w}}L(\mathbf{w})$.</p>
+<p>Because the logarithm is strictly increasing, we can instead maximize the <strong>log-likelihood</strong>, which turns the product into a sum:</p>
+$$\ell(\mathbf{w})=\sum_{i=1}^{n}\big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\big].$$
+<p>Using $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the gradient is</p>
+$$\nabla\ell(\mathbf{w})=\sum_{i=1}^{n}(y_i-p_i)\,\mathbf{x}_i.$$
+<p>Setting this to zero generally has no closed-form solution, so we iterate. Gradient ascent updates $\mathbf{w}\leftarrow\mathbf{w}+\eta\nabla\ell(\mathbf{w})$ with step size $\eta>0$. Since $\ell$ is concave, any finite stationary point is a global maximum.</p>
+<p><strong>Worked example.</strong> Three students have labels (pass = 1) $y=(1,1,0)$. Model A predicts $p=(0.9,0.6,0.2)$ and Model B predicts $p=(0.7,0.7,0.5)$.</p>
+$$L_A=0.9\times0.6\times(1-0.2)=0.432$$
+$$L_B=0.7\times0.7\times(1-0.5)=0.245$$
+<p>Model A makes the observed outcomes more probable. MLE extends this comparison to all possible $\mathbf{w}$.</p>
+<p><strong>Problem-solving application.</strong> Hours studied are $x=(-1,0,1)$, measured relative to the average, with labels $y=(0,1,1)$... Instead of this perfectly separable set, take $y=(0,1,0)$ plus a fourth student with $x=1,\ y=1$, so $x=(-1,0,1,1)$. Start at $w_0=w_1=0$ and use $\eta=0.5$.</p>
+<li>Every $p_i=0.5$, so $L=0.5^4=0.0625$.</li>
+<li>The errors $y_i-p_i$ are $(-0.5,\ 0.5,\ -0.5,\ 0.5)$.</li>
+<li>The gradient components are $\sum(y_i-p_i)=0$ and $\sum(y_i-p_i)x_i=0.5$.</li>
+<li>The update gives $w_0=0$, $w_1=0.25$.</li>
+<li>The new probabilities are approximately $(0.438,\ 0.5,\ 0.562,\ 0.562)$, giving $L\approx0.562\times0.5\times0.438\times0.562\approx0.069$.</li>
+<p>The likelihood rose, as intended.</p>
+<p><strong>Watch for separation.</strong> If a boundary perfectly divides the classes, as with $y=(0,1,1)$ when the threshold lies between $-1$ and $0$, increasing the weights keeps raising $L$ toward 1. No finite maximum exists. A common remedy is to add an L2 penalty, maximizing $\ell(\mathbf{w})-\lambda\lVert\mathbf{w}\rVert^2$ with $\lambda>0$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

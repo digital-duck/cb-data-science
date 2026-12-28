@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuous Random Variable | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="continuous-random-variable">Continuous Random Variable</h2>
+<p><strong>连续型随机变量</strong>(continuous random variable)是可在某个区间内取不可数无穷多个值的随机变量,例如等车时间或零件长度。严格地说,若存在函数 $f(x)$,使任意 $a\le b$ 都有</p>
+$$P(a\le X\le b)=\int_a^b f(x)\,dx,$$
+<p>则称 $X$ 为连续型随机变量,$f$ 称为<strong>概率密度函数</strong>(PDF)。它须满足两个条件:</p>
+$$f(x)\ge 0,\qquad \int_{-\infty}^{\infty}f(x)\,dx=1.$$
+<p>关键结论:</p>
+<li><strong>单点概率为零</strong>:$P(X=c)=\int_c^c f(x)\,dx=0$,因此区间端点是否包含不影响概率。</li>
+<li><strong>密度不是概率</strong>:$f(x)$ 可以大于 1,只有曲线下的<strong>面积</strong>才表示概率。</li>
+<li><strong>累积分布函数</strong>(CDF):$F(x)=P(X\le x)=\int_{-\infty}^{x}f(t)\,dt$,且在 $f$ 的连续点处 $F'(x)=f(x)$。</li>
+<li><strong>期望与方差</strong>:$E[X]=\int_{-\infty}^{\infty} x f(x)\,dx$,$\mathrm{Var}(X)=E[X^2]-(E[X])^2$(假定积分绝对收敛)。</li>
+<pre class="mermaid">flowchart LR
+    A["概率密度函数 f(x)"] -->|积分| B["累积分布函数 F(x)"]
+    B -->|求导| A
+    B -->|"F(b) − F(a)"| C["区间概率"]
+    A -->|加权积分| D["期望与方差"]</pre>
+<p><em>图:密度函数、分布函数、区间概率与数字特征之间的关系。</em></p>
+<h3 id="例题">例题</h3>
+<p>设 $X$ 的密度为 $f(x)=kx$($0\le x\le 2$),其余处为 0。求 $k$、$P(X>1)$ 和 $E[X]$。</p>
+<li><strong>归一化</strong>:$\int_0^2 kx\,dx=2k=1$,故 $k=\tfrac12$。</li>
+<li><strong>区间概率</strong>:$P(X>1)=\int_1^2 \tfrac{x}{2}\,dx=\tfrac34$。</li>
+<li><strong>期望</strong>:$E[X]=\int_0^2 x\cdot\tfrac{x}{2}\,dx=\tfrac43$。</li>
+<p>期望大于区间中点 1,因为较大的值密度更高。</p>
+<h3 id="解题应用">解题应用</h3>
+<p>某设备寿命 $T$(单位:年)服从指数分布,$f(t)=\lambda e^{-\lambda t}$($t\ge0$),平均寿命为 5 年。已知它已正常运行 3 年,求它至少再运行 2 年的概率。</p>
+<p><strong>建模</strong>:指数分布满足 $E[T]=1/\lambda$,故 $\lambda=0.2$。</p>
+<p><strong>尾概率</strong>:$P(T>t)=\int_t^\infty \lambda e^{-\lambda s}\,ds=e^{-\lambda t}$。</p>
+<p><strong>条件概率</strong>:</p>
+$$P(T>5\mid T>3)=\frac{P(T>5)}{P(T>3)}=\frac{e^{-1}}{e^{-0.6}}=e^{-0.4}\approx 0.670.$$
+<p>结果恰好等于 $P(T>2)$,这就是指数分布的<strong>无记忆性</strong>。它适用于故障率恒定的情形,但不适合描述会逐渐磨损老化的设备。</p>
+<p><strong>解题步骤</strong>:确定取值范围 → 写出密度并检查归一化 → 把问题转化为区间面积 → 积分 → 检验结果是否在 $[0,1]$ 内且符合直觉。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

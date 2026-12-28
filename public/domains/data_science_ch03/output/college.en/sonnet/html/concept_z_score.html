@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Z Score | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="z-score">Z Score</h2>
+<p>A <strong>z-score</strong> measures a value's position relative to the mean, using the standard deviation as the unit of distance:</p>
+$$z = \frac{x-\mu}{\sigma} \quad \text{(population)}, \qquad z = \frac{x-\bar{x}}{s} \quad \text{(sample)}$$
+<p>A positive $z$ means the value is above the mean, a negative $z$ means it is below, and $z=0$ means it equals the mean. Because the units cancel, z-scores let you compare measurements from different scales. They are defined only when the standard deviation is nonzero.</p>
+<p><strong>Theorem.</strong> Standardizing any data set with $\sigma>0$ produces z-scores with mean $0$ and standard deviation $1$.</p>
+<p><strong>Proof.</strong> For values $x_1,\dots,x_n$, deviations from the mean sum to zero, so</p>
+$$\bar{z}=\frac{1}{n\sigma}\sum_{i=1}^{n}(x_i-\mu)=0.$$
+<p>The variance of the z-scores is therefore</p>
+$$\frac{1}{n}\sum_{i=1}^{n} z_i^2=\frac{1}{\sigma^2}\cdot\frac{1}{n}\sum_{i=1}^{n}(x_i-\mu)^2=\frac{\sigma^2}{\sigma^2}=1. \qquad \blacksquare$$
+<p>Standardizing shifts and rescales data but does <strong>not</strong> change the shape of its distribution. Skewed data remain skewed.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>You score 82 on a chemistry exam (class mean 74, standard deviation 5) and 88 on a history exam (mean 80, standard deviation 10). Which performance was stronger relative to the class?</p>
+$$z_{\text{chem}}=\frac{82-74}{5}=1.6, \qquad z_{\text{hist}}=\frac{88-80}{10}=0.8$$
+<p>Although the history score is higher, the chemistry score is more impressive: it sits $1.6$ standard deviations above the mean, twice as far as the history score.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>Solving for $x$ gives $x=\mu+z\sigma$, which lets you work backward.</p>
+<p><strong>Setting limits.</strong> A factory's bolts have mean length $50.0$ mm and standard deviation $0.2$ mm. A bolt is rejected if $|z|>2.5$. The acceptable lengths are</p>
+$$50.0 \pm 2.5(0.2) \;\Rightarrow\; 49.5 \text{ mm to } 50.5 \text{ mm}.$$
+<p>A $50.46$ mm bolt has $z=2.3$, so it passes.</p>
+<p><strong>Recovering parameters.</strong> On a test, a score of 65 has $z=-1$ and a score of 95 has $z=2$. Find $\mu$ and $\sigma$.</p>
+<p>Translate each fact into an equation:</p>
+$$65=\mu-\sigma, \qquad 95=\mu+2\sigma$$
+<p>Subtracting the first from the second gives $30=3\sigma$, so $\sigma=10$ and $\mu=75$.</p>
+<p><strong>Your turn:</strong> In the same test, what score has $z=-0.4$? Check that your answer falls below the mean. (Answer: $71$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

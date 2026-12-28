@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactional Data | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="transactional-data">Transactional Data</h2>
+<h3 id="定义">定义</h3>
+<p><strong>交易数据（transactional data）</strong>是对个人、企业或系统之间一次次交易或交互事件的记录，例如购物结账、银行转账或网站点击。每条记录通常包含<strong>时间</strong>、<strong>参与者</strong>（谁）、<strong>对象</strong>（什么）和<strong>数值</strong>（数量、金额）。</p>
+<p>分析前必须先确认数据的<strong>粒度</strong>（grain），即一行代表什么：是一张订单，还是订单中的一种商品？它不同于客户姓名、商品类别等相对稳定的<strong>主数据</strong>。</p>
+<h3 id="例题">例题</h3>
+<p>下表中一行代表一个订单明细，数量为负表示退货。</p>
+<p>| 订单号 | 客户 | 日期 | 商品 | 数量 | 单价（元） | |---|---|---|---|---|---| | 1001 | C01 | 3月1日 | A | 2 | 15 | | 1001 | C01 | 3月1日 | B | 1 | 40 | | 1002 | C02 | 3月2日 | A | 4 | 15 | | 1003 | C01 | 3月8日 | B | 1 | 40 | | 1004 | C02 | 3月9日 | B | −1 | 40 |</p>
+<p><strong>问：</strong>净销售额和购买订单的平均金额（退货前）各是多少？</p>
+<p><strong>解：</strong>设第 $i$ 行的数量为 $q_i$，单价为 $p_i$，则净销售额为</p>
+$$R=\sum_i q_i p_i = 30+40+60+40-40=130 \text{ 元}$$
+<p>退货前销售额为 170 元，共有 3 张购买订单，所以</p>
+$$\text{平均订单金额}=\frac{170}{3}\approx 56.67 \text{ 元}$$
+<p>常见错误是除以购买明细的行数 4，得到 42.5 元。那是“每行平均金额”，而不是“每单平均金额”。</p>
+<h3 id="解题应用-识别高价值客户">解题应用：识别高价值客户</h3>
+<p>研究者常用 <strong>RFM 方法</strong>概括客户行为：最近一次购买距今天数（Recency）、购买次数（Frequency）和净消费额（Monetary）。思路是把“明细级”数据聚合为“客户级”数据。以下设分析日为3月10日：</p>
+<pre><code>import pandas as pd
+
+# df 的列：订单号, 客户, 日期(datetime), 商品, 数量, 单价
+# 假设同一订单内每种商品只应出现一行
+df = df.drop_duplicates(subset=["订单号", "商品", "数量"])
+df["金额"] = df["数量"] * df["单价"]
+buy = df[df["数量"] &gt; 0]          # R 和 F 只看购买
+today = pd.Timestamp("2026-03-10")
+
+rfm = pd.DataFrame({
+    "R": (today - buy.groupby("客户")["日期"].max()).dt.days,
+    "F": buy.groupby("客户")["订单号"].nunique(),
+    "M": df.groupby("客户")["金额"].sum(),   # M 要扣除退货
+})</code></pre>
+<p>| 客户 | R（天） | F（次） | M（元） | |---|---|---|---| | C01 | 2 | 2 | 110 | | C02 | 8 | 1 | 20 |</p>
+<p>C01 买得更近、更频繁、净消费更高，因此价值更高。</p>
+<p><strong>迁移思考：</strong>若发现领过优惠券的客户 $M$ 值更高，能否断定优惠券促进了消费？不能。交易数据记录了“发生了什么”，但高消费客户可能本来就更容易领到券。要判断因果，应随机分配优惠券，再比较两组的消费差异。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

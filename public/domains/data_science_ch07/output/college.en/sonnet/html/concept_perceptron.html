@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,70 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="perceptron">Perceptron</h2>
-<p><strong>Definition.</strong> A <em>perceptron</em> is a binary linear classifier defined by a weight vector $\mathbf{w} \in \mathbb{R}^n$, a bias term $b \in \mathbb{R}$, and a step activation function. Given an input vector $\mathbf{x} \in \mathbb{R}^n$, the perceptron computes the output</p>
-$$\hat{y} = \sigma(\mathbf{w}^\top \mathbf{x} + b), \qquad \sigma(z) = \begin{cases} 1 & z \geq 0 \\ 0 & z < 0 \end{cases}$$
-<p>The scalar $z = \mathbf{w}^\top \mathbf{x} + b$ is called the <em>net input</em> or <em>pre-activation</em>. Geometrically, the decision boundary is the hyperplane $\{\mathbf{x} : \mathbf{w}^\top \mathbf{x} + b = 0\}$, which partitions $\mathbb{R}^n$ into two half-spaces corresponding to the two classes.</p>
-<p><strong>Worked Example.</strong> Consider the logical AND function on two binary inputs. Let $\mathbf{x} = (x_1, x_2)^\top$ with labels $y = x_1 \land x_2$. Choose $\mathbf{w} = (1, 1)^\top$ and $b = -1.5$. Evaluating on all four inputs:</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$x_1$</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$x_2$</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$z = x_1 + x_2 - 1.5$</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$\hat{y}$</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$y$</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$-1.5$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$-0.5$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$-0.5$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">$0.5$</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-    </tr>
-  </tbody>
-</table>
-<p>All four outputs match the target, confirming that AND is linearly separable and this perceptron implements it exactly.</p>
-<p><strong>Perceptron Convergence Theorem.</strong> If a training set $\{(\mathbf{x}_i, y_i)\}_{i=1}^{m}$ with $y_i \in \{0,1\}$ is <em>linearly separable</em> — that is, there exists $\mathbf{w}^<em>$ and $b^</em>$ such that all examples are correctly classified with margin $\gamma > 0$ — then the perceptron learning rule</p>
-$$\mathbf{w} \leftarrow \mathbf{w} + (y_i - \hat{y}_i)\,\mathbf{x}_i, \quad b \leftarrow b + (y_i - \hat{y}_i)$$
-<p>converges in at most $\lfloor R^2 / \gamma^2 \rfloor$ updates, where $R = \max_i \|\mathbf{x}_i\|$. Crucially, convergence is not guaranteed when the data are not linearly separable; the weights cycle indefinitely.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import numpy as np
-
-# Weights and bias for AND gate
-w = np.array([1.0, 1.0])
-b = -1.5
-
-X = np.array([[0,0],[1,0],[0,1],[1,1]])
-for x in X:
-    z = w @ x + b
-    y_hat = 1 if z &gt;= 0 else 0
-    print(f"x={x}, z={z:.1f}, y_hat={y_hat}")</code></pre>
-<p>Running this cell reproduces the table above and invites the student to modify $\mathbf{w}$ and $b$ to implement OR and NAND, reinforcing the geometric intuition of rotating and translating the decision boundary.</p>
+<p>A <strong>perceptron</strong> is a rule that classifies an input into one of two classes, labeled 0 or 1. It takes an input vector $\mathbf{x} \in \mathbb{R}^n$, computes a weighted sum, and applies a threshold:</p>
+$$\hat{y} = \begin{cases} 1 & \text{if } \mathbf{w}\cdot\mathbf{x} + b \ge 0 \\ 0 & \text{otherwise} \end{cases}$$
+<p>Here $\mathbf{w}$ is a vector of weights and $b$ is a constant offset. Geometrically, the hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ (a line when $n=2$) splits the inputs into the two predicted classes.</p>
+<p>The perceptron learns $\mathbf{w}$ and $b$ from examples. For each input with true label $y$, and a chosen step size $\eta>0$, it applies</p>
+$$\mathbf{w} \leftarrow \mathbf{w} + \eta\,(y-\hat{y})\,\mathbf{x}, \qquad b \leftarrow b + \eta\,(y-\hat{y})$$
+<p>A correct prediction changes nothing. A mistake moves the weighted sum for that input toward the correct side of zero. If some hyperplane has all points of one class strictly on one side and all points of the other class strictly on the other, repeated passes through a finite set of examples are guaranteed to stop making mistakes.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Learn logical OR with $\eta=1$, starting at $\mathbf{w}=(0,0)$ and $b=0$. Cycle through the inputs $(0,0), (0,1), (1,0), (1,1)$, with labels $0,1,1,1$. One full cycle is a <em>pass</em>.</p>
+<p>| Pass | Mistakes (input → new $w_1, w_2, b$) | |---|---| | 1 | $(0,0)\to(0,0,-1)$; $(0,1)\to(0,1,0)$ | | 2 | $(0,0)\to(0,1,-1)$; $(1,0)\to(1,1,0)$ | | 3 | $(0,0)\to(1,1,-1)$ | | 4 | none |</p>
+<p>The result predicts 1 exactly when $x_1+x_2-1\ge 0$, which computes OR.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Can a perceptron compute XOR, which outputs 1 only for $(0,1)$ and $(1,0)$?</p>
+<p><strong>Solution:</strong> Write one condition for each input:</p>
+<li>$(0,0)$: $b<0$</li>
+<li>$(0,1)$: $w_2+b\ge0$</li>
+<li>$(1,0)$: $w_1+b\ge0$</li>
+<li>$(1,1)$: $w_1+w_2+b<0$</li>
+<p>Adding the middle two gives $w_1+w_2+2b\ge0$, so $w_1+w_2+b\ge -b>0$. This contradicts the last condition. No choice of weights works, so training never stops making mistakes.</p>
+<p>One fix is to change the input by adding a third coordinate, $x_3=x_1x_2$. Then $\mathbf{w}=(1,1,-2)$ and $b=-0.5$ classify all four points correctly.</p>
+<p>When solving your own classification problem, first check whether one hyperplane can divide the two classes. Plotting the data helps in two dimensions. If it cannot, a single perceptron needs different input coordinates to succeed.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

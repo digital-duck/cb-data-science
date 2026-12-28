@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detrending | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="detrending-去趋势">Detrending（去趋势）</h2>
+<p><strong>定义。</strong> 设时间序列满足加法模型 $y_t = T_t + S_t + E_t$，其中 $T_t$ 为趋势，$S_t$ 为季节项，$E_t$ 为误差项。<strong>去趋势</strong>就是先估计 $\hat T_t$，再计算 $d_t = y_t - \hat T_t$，使剩下的部分主要反映季节与误差成分。若季节波动幅度随水平成比例增大，宜用乘法模型 $y_t=T_tS_tE_t$，此时计算 $y_t/\hat T_t$，或先取对数。</p>
+<p>常用方法有三种：</p>
+<li><strong>回归法</strong>：假设 $T_t=a+bt$，用最小二乘估计</li>
+$$\hat b=\frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2},\qquad \hat a=\bar y-\hat b\,\bar t$$
+<li><strong>移动平均法</strong>：季节周期 $m$ 为偶数时，用中心化 $2\times m$ 移动平均估计 $T_t$。例如 $m=4$：</li>
+$$\hat T_t=\tfrac18 y_{t-2}+\tfrac14(y_{t-1}+y_t+y_{t+1})+\tfrac18 y_{t+2}$$
+<li><strong>差分法</strong>：$\nabla y_t=y_t-y_{t-1}$。若 $T_t=a+bt$，则 $\nabla T_t=b$，线性趋势化为常数；$k$ 次多项式趋势需差分 $k$ 次。注意差分同时改变了季节项和误差项：若 $E_t$ 是方差为 $\sigma^2$ 的白噪声，则 $\operatorname{Var}(\nabla E_t)=2\sigma^2$。</li>
+<p><strong>例题。</strong> 序列 $y=(3,5,4,8,10)$，$t=1,\dots,5$。用线性回归去趋势。</p>
+<p>$\bar t=3$，$\bar y=6$。离差 $t-\bar t=(-2,-1,0,1,2)$，$y_t-\bar y=(-3,-1,-2,2,4)$。于是</p>
+$$\hat b=\frac{6+1+0+2+8}{10}=1.7,\qquad \hat a=6-1.7\times 3=0.9$$
+<p>趋势值为 $\hat T=(2.6,\,4.3,\,6.0,\,7.7,\,9.4)$，去趋势序列为</p>
+$$d=(0.4,\;0.7,\;-2.0,\;0.3,\;0.6)$$
+<p>检验：残差之和为 $0$，这是含截距最小二乘的必然结果。</p>
+<p><strong>解题应用。</strong> 某店季度销量（件）两年数据为 $20,\,32,\,26,\,42,\,28,\,40,\,34,\,50$。第3季度（$t=3$）是淡季还是旺季？</p>
+<p>直接看原值 $26$ 无法判断，因为其中混有增长趋势。用 $2\times4$ 移动平均：</p>
+$$\hat T_3=\tfrac18(20)+\tfrac14(32+26+42)+\tfrac18(28)=31$$
+$$d_3=26-31=-5$$
+<p>同理 $t=7$ 时，$\hat T_7$ 需要 $y_9$，无法计算；这正是移动平均的端点缺失问题。可改算 $t=4$：$\hat T_4=33$，$d_4=+9$。结论：第3季度低于趋势，第4季度高于趋势。实际分析中应对多年同季度的 $d_t$ 取平均，再估计 $S_t$。</p>
+<p><strong>选法提示：</strong> 趋势形状明确时用回归；趋势缓慢弯曲时用移动平均；趋势是随机游走型（如股价）时用差分，此时拟合直线可能产生虚假的周期性残差。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

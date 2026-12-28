@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spreadsheet Program | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="spreadsheet-program">Spreadsheet Program</h2>
+<p><strong>电子表格程序</strong>（spreadsheet program）是一种用由行和列组成的电子工作表来录入、处理和计算数据的应用软件，常见的有 Microsoft Excel、Google Sheets 和 LibreOffice Calc。</p>
+<p>列用字母标记，行用数字标记，两者交叉处是<strong>单元格</strong>，例如 <code>B3</code>。单元格可以存放数值、文本，或以 <code>=</code> 开头的<strong>公式</strong>。公式通过地址引用其他单元格，源数据一旦改变，相关结果会自动重算。程序依据单元格之间的依赖关系决定计算顺序。如果公式直接或间接引用了自身，就形成<strong>循环引用</strong>，默认情况下通常会报错或发出警告。</p>
+<p>引用方式决定了公式复制后如何变化：</p>
+<li><strong>相对引用</strong>（<code>B3</code>）：随公式位置移动。</li>
+<li><strong>绝对引用</strong>（<code>$B$1</code>）：固定指向同一单元格。</li>
+<h3 id="例题-计算加权总评">例题：计算加权总评</h3>
+<p>第 1 行存放权重，第 3、4 行存放学生成绩：</p>
+<p>| | A | B（作业） | C（期中） | D（期末） | |---|---|---|---|---| | 1 | 权重 | 0.3 | 0.3 | 0.4 | | 2 | 姓名 | 分数 | 分数 | 分数 | | 3 | 小李 | 80 | 70 | 90 | | 4 | 小王 | 90 | 80 | 70 |</p>
+<p>在 <code>E3</code> 输入：</p>
+<pre><code>=B3*$B$1 + C3*$C$1 + D3*$D$1</code></pre>
+<p>结果为 $80(0.3)+70(0.3)+90(0.4)=81$。将公式向下填充到 <code>E4</code>，它会变为 <code>=B4&lt;em&gt;$B$1 + C4&lt;/em&gt;$C$1 + D4*$D$1</code>，结果为 $79$。成绩的行号随之改变，权重的位置保持不变。如果漏写 <code>$</code>，权重引用会下移到错误的行。</p>
+<h3 id="解题应用-义卖的盈亏平衡">解题应用：义卖的盈亏平衡</h3>
+<p><strong>问题</strong>：每件商品售价 12 元，成本 7 元，摊位费 300 元。至少卖多少件才不亏本？</p>
+<p><strong>建模</strong>：把已知条件放在独立的单元格中，不要直接写死在公式里。<code>B1</code> 填售价，<code>B2</code> 填单位成本，<code>B3</code> 填摊位费，<code>B4</code> 填销量，<code>B5</code> 计算利润：</p>
+<pre><code>=(B1-B2)*B4 - B3</code></pre>
+<p><strong>求解</strong>：使用“单变量求解”（Goal Seek）功能，令 <code>B5</code> 等于 0，可变单元格选 <code>B4</code>，得到 60。</p>
+<p><strong>验证</strong>：设销量为 $q$，由 $(12-7)q-300=0$ 得 $q=60$。</p>
+<p><strong>推广</strong>：若目标利润为 200 元，只需把目标值改为 200，得 $q=100$。若售价改为 13 元，修改 <code>B1</code> 后重新求解目标利润为 0 的情形，得 $q=50$。</p>
+<p><strong>练习</strong>：售价仍为 12 元，摊位费涨到 420 元，盈亏平衡销量是多少？（答案：84 件。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

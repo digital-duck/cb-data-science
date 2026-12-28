@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualitative Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="qualitative-data">Qualitative Data</h2>
+<p><strong>Qualitative data</strong> (also called <strong>categorical data</strong>) records an attribute or characteristic of each observational unit as a label rather than a measured quantity. Eye color, blood type, and satisfaction rating are examples.</p>
+<p>Formally, a categorical variable is a function $X: U \to C$ that assigns each unit in a set $U$ to exactly one category in a set $C$. The categories must therefore be <strong>mutually exclusive</strong> and <strong>exhaustive</strong>. The structure of $C$ determines the measurement level:</p>
+<li><strong>Nominal:</strong> no natural order (blood type). Valid summaries include counts, proportions, and the mode.</li>
+<li><strong>Ordinal:</strong> ordered, but with undefined spacing (poor < fair < good). The median and percentiles also become meaningful.</li>
+<p>Digits do not make data quantitative. ZIP codes are labels, so their average is meaningless. Relabeling nominal categories with any distinct numbers changes the mean but preserves the frequencies.</p>
+<p>The basic numerical tool is the <strong>relative frequency</strong> of category $c$:</p>
+$$\hat{p}_c = \frac{n_c}{n}, \qquad \sum_{c \in C} \hat{p}_c = 1$$
+<p>where $n_c$ is the count in category $c$ and $n$ is the total number of observations.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Twenty students rate a course:</p>
+<p>| Rating | Poor | Fair | Good | Excellent | |---|---|---|---|---| | Count | 2 | 5 | 9 | 4 | | $\hat{p}_c$ | 0.10 | 0.25 | 0.45 | 0.20 | | Cumulative | 0.10 | 0.35 | 0.80 | 1.00 |</p>
+<p>The variable is ordinal. The <strong>mode</strong> is Good. For the <strong>median</strong>, positions 10 and 11 both fall in Good, since positions 8 through 16 belong to that category. The proportion rating the course at least Good is $0.45 + 0.20 = 0.65$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> In a second class of 50 students, 29 rate the course Good or Excellent. A report claims this class is more satisfied because 29 exceeds the first class's 13. Is the claim justified?</p>
+<p><strong>Solution:</strong></p>
+<li>Raw counts depend on class size, so compare proportions.</li>
+<li>Class 1 has $13/20 = 0.65$.</li>
+<li>Class 2 has $29/50 = 0.58$.</li>
+<p>The claim is not supported: the first class has a higher share of favorable ratings, by 7 percentage points. Whether that gap reflects a real difference beyond these students is a separate inferential question, which depends on how the data were collected.</p>
+<p><strong>Try it:</strong> Someone codes the ratings 1 through 4 and reports a mean of 2.75 for Class 1. What assumption does this require? (It assumes equal spacing between adjacent ratings, which ordinal data do not guarantee.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

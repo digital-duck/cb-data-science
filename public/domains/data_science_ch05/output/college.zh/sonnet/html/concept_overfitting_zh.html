@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overfitting | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="overfitting">Overfitting</h2>
+<h3 id="定义">定义</h3>
+<p><strong>过拟合</strong>（overfitting）是指模型对训练数据拟合得过紧，连随机噪声也当作规律学了进去，结果训练误差很小，在新数据上的误差却明显偏大。</p>
+<p>设真实关系为 $y=f(x)+\varepsilon$，其中 $\mathbb{E}[\varepsilon]=0$，$\mathrm{Var}(\varepsilon)=\sigma^2$；$\hat f$ 是由随机训练集学到的模型，且新样本的噪声与训练集独立。则在点 $x$ 处的期望平方误差可分解为：</p>
+$$
+\mathbb{E}\big[(y-\hat f(x))^2\big]=\underbrace{\big(\mathbb{E}[\hat f(x)]-f(x)\big)^2}_{\text{偏差}^2}+\underbrace{\mathrm{Var}\big(\hat f(x)\big)}_{\text{方差}}+\underbrace{\sigma^2}_{\text{不可约噪声}}
+$$
+<p>过拟合的典型特征是<strong>低偏差、高方差</strong>：训练数据稍有变动，模型就会大幅改变。</p>
+<h3 id="例题">例题</h3>
+<p>真实关系为 $y=x$，三个带噪声的训练点是 $(0,0)$、$(1,1.5)$、$(2,1.8)$。比较两个模型，并在新点 $x=3$（真实值为 $3$）上检验。</p>
+<p>| 模型 | 训练均方误差 | $x=3$ 处预测值 | 平方误差 | |---|---|---|---| | 直线（最小二乘）$\hat y=0.9x+0.2$ | $0.08$ | $2.9$ | $0.01$ | | 二次曲线 $\hat y=-0.6x^2+2.1x$ | $0$ | $0.9$ | $4.41$ |</p>
+<p>二次曲线恰好穿过全部训练点，预测新点时却严重失准。可见<strong>训练误差为零并不代表模型好</strong>。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 用多项式回归时，三种次数的均方误差如下，应选哪个？</p>
+<p>| 次数 | 训练误差 | 验证误差 | |---|---|---| | 1 | 4.1 | 4.3 | | 3 | 1.2 | 1.4 | | 12 | 0.1 | 6.8 |</p>
+<p><strong>分析步骤：</strong></p>
+<li><strong>看训练误差：</strong> 1 次模型的训练和验证误差都偏高，说明是欠拟合（高偏差）。</li>
+<li><strong>看两者差距：</strong> 12 次模型的差距为 $6.8-0.1=6.7$，是过拟合的明显信号。</li>
+<li><strong>做出选择：</strong> 选验证误差最小的 3 次模型。最终性能应另用从未参与选择的测试集评估。</li>
+<p><strong>若必须使用 12 次多项式</strong>，可以增加训练数据，或加入正则化项来惩罚过大的系数，例如岭回归：</p>
+$$
+\min_{w}\ \sum_{i=1}^{n}\big(y_i-\hat f_w(x_i)\big)^2+\lambda\sum_{j=1}^{12}w_j^2
+$$
+<p>$\lambda$ 越大，对系数的约束越强：方差通常下降，偏差通常上升。$\lambda$ 过大又会导致欠拟合，因此应通过验证集或交叉验证来确定。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

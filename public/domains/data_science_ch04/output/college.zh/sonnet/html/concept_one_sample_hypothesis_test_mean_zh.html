@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Sample Hypothesis Test Mean | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="one-sample-hypothesis-test-mean">One Sample Hypothesis Test Mean</h2>
+<h3 id="定义">定义</h3>
+<p><strong>单样本均值假设检验</strong>用一个随机样本判断总体均值 $\mu$ 是否与某个指定值 $\mu_0$ 不符。原假设为 $H_0:\mu=\mu_0$；备择假设 $H_a$ 为 $\mu\neq\mu_0$、$\mu>\mu_0$ 或 $\mu<\mu_0$，须在查看数据前确定。</p>
+<p><strong>适用条件</strong>：样本随机、观测独立（无放回抽样时 $n\le 0.1N$）；总体近似正态，或样本量足够大（常用经验法则 $n\ge 30$）。</p>
+<p>检验统计量衡量样本均值 $\bar{x}$ 距 $\mu_0$ 有多少个标准误：</p>
+$$
+z=\frac{\bar{x}-\mu_0}{\sigma/\sqrt{n}}\quad(\sigma\text{ 已知}),\qquad t=\frac{\bar{x}-\mu_0}{s/\sqrt{n}}\quad(\sigma\text{ 未知},\ df=n-1)
+$$
+<p>当 $H_0$ 成立且总体正态时，$z\sim N(0,1)$，$t\sim t_{n-1}$。用 $s$ 估计 $\sigma$ 引入了额外的不确定性，所以 $t$ 分布尾部更厚；$n$ 增大时它趋近标准正态分布。</p>
+<p><strong>p 值</strong>是在 $H_0$ 成立时，得到至少与观测值同样极端（按 $H_a$ 的方向）的统计量的概率。若 $p\le\alpha$（显著性水平），拒绝 $H_0$；否则不拒绝。</p>
+<pre class="mermaid">flowchart TD
+    A["提出假设并选定显著性水平"] --> B["检查适用条件"]
+    B --> C{"总体标准差已知？"}
+    C -->|是| D["计算 z 统计量"]
+    C -->|否| E["计算 t 统计量，自由度 n−1"]
+    D --> F["求 p 值"]
+    E --> F
+    F --> G{"p 值不超过显著性水平？"}
+    G -->|是| H["拒绝原假设"]
+    G -->|否| I["不拒绝原假设"]</pre>
+<p><em>图：单样本均值检验的决策流程。</em></p>
+<h3 id="例题">例题</h3>
+<p>某品牌声称电池平均续航 $10$ 小时。随机抽取 $16$ 块，测得 $\bar{x}=9.5$，$s=0.8$，续航近似正态。在 $\alpha=0.05$ 下，是否有证据表明实际均值<strong>低于</strong> $10$ 小时？</p>
+<li><strong>假设</strong>：$H_0:\mu=10$，$H_a:\mu<10$。</li>
+<li><strong>选方法</strong>：$\sigma$ 未知，用 $t$ 检验，$df=15$。</li>
+<li><strong>计算</strong>：$t=\dfrac{9.5-10}{0.8/\sqrt{16}}=-2.50$。</li>
+<li><strong>p 值</strong>：$p=P(T_{15}\le -2.50)\approx 0.012$。</li>
+<li><strong>结论</strong>：$p<0.05$，拒绝 $H_0$。有充分证据表明平均续航低于 $10$ 小时。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：灌装机目标值为 $500$ mL，已知 $\sigma=6$ mL。随机抽取 $36$ 瓶，$\bar{x}=501.8$。在 $\alpha=0.05$ 下，机器是否偏离目标？</p>
+<p><strong>思路</strong>："偏离"不分方向，故 $H_a:\mu\ne 500$；$\sigma$ 已知且 $n=36$，用 $z$ 检验：</p>
+$$
+z=\frac{501.8-500}{6/\sqrt{36}}=1.80,\qquad p=2P(Z\ge 1.80)\approx 0.072
+$$
+<p>因 $p>0.05$，不拒绝 $H_0$：证据不足以认定机器偏离目标。这<strong>并不证明</strong> $\mu=500$。</p>
+<p><strong>易错提醒</strong>：若看到 $\bar{x}>500$ 后才改用 $H_a:\mu>500$，p 值会变为 $0.036$，结论随之反转。这种做法使实际的第一类错误率高于名义水平，是无效的。</p>
+<p><strong>自测</strong>：例题若改为 $\alpha=0.01$，结论是什么？（答：$0.012>0.01$，不拒绝 $H_0$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

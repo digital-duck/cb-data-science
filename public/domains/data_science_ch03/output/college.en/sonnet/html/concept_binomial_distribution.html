@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binomial Distribution | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="binomial-distribution">Binomial Distribution</h2>
+<p><strong>Definition.</strong> Suppose an experiment has a fixed number $n$ of independent trials, each ending in "success" or "failure," with the same success probability $p$. If $X$ counts the successes, then $X \sim \text{Bin}(n,p)$ and</p>
+$$P(X=k)=\binom{n}{k}p^k(1-p)^{n-k},\qquad k=0,1,\dots,n.$$
+<p><strong>Why it works.</strong> Any <em>particular</em> sequence with $k$ successes and $n-k$ failures has probability $p^k(1-p)^{n-k}$, by independence. There are $\binom{n}{k}=\frac{n!}{k!(n-k)!}$ ways to choose which trials succeed, and these sequences are mutually exclusive, so their probabilities add.</p>
+<p><strong>Mean and variance.</strong> Write $X=I_1+\cdots+I_n$, where $I_i=1$ if trial $i$ succeeds and $0$ otherwise. Each $I_i$ has mean $p$ and variance $p(1-p)$. Linearity of expectation, plus independence for the variance, gives</p>
+$$E[X]=np,\qquad \operatorname{Var}(X)=np(1-p).$$
+<p><strong>Worked example.</strong> A basketball player makes each free throw with probability $0.8$, independently. What is the probability of making at least 4 of 5?</p>
+$$P(X=4)=\binom{5}{4}(0.8)^4(0.2)=0.4096$$
+$$P(X=5)=(0.8)^5=0.32768$$
+<p>Therefore $P(X\ge 4)=0.73728$, or about $74\%$.</p>
+<p><strong>Problem-solving application.</strong> A factory's items are independently defective with probability $0.05$. An inspector samples 20 items and halts production if 3 or more are defective. How often will a normally operating line be halted?</p>
+<p>"3 or more" has many cases, so use the complement:</p>
+$$P(X\ge3)=1-[P(0)+P(1)+P(2)]$$
+$$\approx 1-(0.3585+0.3774+0.1887)=0.0754$$
+<p>Carrying more decimal places gives $0.0755$, so about $7.5\%$ of inspections raise a false alarm. For context, $E[X]=1$ and the standard deviation is $\sqrt{0.95}\approx 0.97$.</p>
+<p><strong>Reverse the question.</strong> How many items must be sampled to have at least a $95\%$ chance of seeing one or more defects?</p>
+$$1-(0.95)^n\ge 0.95 \iff n\ge\frac{\ln 0.05}{\ln 0.95}\approx 58.4$$
+<p>The inequality flips when dividing because $\ln 0.95<0$. Since $n$ must be an integer, sample <strong>59 items</strong>.</p>
+<p><strong>Check before you compute.</strong> Confirm that $n$ is fixed, outcomes are binary, trials are independent, and $p$ is constant. Drawing without replacement changes $p$ from draw to draw; the exact model is then hypergeometric, although the binomial is a good approximation when the sample is under about $10\%$ of the population.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descriptive Statistics | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="描述统计">描述统计</h2>
+<p><strong>描述统计</strong>（descriptive statistics）是整理、概括并用图形展示数据的方法。它只描述手头的数据，不对更大的总体作推断。分析一组数据通常看三点：</p>
+<li><strong>中心</strong>：均值 $\bar{x}=\dfrac{1}{n}\sum_{i=1}^{n}x_i$；中位数是排序后位于中间的值。</li>
+<li><strong>离散程度</strong>：样本方差 $s^2=\dfrac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2$；标准差 $s=\sqrt{s^2}$；四分位距 $\text{IQR}=Q_3-Q_1$。</li>
+<li><strong>形状与异常值</strong>：可用直方图或箱线图观察。常用准则是，落在 $[Q_1-1.5\,\text{IQR},\ Q_3+1.5\,\text{IQR}]$ 之外的值视为潜在异常值。</li>
+<p>均值有一个重要性质。对任意常数 $c$，</p>
+$$\sum (x_i-c)^2=\sum (x_i-\bar{x})^2+n(\bar{x}-c)^2$$
+<p>这是因为展开后的交叉项含有 $\sum(x_i-\bar{x})=0$。所以当 $c=\bar{x}$ 时，平方偏差和最小。</p>
+<h3 id="例题">例题</h3>
+<p>某外卖店记录了 9 次配送时间（分钟）：</p>
+$$22,\ 25,\ 26,\ 28,\ 30,\ 31,\ 33,\ 35,\ 76$$
+<p><strong>中心</strong>：$\bar{x}=306/9=34$，中位数为 $30$。</p>
+<p><strong>离散程度</strong>：平方偏差和为 $2116$，故 $s^2=2116/8=264.5$，$s\approx 16.3$。</p>
+<p><strong>异常值</strong>：去掉中位数后，分别取两半数据的中位数，得 $Q_1=25.5$，$Q_3=34$，$\text{IQR}=8.5$。上下界为 $12.75$ 和 $46.75$，因此 $76$ 是潜在异常值。</p>
+<p><strong>图形</strong>：箱线图的箱体从 $25.5$ 到 $34$，中线在 $30$，须线延伸到 $22$ 和 $35$，$76$ 单独标点。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题 1：应报告哪个“典型时间”？</strong> 去掉 $76$ 后，均值从 $34$ 降到 $28.75$，中位数只从 $30$ 变为 $29$，标准差从 $16.3$ 降到约 $4.3$。可见中位数和 IQR 更<strong>稳健</strong>，本例宜用它们概括典型表现。但不能仅因数值异常就删除数据，应先核查原因：是记录错误，还是真实的严重延误？</p>
+<p><strong>问题 2：反求数据。</strong> 要使 10 次配送的均值为 $33$，第 10 次应为多少？</p>
+$$x_{10}=10\times 33-306=24$$
+<p><strong>问题 3：线性变换。</strong> 若每单成本（元）为 $y=5+0.2x$，则</p>
+$$\bar{y}=5+0.2\bar{x}=11.8,\qquad s_y=0.2\,s_x\approx 3.25$$
+<p>平移常数只改变中心，不改变离散程度；缩放系数 $b$ 使均值乘以 $b$，标准差乘以 $|b|$。</p>
+<p><strong>解题要诀</strong>：先画图，再根据分布形状选择指标。大致对称且无异常值时，用均值与标准差；明显偏斜或有异常值时，用中位数与 IQR。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

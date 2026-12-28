@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jupyter Notebook | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="jupyter-notebook">Jupyter Notebook</h2>
+<p>A <strong>Jupyter Notebook</strong> is a web-based document that combines runnable code, formatted text, equations, and visualizations. It is made of <strong>cells</strong>: <em>code cells</em> contain Python, and <em>Markdown cells</em> contain explanations. A separate process called the <strong>kernel</strong> runs the code and keeps variables in memory until you restart or shut it down.</p>
+<p>The key rule is that <strong>the kernel's state depends on the order in which cells are run, not the order in which they appear</strong>. The label <code>In [3]:</code> means that cell was the third execution in the current kernel session.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>You drop a ball and record its height at several times. You can analyze the data in three cells.</p>
+<pre><code># Cell 1: data (seconds, meters)
+import numpy as np
+import matplotlib.pyplot as plt
+t = np.array([0.0, 0.2, 0.4, 0.6, 0.8])
+h = np.array([20.0, 19.8, 19.2, 18.2, 16.9])</code></pre>
+<pre><code># Cell 2: fit h = a*t^2 + b*t + c
+a, b, c = np.polyfit(t, h, 2)
+g = -2 * a
+print(f"g = {g:.2f} m/s^2")</code></pre>
+<pre><code># Cell 3: compare data with the model
+plt.scatter(t, h, label="data")
+plt.plot(t, a*t**2 + b*t + c, label="fit")
+plt.xlabel("time (s)")
+plt.ylabel("height (m)")
+plt.legend()
+plt.show()</code></pre>
+<p>Cell 2 prints <code>g = 9.64 m/s^2</code>, and Cell 3 draws the plot directly below its code. A Markdown cell can then state the model, $h = h_0 + v_0 t - \tfrac{1}{2}gt^2$, and note that the estimate is about 2% below the accepted $9.81\ \text{m/s}^2$.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> A classmate's notebook has these cells:</p>
+<pre><code>x = 10          # Cell A</code></pre>
+<pre><code>x = x * 2       # Cell B</code></pre>
+<pre><code>print(x)        # Cell C</code></pre>
+<p>They run A, B, B, and then C. What is printed, and how should they fix the surprise?</p>
+<p><strong>Solution:</strong> Trace the kernel's memory. Running A sets <code>x</code> to 10. The first run of B changes it to 20, and the second changes it to 40. Cell C therefore prints <strong>40</strong>, even though reading from top to bottom suggests 20.</p>
+<p>The problem is that B overwrites its own input, so every rerun changes the result. Give the output a new name:</p>
+<pre><code>y = x * 2       # safe to rerun</code></pre>
+<p>Then have C print <code>y</code>. Before sharing any notebook, choose <strong>Restart Kernel and Run All Cells</strong>. This clears hidden variables and checks that the notebook works from top to bottom. It can expose errors such as using a variable whose defining cell you have since deleted.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

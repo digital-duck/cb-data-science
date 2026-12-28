@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xml Format | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="xml-format">Xml Format</h2>
+<p><strong>XML</strong> (Extensible Markup Language) is a text format that stores data as <strong>elements</strong> marked by paired tags, such as <code>&lt;title&gt;Dune&lt;/title&gt;</code>. You choose the tag names, and elements can contain other elements, so XML suits hierarchical data. A document forms a <strong>tree</strong>: each element is a node, and the elements directly inside it are its children.</p>
+<p>A document is <strong>well-formed</strong> only if:</p>
+<li>Exactly one root element contains all the others.</li>
+<li>Every start tag has a matching end tag (or is self-closing, like <code>&lt;sale/&gt;</code>).</li>
+<li>Tags nest properly: <code>&lt;a&gt;&lt;b&gt;&lt;/b&gt;&lt;/a&gt;</code> is legal, but <code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code> is not.</li>
+<li>Tag names match in case, and attribute values are quoted.</li>
+<li>A literal <code>&lt;</code> or <code>&amp;</code> in text is written <code>&amp;lt;</code> or <code>&amp;amp;</code>.</li>
+<h3 id="worked-example">Worked example</h3>
+<p>A small bookstore dataset:</p>
+<pre><code>&lt;library&gt;
+  &lt;book id="1"&gt;
+    &lt;title&gt;Dune&lt;/title&gt;
+    &lt;price&gt;9.50&lt;/price&gt;
+  &lt;/book&gt;
+  &lt;book id="2"&gt;
+    &lt;title&gt;Emma&lt;/title&gt;
+    &lt;price&gt;7.00&lt;/price&gt;
+  &lt;/book&gt;
+&lt;/library&gt;</code></pre>
+<p>Here <code>library</code> is the root, each <code>book</code> is a child, and <code>title</code> and <code>price</code> are grandchildren. The <code>id</code> is an <strong>attribute</strong>, information attached to an element's start tag.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Find the total price of all books, at any depth in the tree.</p>
+<p><strong>Strategy:</strong> Visit every node recursively. Add the node's value if it is a <code>price</code>, then add the totals from its children.</p>
+<pre><code>import xml.etree.ElementTree as ET
+
+def total_price(node):
+    total = float(node.text) if node.tag == "price" else 0.0
+    for child in node:
+        total += total_price(child)
+    return total
+
+root = ET.parse("library.xml").getroot()
+print(total_price(root))  # 16.5</code></pre>
+<p><strong>Why it works:</strong> For a leaf, the function returns that node's own contribution. If it is correct for every child subtree, adding those results to the node's contribution gives the correct total for the whole subtree. This is structural induction.</p>
+<p><strong>Cost:</strong> Each of the $n$ elements is visited once, so the running time is $O(n)$. The recursion uses $O(h)$ stack space, where $h$ is the tree's height. <code>ET.parse</code> also holds the whole tree in memory, requiring space proportional to the document's size. For very large files, use a streaming parser such as <code>ET.iterparse</code> and clear elements after processing them.</p>
+<p><strong>Try it:</strong> Modify the function to return the title of the most expensive book. <em>Hint:</em> examine each <code>book</code> element, so that its title and price stay paired.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

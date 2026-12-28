@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,35 +43,30 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="margin-of-error">Margin Of Error</h2>
-<p><strong>Definition.</strong> Let $\hat{p}$ be a sample proportion computed from a simple random sample of size $n$, and let $z_{\alpha/2}$ be the critical value corresponding to a confidence level of $(1-\alpha)\times 100\%$. The <em>margin of error</em> is the quantity</p>
-$$E = z_{\alpha/2}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}},$$
-<p>so that the confidence interval for the true population proportion $p$ is $\hat{p} \pm E$. More generally, when estimating a population mean $\mu$ with known standard deviation $\sigma$, the margin of error takes the form</p>
-$$E = z_{\alpha/2}\frac{\sigma}{\sqrt{n}}.$$
-<p>The margin of error quantifies the maximum expected distance between the sample estimate and the true parameter value, at the stated confidence level.</p>
-<hr>
-<p><strong>Worked Example.</strong> A university surveys $n = 400$ students and finds that $\hat{p} = 0.62$ favour extending library hours. Construct a $95\%$ confidence interval for the true proportion $p$.</p>
-<p>For $95\%$ confidence, $z_{0.025} = 1.96$. The margin of error is</p>
-$$E = 1.96\sqrt{\frac{0.62 \times 0.38}{400}} = 1.96\sqrt{\frac{0.2356}{400}} = 1.96 \times 0.02426 \approx 0.0475.$$
-<p>The confidence interval is therefore $0.62 \pm 0.0475$, or $(0.5725,\; 0.6675)$. We interpret this as: were the survey repeated many times under identical conditions, approximately $95\%$ of the resulting intervals would contain the true value of $p$.</p>
-<hr>
-<p><strong>Key Theorem (Sample-Size Determination).</strong> To achieve a margin of error no greater than $E_0$ at confidence level $(1-\alpha)$, the required sample size satisfies</p>
-$$n \geq \left(\frac{z_{\alpha/2}}{E_0}\right)^2 \hat{p}(1-\hat{p}).$$
-<p>When $\hat{p}$ is unknown in advance, the conservative bound $\hat{p}(1-\hat{p}) \leq \tfrac{1}{4}$ gives $n \geq \tfrac{z_{\alpha/2}^2}{4E_0^2}$, which guarantees the desired precision regardless of the true proportion.</p>
-<hr>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import sqrt, Rational, N
-
-p_hat = Rational(62, 100)
-n     = 400
-z     = Rational(196, 100)          # z_{0.025} ≈ 1.96
-
-E = z * sqrt(p_hat * (1 - p_hat) / n)
-print("Margin of error:", N(E, 4))
-print("CI lower:", N(p_hat - E, 4))
-print("CI upper:", N(p_hat + E, 4))</code></pre>
-<p>Running this cell confirms $E \approx 0.0475$ and the interval $(0.5725, 0.6675)$, reproducing the hand calculation exactly.</p>
+<p>You already know that a confidence interval has the form <em>point estimate ± (critical value × standard error)</em>. The one new idea here is the name and behavior of that "±" part: the <strong>margin of error</strong> $E$, the half-width of the interval.</p>
+$$E = (\text{critical value}) \times (\text{standard error})$$
+<p>It bounds the distance between the estimate and the true parameter <em>at a stated confidence level</em>. It is not an absolute maximum. A 95% method produces intervals that capture the parameter in about 95% of repeated random samples.</p>
+<p>For a proportion, recall that $\hat{p}$ is approximately normally distributed when the sample is random and large (at least about 10 successes and 10 failures). Therefore,</p>
+$$P\left(|\hat{p}-p| \le z^*\sqrt{\tfrac{p(1-p)}{n}}\right) \approx C$$
+<p>where $C$ is the confidence level and $z^*$ is the matching critical value (1.645 for 90%, 1.96 for 95%, 2.576 for 99%). Since $p$ is unknown, we estimate the standard error using $\hat{p}$:</p>
+$$E = z^*\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+<p>Margins of error for means follow the same pattern, with a different critical value and standard error. Here we focus on proportions.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>In a random sample of 800 voters, 432 support a measure. Find the 95% margin of error.</p>
+<p>Here $\hat{p} = 432/800 = 0.54$, so</p>
+$$E = 1.96\sqrt{\frac{(0.54)(0.46)}{800}} \approx 1.96(0.0176) \approx 0.035$$
+<p>The interval is $0.54 \pm 0.035$, or $(0.505,\ 0.575)$. Because the entire interval lies above $0.50$, the data give evidence of majority support. This accounts only for random sampling error, not for bias from poor question wording or nonresponse.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The pollster wants $E \le 0.02$ at 95% confidence. How many voters are needed?</p>
+<p><strong>Solution:</strong> Solve the margin of error formula for $n$:</p>
+$$n \ge \left(\frac{z^*}{E}\right)^2 p(1-p)$$
+<p>Before sampling, we don't know $\hat{p}$. The product $p(1-p) = \frac14 - (p-\frac12)^2$ is largest at $p = 0.5$, so that value guarantees a large enough sample:</p>
+$$n \ge \left(\frac{1.96}{0.02}\right)^2 (0.25) = 2401$$
+<p>Always round $n$ <strong>up</strong>.</p>
+<p><strong>Key insight:</strong> Since $E \propto 1/\sqrt{n}$, cutting the margin of error in half requires about four times as many observations. Raising the confidence level increases $z^*$, which widens the interval unless $n$ also increases.</p>
+<p><strong>Try it:</strong> How large must $n$ be for $E \le 0.02$ at 99% confidence? (Answer: $4148$.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

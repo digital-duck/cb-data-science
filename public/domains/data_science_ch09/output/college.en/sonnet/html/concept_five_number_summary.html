@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Five Number Summary | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="five-number-summary">Five Number Summary</h2>
+<p>The <strong>five-number summary</strong> describes a dataset using five values:</p>
+$$\big(\min,\; Q_1,\; \text{median},\; Q_3,\; \max\big)$$
+<p>The median splits the sorted data into halves. The <strong>first quartile</strong> $Q_1$ and <strong>third quartile</strong> $Q_3$ mark roughly the 25% and 75% points. Here we find them as the medians of the lower and upper halves, excluding the overall median when the number of values $n$ is odd. Software may use other quartile conventions and give slightly different results.</p>
+<p>The summary shows center (median), total spread (range $=\max-\min$), and the spread of the middle half, called the <strong>interquartile range</strong>, $\text{IQR} = Q_3 - Q_1$. A common screening rule flags a value $x$ as a potential <strong>outlier</strong> if</p>
+$$x < Q_1 - 1.5\,\text{IQR} \quad\text{or}\quad x > Q_3 + 1.5\,\text{IQR}.$$
+<h3 id="worked-example">Worked Example</h3>
+<p>Eleven students report their study hours for one week:</p>
+$$21,\ 8,\ 14,\ 3,\ 50,\ 12,\ 23,\ 7,\ 18,\ 27,\ 13$$
+<p><strong>Step 1: Sort.</strong> $3, 7, 8, 12, 13, \mathbf{14}, 18, 21, 23, 27, 50$</p>
+<p><strong>Step 2: Find the median.</strong> With $n=11$, it is the 6th value: $14$.</p>
+<p><strong>Step 3: Find the quartiles.</strong> The lower half $\{3,7,8,12,13\}$ gives $Q_1=8$. The upper half $\{18,21,23,27,50\}$ gives $Q_3=23$.</p>
+<p><strong>Result:</strong> $(3,\ 8,\ 14,\ 23,\ 50)$</p>
+<p><strong>Step 4: Check for outliers.</strong> $\text{IQR}=23-8=15$, so the cutoffs are $8-22.5=-14.5$ and $23+22.5=45.5$. The value $50$ is a potential outlier. Investigate it, but don't delete it automatically.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> Your bus ride must take no more than 35 minutes. Which route is safer, based on past travel times in minutes?</p>
+<p>| Route | Min | $Q_1$ | Median | $Q_3$ | Max | |---|---|---|---|---|---| | A | 18 | 22 | 25 | 28 | 45 | | B | 20 | 26 | 29 | 31 | 34 |</p>
+<p><strong>Solution.</strong> Route A is typically faster, with a median 4 minutes lower. However, typical speed isn't the question; the deadline is. Every recorded trip on Route B took at most 34 minutes. Route A had at least one trip of 45 minutes, so it has missed the limit before. <strong>Choose Route B.</strong></p>
+<p>Notice what the summary <em>cannot</em> tell you: how often Route A exceeds 35 minutes. Since $Q_3=28$, it is at most about 25% of trips, but the exact proportion requires the original data. When solving problems, match the statistic to the question and state what remains unknown.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

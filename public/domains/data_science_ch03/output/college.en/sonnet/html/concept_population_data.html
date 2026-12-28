@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,34 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="population-data">Population Data</h2>
-<p><strong>Definition.</strong> In statistics, a <em>population</em> is the complete collection of all individuals, objects, or measurements under study. <em>Population data</em> refers to the full set of values of a variable $X$ measured across every member of this collection. If the population has $N$ members with measurements $x_1, x_2, \ldots, x_N$, the <em>population mean</em> is</p>
-$$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i,$$
-<p>and the <em>population variance</em> is</p>
-$$\sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i - \mu)^2.$$
-<p>The standard deviation $\sigma = \sqrt{\sigma^2}$ gives dispersion in the original units of measurement. Crucially, these are <em>parameters</em> — fixed (if unknown) numerical characteristics of the population — not estimates derived from a subset.</p>
-<p><strong>Worked Example.</strong> A small rural school has exactly five students whose weekly study hours are $\{4, 6, 7, 9, 9\}$. This constitutes complete population data. Compute:</p>
-$$\mu = \frac{4+6+7+9+9}{5} = \frac{35}{5} = 7 \text{ hours.}$$
-$$\sigma^2 = \frac{(4-7)^2+(6-7)^2+(7-7)^2+(9-7)^2+(9-7)^2}{5} = \frac{9+1+0+4+4}{5} = \frac{18}{5} = 3.6.$$
-<p>Hence $\sigma = \sqrt{3.6} \approx 1.897$ hours. Notice the denominator is $N = 5$, not $N-1$; the correction $N-1$ (Bessel's correction) applies only when estimating from a <em>sample</em>.</p>
-<p><strong>Key Theorem (Chebyshev's Inequality).</strong> For any population with mean $\mu$ and finite variance $\sigma^2$, and for any real $k > 1$,</p>
-$$P\!\left(|X - \mu| \geq k\sigma\right) \leq \frac{1}{k^2}.$$
-<p>This bound holds for <em>every</em> population distribution, requiring no normality assumption. For $k = 2$, at least $75\%$ of the population lies within two standard deviations of the mean — a universal guarantee.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import Rational, sqrt, var, simplify
-
-data = [4, 6, 7, 9, 9]
-N = len(data)
-
-mu = Rational(sum(data), N)
-sigma_sq = sum(Rational((x - mu)**2) for x in data) / N
-sigma = sqrt(sigma_sq)
-
-print("Population mean:    ", mu)          # 7
-print("Population variance:", sigma_sq)    # 18/5
-print("Population std dev: ", sigma)       # 3*sqrt(10)/5</code></pre>
-<p>Running this cell confirms $\mu = 7$, $\sigma^2 = \tfrac{18}{5}$, and $\sigma = \tfrac{3\sqrt{10}}{5}$, illustrating exact arithmetic over the rationals — a key advantage of symbolic computation.</p>
+<p><strong>Definition.</strong> A <strong>population</strong> is the complete set of all outcomes or measurements relevant to a question, and <strong>population data</strong> consists of the value of the variable of interest for <em>every</em> member of that set. A number computed from population data is a <strong>parameter</strong>. For a finite population $x_1, x_2, \dots, x_N$ of size $N$, the two most common parameters are the mean and variance:</p>
+$$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \qquad \sigma^2 = \frac{1}{N}\sum_{i=1}^{N}(x_i-\mu)^2$$
+<p>The <strong>standard deviation</strong> is $\sigma = \sqrt{\sigma^2}$. A <strong>sample</strong> is only a subset of the population, and numbers computed from it are <strong>statistics</strong>, such as $\bar{x}$ and $s^2$. The distinction depends on the question, not on the size of the dataset. The scores of one class are population data if you care only about that class, but sample data if you want to draw conclusions about the whole school.</p>
+<p><strong>Worked example.</strong> A small company has exactly five employees, whose commute times in minutes are $12, 18, 20, 25, 35$. The question concerns only this company, so these are population data with $N = 5$.</p>
+$$\mu = \frac{12+18+20+25+35}{5} = \frac{110}{5} = 22$$
+<p>The deviations from $\mu$ are $-10, -4, -2, 3, 13$, so</p>
+$$\sigma^2 = \frac{100+16+4+9+169}{5} = \frac{298}{5} = 59.6, \qquad \sigma \approx 7.72 \text{ minutes}$$
+<p>Because every employee was measured, $\mu = 22$ has no sampling error. It is the true mean, assuming the measurements themselves are accurate.</p>
+<p><strong>Problem-solving application.</strong> A sixth employee joins with a 46-minute commute. Find the new $\mu$ and $\sigma^2$ without starting over.</p>
+<p><em>Mean:</em> The old total is $N\mu = 110$, so</p>
+$$\mu_{\text{new}} = \frac{110 + 46}{6} = 26$$
+<p><em>Variance:</em> Rearranging the variance definition gives $\sigma^2 = \frac{1}{N}\sum x_i^2 - \mu^2$. The old sum of squares is therefore</p>
+$$\sum x_i^2 = N(\sigma^2 + \mu^2) = 5(59.6 + 484) = 2718$$
+<p>Adding the new value gives $2718 + 46^2 = 4834$, so</p>
+$$\sigma^2_{\text{new}} = \frac{4834}{6} - 26^2 \approx 129.67$$
+<p>One unusually long commute more than doubled the variance.</p>
+<p><strong>Check your reasoning.</strong> If these six employees were instead a random sample from a large corporation, you would estimate the corporation's variance by dividing the squared deviations by $n - 1 = 5$, not by $6$:</p>
+$$s^2 = \frac{6(129.67)}{5} \approx 155.6$$
+<p>Before choosing a formula, always ask: <em>do these data include everyone the question is about?</em></p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sample Size Determination | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sample-size-determination">Sample Size Determination</h2>
+<p><strong>Sample size determination</strong> is the process of finding, before collecting data, the smallest number of observations $n$ that keeps the margin of error $E$ of a confidence interval within a chosen target.</p>
+<p>For estimating a mean with known population standard deviation $\sigma$, the margin of error is $z^<em>\sigma/\sqrt{n}$, where $z^</em>$ is the critical value for the confidence level (1.645 for 90%, 1.96 for 95%, 2.576 for 99%). Requiring this to be at most $E$ and solving for $n$ gives</p>
+$$n \ge \left(\frac{z^*\sigma}{E}\right)^2$$
+<p>For a proportion, the large-sample margin of error is $z^*\sqrt{p(1-p)/n}$, so</p>
+$$n \ge \frac{(z^*)^2\,p(1-p)}{E^2}$$
+<p>Since $p$ is what you are trying to estimate, use a credible prior estimate or the conservative value $p = 0.5$. This is the worst case because</p>
+$$p(1-p) = \tfrac14 - \left(p - \tfrac12\right)^2 \le \tfrac14.$$
+<p>Always <strong>round up</strong>, since rounding down allows a margin slightly larger than $E$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>An engineer wants to estimate mean battery life to within $E = 2$ hours with 95% confidence. Previous testing suggests $\sigma = 15$ hours.</p>
+$$n \ge \left(\frac{(1.96)(15)}{2}\right)^2 = 216.09 \quad\Rightarrow\quad n = 217$$
+<p>Because $n \propto 1/E^2$, tightening the margin to 1 hour requires $n \ge 864.36$, or 865 batteries. <strong>Halving the margin of error roughly quadruples the cost in data.</strong></p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A school district wants to estimate the proportion of families supporting a later start time, within 3 percentage points at 95% confidence. Only 60% of contacted families are expected to respond.</p>
+<p><strong>Step 1: Find the required responses.</strong> With no prior estimate, take $p = 0.5$:</p>
+$$n \ge \frac{(1.96)^2(0.25)}{(0.03)^2} \approx 1067.1 \quad\Rightarrow\quad 1068$$
+<p><strong>Step 2: Adjust for nonresponse.</strong> Contact $1068/0.60 = 1780$ families. This secures enough responses on average, but it does <em>not</em> remove bias if nonresponders hold different opinions.</p>
+<p><strong>Step 3: Check the population size.</strong> The formulas above assume independent observations. If the district has only $N = 4000$ families and samples without replacement, apply the finite population correction to the unrounded value $n_0 = 1067.1$:</p>
+$$n = \frac{n_0}{1 + (n_0 - 1)/N} \approx 842.6 \quad\Rightarrow\quad 843$$
+<p>Now only $843/0.60 = 1405$ families need to be contacted.</p>
+<p><strong>Your turn:</strong> A pilot study suggests $p \approx 0.20$. Ignoring the finite population correction, how many responses are needed for the same margin and confidence? (Answer: 683.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

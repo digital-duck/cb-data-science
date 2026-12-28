@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,32 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="quartiles">Quartiles</h2>
-<p><strong>Definition.</strong> Let $X$ be a dataset of $n$ real observations arranged in non-decreasing order: $x_{(1)} \le x_{(2)} \le \cdots \le x_{(n)}$. The <strong>quartiles</strong> partition this ordered dataset into four groups of approximately equal size. Specifically, the <strong>first quartile</strong> $Q_1$, <strong>second quartile</strong> $Q_2$ (the median), and <strong>third quartile</strong> $Q_3$ are the values at the 25th, 50th, and 75th percentiles, respectively. A common interpolation rule defines the $p$-th percentile position as $L = p(n+1)/100$; if $L$ is not an integer, one linearly interpolates between the observations at positions $\lfloor L \rfloor$ and $\lceil L \rceil$.</p>
-<p>The <strong>interquartile range</strong> (IQR) is defined as</p>
-$$\mathrm{IQR} = Q_3 - Q_1.$$
-<p>It measures the spread of the central 50 % of the data and is robust to extreme values, unlike the full range $x_{(n)} - x_{(1)}$.</p>
-<p><strong>Worked example.</strong> Consider the dataset $\{3, 7, 8, 12, 14, 17, 21, 25\}$, so $n = 8$.</p>
-<li>$Q_2$: the median lies between the 4th and 5th values, giving $Q_2 = (12 + 14)/2 = 13$.</li>
-<li>$Q_1$: apply the rule to the lower half $\{3, 7, 8, 12\}$; the median of this half is $(7+8)/2 = 7.5$, so $Q_1 = 7.5$.</li>
-<li>$Q_3$: the upper half is $\{14, 17, 21, 25\}$; its median is $(17+21)/2 = 19$, so $Q_3 = 19$.</li>
-<li>$\mathrm{IQR} = 19 - 7.5 = 11.5$.</li>
-<p><strong>Theorem (Tukey fence criterion).</strong> An observation $x$ is a <em>mild outlier</em> if it lies outside the interval $[Q_1 - 1.5\,\mathrm{IQR},\; Q_3 + 1.5\,\mathrm{IQR}]$, and an <em>extreme outlier</em> if it lies outside $[Q_1 - 3\,\mathrm{IQR},\; Q_3 + 3\,\mathrm{IQR}]$. These fences form the basis of the standard box-and-whisker plot and follow directly from the empirical observation that, for normally distributed data, fewer than 0.7 % of values fall beyond the mild fence.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>import numpy as np
-from sympy.stats import Normal, cdf
-data = [3, 7, 8, 12, 14, 17, 21, 25]
-q1, q2, q3 = np.percentile(data, [25, 50, 75])
-iqr = q3 - q1
-lower_fence = q1 - 1.5 * iqr
-upper_fence = q3 + 1.5 * iqr
-print(f"Q1={q1}, Q2={q2}, Q3={q3}, IQR={iqr}")
-print(f"Tukey fences: [{lower_fence}, {upper_fence}]")
-outliers = [x for x in data if x &lt; lower_fence or x &gt; upper_fence]
-print(f"Outliers: {outliers}")</code></pre>
+<p><strong>Definition.</strong> Quartiles are three values, $Q_1, Q_2, Q_3$, that split an ordered dataset into four parts containing (approximately) equal numbers of observations.</p>
+<li>$Q_2$ is the <strong>median</strong>.</li>
+<li>$Q_1$ (lower quartile) is the median of the lower half.</li>
+<li>$Q_3$ (upper quartile) is the median of the upper half.</li>
+<p>For sorted data $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$, the median is</p>
+$$
+Q_2=\begin{cases} x_{((n+1)/2)}, & n \text{ odd}\\[4pt] \dfrac{x_{(n/2)}+x_{(n/2+1)}}{2}, & n \text{ even.}\end{cases}
+$$
+<p>When $n$ is odd, this text excludes the median from both halves. Other conventions exist, so calculators and software may give slightly different $Q_1$ and $Q_3$.</p>
+<p>The <strong>interquartile range</strong>, $\text{IQR}=Q_3-Q_1$, measures the spread of the middle half of the data. Because it ignores the tails, it resists the influence of extreme values.</p>
+<p><strong>Worked example.</strong> Find the quartiles of these commute times (minutes):</p>
+$$22,\ 8,\ 15,\ 31,\ 12,\ 18,\ 64,\ 25,\ 19$$
+<li><strong>Sort:</strong> $8, 12, 15, 18, 19, 22, 25, 31, 64$.</li>
+<li><strong>Median:</strong> $n=9$, so $Q_2$ is the 5th value: $Q_2=19$.</li>
+<li><strong>Lower half</strong> $\{8,12,15,18\}$: $Q_1=(12+15)/2=13.5$.</li>
+<li><strong>Upper half</strong> $\{22,25,31,64\}$: $Q_3=(25+31)/2=28$.</li>
+<p>So $\text{IQR}=28-13.5=14.5$ minutes.</p>
+<p><strong>Problem-solving application: detecting outliers.</strong> A common rule flags any value outside the <em>fences</em></p>
+$$[\,Q_1-1.5\,\text{IQR},\; Q_3+1.5\,\text{IQR}\,].$$
+<p><em>Is the 64-minute commute unusual?</em> The fences are</p>
+$$13.5-21.75=-8.25 \quad\text{and}\quad 28+21.75=49.75.$$
+<p>Since $64>49.75$, it is flagged as a potential outlier. This signals that the value deserves investigation, not automatic deletion: it might be a typo or a real traffic jam.</p>
+<p><em>What if the 64 had been recorded as 640?</em> The quartiles and IQR would not change at all, since only the position of the largest value matters to them. The mean, however, would rise by $576/9=64$ minutes. This is why skewed data are usually summarized with the median and IQR.</p>
+<p><strong>Try it.</strong> Add a tenth commute of 40 minutes. Recompute all three quartiles and decide whether 64 is still flagged. (Answer: $Q_1=15$, $Q_2=20.5$, $Q_3=31$, upper fence $=55$, so yes.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

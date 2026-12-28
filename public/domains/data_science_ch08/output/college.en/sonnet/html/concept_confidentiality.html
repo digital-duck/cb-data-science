@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidentiality | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidentiality">Confidentiality</h2>
+<p><strong>Confidentiality</strong> is the security property that information is disclosed only to those authorized to learn it. Two mechanisms commonly enforce it. <strong>Access control</strong> has a trusted system decide who may read a resource. <strong>Encryption</strong> protects data that an adversary might obtain anyway, such as intercepted network traffic or a stolen laptop.</p>
+<p>For encryption, the strongest guarantee is Shannon's <strong>perfect secrecy</strong>: seeing the ciphertext $C$ does not change what an attacker believes about the message $M$. For every message $m$, and every ciphertext $c$ with $\Pr[C=c]>0$,</p>
+$$\Pr[M=m \mid C=c] = \Pr[M=m].$$
+<h3 id="worked-example-the-one-time-pad">Worked example: the one-time pad</h3>
+<p>Encrypt the message $m = 1011$ with the key $k = 0110$ using bitwise XOR:</p>
+$$c = m \oplus k = 1101.$$
+<p>The receiver recovers $m$ because $c \oplus k = m$.</p>
+<p><strong>Theorem.</strong> If the $n$-bit key $K$ is uniformly random and independent of $M$, the one-time pad has perfect secrecy.</p>
+<p><strong>Proof.</strong> For any $m$ and $c$, exactly one key maps $m$ to $c$, namely $k = m \oplus c$. So $\Pr[C=c \mid M=m] = 2^{-n}$. This is the same for every $m$, so $\Pr[C=c] = 2^{-n}$. Bayes' rule then gives</p>
+$$\Pr[M=m \mid C=c] = \frac{2^{-n}\Pr[M=m]}{2^{-n}} = \Pr[M=m]. \qquad \blacksquare$$
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem 1.</strong> A sender reuses $k$ to encrypt a second message, producing $c_2 = 0100$. What can an eavesdropper learn?</p>
+<p>XOR the two ciphertexts, and the key cancels:</p>
+$$c \oplus c_2 = (m \oplus k) \oplus (m_2 \oplus k) = m \oplus m_2 = 1001.$$
+<p>The messages differ in their first and last bits. If the attacker also learns that $m = 1011$, then $m_2 = 1001 \oplus 1011 = 0010$. Perfect secrecy is lost, so a pad must never be reused.</p>
+<p><strong>Problem 2.</strong> A clinic encrypts its database, yet any logged-in patient can view another's record by changing the ID in a web address. Is confidentiality preserved?</p>
+<p>No. The application decrypts records for whoever asks, so encryption of the stored data does not help. The fix is an authorization check on <em>every</em> request, for example allowing access only if the requester is the patient or their assigned clinician.</p>
+<p><strong>Strategy:</strong> identify the secret, the adversary, and every path by which information can reach that adversary. Then check that each path is protected.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

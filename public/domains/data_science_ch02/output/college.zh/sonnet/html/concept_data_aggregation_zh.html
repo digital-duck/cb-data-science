@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Aggregation | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-aggregation">Data Aggregation</h2>
+<p><strong>数据聚合</strong>（data aggregation）是把多个来源的数据合并为一个数据集，再按某种规则汇总以得出结论的过程。通常分三步：<strong>对齐</strong>（统一字段名、单位和编码）、<strong>合并去重</strong>、<strong>分组汇总</strong>（计数、求和、平均等）。</p>
+<p>汇总函数能否“分块计算、再合并”，决定了它处理大数据的难易。设数据分为互不重叠的块 $D_1,\dots,D_k$：</p>
+<li><strong>分布式</strong>：各块结果可直接合并，如计数、求和、最大值。</li>
+<li><strong>代数式</strong>：可由固定数量的分布式结果算出。例如均值，记 $S_i$、$n_i$ 为第 $i$ 块的总和与条数：</li>
+$$\bar{x}=\frac{\sum_{i=1}^{k} S_i}{\sum_{i=1}^{k} n_i}$$
+<li><strong>整体式</strong>：一般无法用固定大小的摘要精确合并，如中位数。</li>
+<h3 id="例题">例题</h3>
+<p>网店和门店各导出一份订单（金额单位：元），其中订单 103 被两个系统重复记录。</p>
+<pre><code>import pandas as pd
+
+online = pd.DataFrame({"id": [101, 102, 103],
+    "region": ["北", "南", "北"], "amount": [200, 100, 300]})
+store = pd.DataFrame({"id": [103, 201, 202],
+    "region": ["北", "北", "南"], "amount": [300, 400, 600]})
+
+orders = pd.concat([online, store]).drop_duplicates(subset="id")
+print(orders.groupby("region")["amount"].agg(["sum", "count", "mean"]))</code></pre>
+<p>结果：北区总额 900、共 3 单、均值 300；南区总额 700、共 2 单、均值 350。</p>
+<p>全体均值为 $1600/5=320$，而非两区均值的平均 $325$，因为两区订单数不同。若忘记去重，总额会虚增为 1900。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：三台服务器分别处理了 100、300、600 个请求，平均响应时间为 20、40、50 毫秒。整体平均是多少？</p>
+<p><strong>思路</strong>：先由 $S_i=n_i\bar{x}_i$ 还原各台总和，再合并：</p>
+$$\bar{x}=\frac{100(20)+300(40)+600(50)}{1000}=44\ \text{毫秒}$$
+<p>直接平均三个均值会得到约 36.7 毫秒，低估了延迟，原因是请求最多、速度最慢的服务器权重被压低了。</p>
+<p><strong>追问</strong>：中位数能否同样处理？不能。设两块数据为 $\{1,2,9\}$ 和 $\{3,4,5,6,7\}$，中位数分别为 2 和 5，但合并后的中位数是 4.5。仅凭两个中位数和条数无法确定它，需要访问原始数据，或使用分位数草图（如 t-digest）做近似。</p>
+<p><strong>解题检查清单</strong>：字段与单位是否一致？记录是否重复？各组样本量是否相同？所用统计量能否分块合并？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

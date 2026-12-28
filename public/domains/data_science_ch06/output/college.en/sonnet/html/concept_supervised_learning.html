@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,55 +43,34 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="supervised-learning">Supervised Learning</h2>
-<p><strong>Definition.</strong> Supervised learning is a paradigm of machine learning in which an algorithm infers a mapping $f : \mathcal{X} \to \mathcal{Y}$ from a finite set of labeled examples $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$, where each input $\mathbf{x}_i \in \mathcal{X} \subseteq \mathbb{R}^d$ is paired with a target label $y_i \in \mathcal{Y}$. When $\mathcal{Y} \subseteq \mathbb{R}$ the task is called <em>regression</em>; when $\mathcal{Y}$ is a finite discrete set the task is called <em>classification</em>. The learned hypothesis $\hat{f}$ is selected from a hypothesis class $\mathcal{H}$ by minimizing an empirical risk:</p>
-$$\hat{f} = \argmin_{h \in \mathcal{H}} \frac{1}{n} \sum_{i=1}^{n} \ell\!\left(h(\mathbf{x}_i),\, y_i\right),$$
-<p>where $\ell : \mathcal{Y} \times \mathcal{Y} \to \mathbb{R}_{\geq 0}$ is a loss function measuring prediction error.</p>
-<p><strong>Worked Example.</strong> Consider a dataset of $n = 4$ points lying near the line $y = 2x + 1$:</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$x$</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$y$</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">3.1</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">5.0</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">6.8</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">4</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">9.2</td>
-    </tr>
-  </tbody>
-</table>
-<p>We restrict $\mathcal{H}$ to affine functions $h(x) = wx + b$ and use the squared loss $\ell(\hat{y}, y) = (\hat{y} - y)^2$. Minimizing the empirical risk over $w$ and $b$ yields the ordinary least-squares solution:</p>
-$$\hat{w} = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2}, \qquad \hat{b} = \bar{y} - \hat{w}\,\bar{x}.$$
-<p>Computing from the table gives $\hat{w} \approx 2.03$ and $\hat{b} \approx 0.95$, closely recovering the true line.</p>
-<p><strong>Key Theorem (Bias–Variance Decomposition).</strong> For squared loss, the expected prediction error at a test point $\mathbf{x}$ decomposes as</p>
-$$\mathbb{E}\!\left[(y - \hat{f}(\mathbf{x}))^2\right] = \underbrace{\left(\mathbb{E}[\hat{f}(\mathbf{x})] - f(\mathbf{x})\right)^2}_{\text{bias}^2} + \underbrace{\mathrm{Var}[\hat{f}(\mathbf{x})]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{irreducible noise}}.$$
-<p>This identity shows that reducing bias (e.g., by enlarging $\mathcal{H}$) typically increases variance, establishing the fundamental bias–variance trade-off that governs model selection.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Rational, simplify
-
-x, w, b = symbols('x w b')
-data = [(1, Rational(31,10)), (2, 5), (3, Rational(34,5)), (4, Rational(46,5))]
-n = len(data)
-x_bar = sum(xi for xi,_ in data) / n
-y_bar = sum(yi for _,yi in data) / n
-w_hat = sum((xi-x_bar)*(yi-y_bar) for xi,yi in data) / sum((xi-x_bar)**2 for xi,_ in data)
-b_hat = y_bar - w_hat * x_bar
-print(simplify(w_hat), simplify(b_hat))   # 41/20, 19/20</code></pre>
+<p><strong>Supervised learning</strong> is machine learning from labeled examples $\{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$, where $\mathbf{x}_i$ is an input and $y_i$ is its known correct output. The goal is a function $f_\theta$ with adjustable parameters $\theta$ that predicts $y$ for <em>unseen</em> inputs. Training minimizes the average loss, or <strong>empirical risk</strong>:</p>
+$$\hat{R}(\theta) = \frac{1}{n}\sum_{i=1}^{n} L\big(f_\theta(\mathbf{x}_i),\, y_i\big)$$
+<p>A common optimizer is <strong>gradient descent</strong>, $\theta \leftarrow \theta - \eta \nabla_\theta \hat{R}(\theta)$, where $\eta > 0$ is the learning rate. Predicting a number is <strong>regression</strong>; predicting a category is <strong>classification</strong>. Labeled <strong>test data</strong>, held out from training, are used to estimate performance on new inputs. Parameters are never adjusted using test data.</p>
+<pre class="mermaid">flowchart LR
+    D[Labeled data] --> Tr[Training set]
+    D --> Te[Test set]
+    Tr --> P[Predict]
+    P --> L[Compare with labels]
+    L --> U[Update parameters]
+    U --> P
+    U --> M[Final model]
+    M --> E[Evaluate]
+    Te --> E</pre>
+<p><em>Training repeatedly corrects the model; the test set is used only for evaluation.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Fit $\hat{y} = wx$ to the training pairs $(1, 2)$ and $(2, 4)$ using squared error, starting at $w = 0$ with $\eta = 0.1$.</p>
+$$\hat{R}(w) = \frac{1}{2}\sum_{i=1}^{2}(wx_i - y_i)^2, \qquad \frac{d\hat{R}}{dw} = \sum_{i=1}^{2}(wx_i - y_i)\,x_i$$
+<p>At $w=0$, the gradient is $(-2)(1) + (-4)(2) = -10$, so $w \leftarrow 0 - 0.1(-10) = 1$.</p>
+<p>At $w=1$, the gradient is $(-1)(1) + (-2)(2) = -5$, so $w \leftarrow 1.5$.</p>
+<p>The parameter is approaching $w = 2$. For the test pair $(3, 6)$, the current model predicts $4.5$, a squared error of $2.25$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> In the example, which learning rates make gradient descent converge?</p>
+<p><strong>Solution:</strong> The gradient is $(w - 2)(1^2 + 2^2) = 5(w-2)$. Let the error be $e_t = w_t - 2$. Then</p>
+$$e_{t+1} = (1 - 5\eta)\,e_t \quad\Rightarrow\quad e_t = (1-5\eta)^t e_0$$
+<p>The error vanishes exactly when $|1 - 5\eta| < 1$, that is, $0 < \eta < 0.4$. Choosing $\eta = 0.2$ reaches $w = 2$ in one step, while $\eta = 0.5$ gives errors $-2, 3, -4.5, \dots$, which diverge.</p>
+<p><strong>Your turn:</strong> A spam classifier scores 99% on training data but 70% on test data. This gap suggests <strong>overfitting</strong>: the model learned quirks of the training examples that do not generalize. Propose two remedies, such as collecting more data or simplifying the model. Compare them using a separate <strong>validation set</strong>, so the test set remains an honest final check.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

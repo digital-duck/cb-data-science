@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Governance Protocols | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-governance-protocols">Data Governance Protocols</h2>
+<p><strong>Data governance protocols</strong> are the rules, policies, and procedures that determine who may use which data, for what purpose, under what conditions, and with what safeguards. A workable protocol answers five questions:</p>
+<li><strong>Classification:</strong> How sensitive is the data (public, internal, confidential, restricted)?</li>
+<li><strong>Ownership:</strong> Who is accountable for approving access?</li>
+<li><strong>Access control:</strong> Which roles may perform which actions? <em>Least privilege</em> grants only what a task requires.</li>
+<li><strong>Protection:</strong> What safeguards apply, such as encryption, masking, or deletion schedules?</li>
+<li><strong>Accountability:</strong> How are requests logged and reviewed?</li>
+<p>A policy document states the intent, but the protocol works only when systems and people enforce it consistently.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A clinic stores patient records. Its policy says that doctors may read diagnoses, billing staff may read invoices but not diagnoses, and every request is logged. Anything not explicitly allowed is denied.</p>
+<pre><code>ALLOWED = {
+    ("doctor", "diagnosis"),
+    ("doctor", "name"),
+    ("billing", "invoice"),
+    ("billing", "name"),
+}
+audit_log = []
+
+def can_read(user, role, field):
+    decision = (role, field) in ALLOWED   # default deny
+    audit_log.append((user, role, field, decision))
+    return decision
+
+print(can_read("ana", "doctor", "diagnosis"))   # True
+print(can_read("ben", "billing", "diagnosis"))  # False
+print(can_read("cy", "intern", "name"))         # False</code></pre>
+<p>The intern is refused without needing a specific "deny interns" rule. The log records refusals as well as approvals, so reviewers can spot repeated attempts.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> An audit finds that a doctor read the diagnosis of a celebrity who was not their patient. The code allowed it. What failed, and how would you fix it?</p>
+<p><strong>Diagnose.</strong> The rule checks <em>role</em> and <em>field</em>, but not the <em>relationship</em> between user and record. Being a doctor is necessary but not sufficient.</p>
+<p><strong>Redesign.</strong> Add a condition based on context:</p>
+<pre><code>CARE_TEAM = {"patient_17": {"ana"}}
+
+def can_read_record(user, role, field, patient):
+    permitted = can_read(user, role, field)
+    assigned = user in CARE_TEAM.get(patient, set())
+    needs_assignment = field == "diagnosis"
+    decision = permitted and (assigned or not needs_assignment)
+    audit_log.append((user, patient, field, decision))
+    return decision</code></pre>
+<p><strong>Handle exceptions.</strong> In an emergency, an unassigned doctor may need immediate access. A "break-glass" procedure can allow it, provided the doctor states a reason and someone reviews the event afterward.</p>
+<p><strong>Test.</strong> Check an assigned doctor (allow), an unassigned doctor (deny), billing staff (deny), and an unknown patient (deny diagnosis).</p>
+<p>The general method is to identify the asset, the legitimate purpose, and the possible misuse, then write an enforceable rule and verify that it blocks the misuse without blocking necessary work.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

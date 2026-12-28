@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cluster | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="cluster">Cluster</h2>
+<p>A <strong>cluster</strong> is a collection of data points that are closer to one another than to other data points, according to some definition of closeness. That definition is usually a <strong>distance function</strong> $d(x,y)$, where a smaller value means two points are more alike. For points in the plane, a common choice is Euclidean distance:</p>
+$$d(x,y)=\sqrt{(x_1-y_1)^2+(x_2-y_2)^2}$$
+<p>One strict way to make the idea precise is to call a subset $C$ of a dataset $X$ <strong>well-separated</strong> if</p>
+$$d(x,y) < d(x,z) \quad \text{for all } x,y \in C \text{ and all } z \in X \setminus C.$$
+<p>In words, every member is closer to every fellow member than to any outsider. Real data often fail this strict test, so clustering algorithms use looser criteria, and different criteria can produce different clusters.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Let $X$ consist of $A(1,1)$, $B(2,1)$, $C(1,2)$, $D(6,5)$, and $E(7,5)$. Is $\{A,B,C\}$ a well-separated cluster?</p>
+<li><strong>Distances inside the group:</strong> $d(A,B)=1$, $d(A,C)=1$, and $d(B,C)=\sqrt{2}\approx 1.41$.</li>
+<li><strong>Closest outsider:</strong> The smallest distance from a member to $D$ or $E$ is $d(B,D)=\sqrt{32}\approx 5.66$.</li>
+<li><strong>Compare:</strong> The largest inside distance, $1.41$, is less than the smallest outside distance, $5.66$.</li>
+<p>So $\{A,B,C\}$ is well-separated. This comparison of largest inside with smallest outside is a quick <em>sufficient</em> test. If it passes, the definition is guaranteed to hold.</p>
+<h3 id="problem-solving-application-units-matter">Problem-solving application: units matter</h3>
+<p>Three people are described by (height in m, mass in kg): $P(1.50, 60)$, $Q(1.90, 61)$, and $R(1.51, 66)$. Which two form a cluster?</p>
+<p><strong>Using raw values:</strong> $d(P,Q)\approx 1.08$, $d(P,R)\approx 6.00$, and $d(Q,R)\approx 5.02$. The cluster is $\{P,Q\}$, even though their heights differ by 40 cm. Mass dominates simply because its numerical differences are larger.</p>
+<p><strong>After rescaling:</strong> Suppose we decide that a 0.1 m height difference matters as much as a 10 kg mass difference. Dividing height by 0.1 and mass by 10 gives $P(15, 6)$, $Q(19, 6.1)$, and $R(15.1, 6.6)$. Now $d(P,Q)\approx 4.00$, $d(P,R)\approx 0.61$, and $d(Q,R)\approx 3.93$. The cluster is $\{P,R\}$.</p>
+<p>The people did not change, but the definition of closeness did. Before clustering any dataset, ask which features should count, what units or scaling make them comparable, and which distance reflects meaningful similarity for your problem.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

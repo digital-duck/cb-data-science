@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aic Bic | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="aic-bic">Aic Bic</h2>
+<p>The <strong>Akaike Information Criterion (AIC)</strong> and <strong>Bayesian Information Criterion (BIC)</strong> score competing models fitted to the same data. For a model with $k$ estimated parameters, maximized likelihood $\hat{L}$, and $n$ observations,</p>
+$$\mathrm{AIC} = 2k - 2\ln\hat{L}, \qquad \mathrm{BIC} = k\ln n - 2\ln\hat{L}.$$
+<p><strong>Lower is better.</strong> The term $-2\ln\hat{L}$ rewards fit, while the other term penalizes complexity. BIC penalizes each parameter more heavily than AIC when $n \ge 8$, since $\ln n > 2$.</p>
+<p>The two answer different questions. AIC estimates relative expected information loss (Kullback–Leibler divergence), targeting predictive accuracy. BIC is a large-sample approximation to $-2\ln p(\text{data}\mid\text{model})$, targeting posterior model probability under equal prior odds.</p>
+<p>For regression with independent Gaussian errors, dropping constants shared by all models gives $-2\ln\hat{L} = n\ln(\mathrm{RSS}/n)$, where RSS is the residual sum of squares.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Three polynomial models are fitted to $n=100$ points. Here $k$ counts the coefficients and the error variance.</p>
+<p>| Model | $k$ | RSS | AIC | BIC | |---|---|---|---|---| | Linear | 3 | 250 | 97.63 | <strong>105.44</strong> | | Quadratic | 4 | 240 | 95.55 | 105.97 | | Degree 5 | 7 | 225 | <strong>95.09</strong> | 113.33 |</p>
+<p>For the linear model, $\mathrm{AIC} = 100\ln(2.5) + 2(3) = 97.63$. AIC selects degree 5, while BIC selects linear. The disagreement reflects their different penalties.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>How much must one extra parameter reduce RSS to be worthwhile?</strong> Require the criterion to decrease:</p>
+$$n\ln\frac{\mathrm{RSS}_{\text{new}}}{\mathrm{RSS}_{\text{old}}} + c < 0 \quad\Longrightarrow\quad \frac{\mathrm{RSS}_{\text{new}}}{\mathrm{RSS}_{\text{old}}} < e^{-c/n},$$
+<p>where $c=2$ for AIC and $c=\ln n$ for BIC. With $n=100$, AIC needs a reduction of about $2.0\%$, and BIC about $4.5\%$. Moving from linear to quadratic reduces RSS by $4\%$, so AIC accepts the term and BIC rejects it.</p>
+<p><strong>Check the sample size.</strong> When $n/k$ is below about 40, use the small-sample correction</p>
+$$\mathrm{AICc} = \mathrm{AIC} + \frac{2k(k+1)}{n-k-1}.$$
+<p>The three AICc scores are 97.88, 95.97, and 96.31, so the choice changes from degree 5 to quadratic.</p>
+<p><strong>Interpret differences, not raw values.</strong> Compare models using identical observations and the same response variable. A lowest score does not prove a model is adequate, so still inspect its residuals.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

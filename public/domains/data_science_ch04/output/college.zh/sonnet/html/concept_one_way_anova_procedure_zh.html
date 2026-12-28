@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Way Anova Procedure | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="one-way-anova-procedure">One Way Anova Procedure</h2>
+<p><strong>定义。</strong> 单因素方差分析（one-way ANOVA）用于检验 $k\ge 3$ 个总体均值是否相等：</p>
+$$H_0:\mu_1=\mu_2=\cdots=\mu_k,\qquad H_a:\text{至少有一个均值不同}$$
+<p>前提条件是各组样本独立、总体近似正态、方差相等。设第 $i$ 组有 $n_i$ 个观测值，组均值为 $\bar x_i$，总样本量为 $N$，总均值为 $\bar x$。总变异可以分解为组间与组内两部分：</p>
+$$\underbrace{\sum_{i,j}(x_{ij}-\bar x)^2}_{SST}=\underbrace{\sum_i n_i(\bar x_i-\bar x)^2}_{SSB}+\underbrace{\sum_{i,j}(x_{ij}-\bar x_i)^2}_{SSW}$$
+<p><strong>证明要点：</strong> 将 $x_{ij}-\bar x$ 写成 $(x_{ij}-\bar x_i)+(\bar x_i-\bar x)$ 后平方求和。由于每组内 $\sum_j(x_{ij}-\bar x_i)=0$，交叉项为零。</p>
+<p>均方等于平方和除以自由度，检验统计量为两个均方之比：</p>
+$$MSB=\frac{SSB}{k-1},\quad MSW=\frac{SSW}{N-k},\quad F=\frac{MSB}{MSW}$$
+<p>当 $H_0$ 及前提条件成立时，$F\sim F_{k-1,\,N-k}$。若组间差异远大于组内随机波动，$F$ 值就会偏大，因此这是右尾检验。</p>
+<p><strong>例题。</strong> 三组数据为 A：4, 5, 6；B：6, 7, 8；C：8, 9, 10。取 $\alpha=0.05$。</p>
+<li>组均值为 5, 7, 9，总均值为 7。</li>
+<li>$SSB=3[(5-7)^2+0^2+(9-7)^2]=24$。</li>
+<li>每组离差平方和均为 2，故 $SSW=6$。</li>
+<li>$MSB=24/2=12$，$MSW=6/6=1$，$F=12$。</li>
+<li>临界值 $F_{0.05;\,2,6}=5.14$。因 $12>5.14$，拒绝 $H_0$。</li>
+<p><strong>解题应用。</strong> 比较三种教学法的考试成绩，只给出汇总数据：</p>
+<p>| 方法 | $n_i$ | $\bar x_i$ | $s_i^2$ | |---|---|---|---| | 甲 | 5 | 72 | 20 | | 乙 | 6 | 78 | 24 | | 丙 | 7 | 80 | 22 |</p>
+<p><strong>思路：</strong> 没有原始数据时，利用 $SSW=\sum(n_i-1)s_i^2$。样本量不等时，总均值必须加权：</p>
+$$\bar x=\frac{5(72)+6(78)+7(80)}{18}\approx 77.11$$
+<p>于是 $SSB\approx 193.78$，$SSW=4(20)+5(24)+6(22)=332$，从而</p>
+$$F=\frac{193.78/2}{332/15}\approx 4.38$$
+<p>临界值 $F_{0.05;\,2,15}=3.68$。因 $4.38>3.68$，在 5% 显著性水平下拒绝 $H_0$，即三种教学法的平均成绩不全相同。</p>
+<p><strong>注意：</strong> 该结论并未指明哪两组不同，需进一步做事后检验（如 Tukey HSD）。也不要用多次两两 $t$ 检验代替方差分析，否则整体犯第一类错误的概率会增大。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

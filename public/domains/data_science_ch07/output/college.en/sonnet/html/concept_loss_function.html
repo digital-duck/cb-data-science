@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loss Function | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="loss-function">Loss Function</h2>
+<p>A <strong>loss function</strong> $L(\hat{y}, y)$ assigns a real number to the mismatch between a network's prediction $\hat{y}$ and the target $y$. Smaller values mean a better fit. Training means choosing parameters $\theta$ that minimize the average loss over $n$ examples:</p>
+$$J(\theta) = \frac{1}{n}\sum_{i=1}^{n} L\big(f_\theta(x_i),\, y_i\big)$$
+<p>Two standard choices are:</p>
+<li><strong>Squared error</strong> (regression): $L = (\hat{y}-y)^2$. Its average is the mean squared error (MSE).</li>
+<li><strong>Binary cross-entropy</strong> (classification, $y\in\{0,1\}$, $0<\hat{y}<1$): $L = -[y\ln\hat{y} + (1-y)\ln(1-\hat{y})]$</li>
+<p>Cross-entropy is the negative log of the probability the model assigns to the true label, so confident wrong answers are penalized heavily.</p>
+<p>To reduce $J$, <strong>gradient descent</strong> updates $\theta \leftarrow \theta - \eta\,\nabla_\theta J$, where $\eta>0$ is the learning rate. The loss therefore needs a useful gradient. Accuracy is a poor training loss because it is flat almost everywhere.</p>
+<pre class="mermaid">flowchart LR
+    X["Input x"] --> M["Network with parameters θ"]
+    M --> P["Prediction ŷ"]
+    P --> L["Loss L"]
+    Y["Target y"] --> L
+    L --> G["Gradient of loss"]
+    G --> U["Updated parameters"]</pre>
+<p><em>The loss compares prediction with target, and its gradient determines how the parameters are updated.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A model $\hat{y}=wx$ has $w=2$. The data points $(x,y)$ are $(1,3)$ and $(2,5)$.</p>
+<p>The predictions are $2$ and $4$, so each error $\hat{y}-y$ is $-1$:</p>
+$$J = \frac{(-1)^2+(-1)^2}{2} = 1$$
+<p>By the chain rule,</p>
+$$\frac{dJ}{dw} = \frac{1}{n}\sum 2(wx_i-y_i)x_i = \frac{2(-1)(1)+2(-1)(2)}{2} = -3$$
+<p>With $\eta=0.1$, the new weight is $w = 2 - 0.1(-3) = 2.3$. The predictions become $2.3$ and $4.6$, giving $J=(0.49+0.16)/2=0.325$. One step cut the loss by about two thirds.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A house-price dataset contains a few wildly mistyped prices. Should you use squared error or absolute error $|\hat{y}-y|$?</p>
+<p><strong>Analysis:</strong> Let the error be $e=\hat{y}-y$. The derivative of $e^2$ with respect to $\hat{y}$ is $2e$, so an error of $100$ pulls 100 times harder than an error of $1$. The derivative of $|e|$ is $\pm1$ (undefined at $0$), so every nonzero error pulls equally.</p>
+<p>To see the effect, fit a single constant $c$ to the values $\{10, 11, 12, 100\}$. Squared error is minimized by the mean, $33.25$. Absolute error is minimized by any median, here any $c\in[11,12]$.</p>
+<p><strong>Decision:</strong> Use absolute error, or the <strong>Huber loss</strong>, which is quadratic for small errors and linear for large ones. If large errors are genuine and especially costly, squared error is the better choice.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

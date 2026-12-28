@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gain | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="information-gain">Information Gain</h2>
+<p><strong>Information gain</strong> is the drop in entropy (class uncertainty) achieved by splitting a node of a decision tree. For a node $S$ in which a fraction $p_k$ of examples belongs to class $k$, the entropy in bits is</p>
+$$H(S) = -\sum_{k} p_k \log_2 p_k,$$
+<p>with $0\log_2 0 = 0$. If feature $A$ splits $S$ into children $S_v$, then</p>
+$$IG(S, A) = H(S) - \sum_{v} \frac{|S_v|}{|S|}\, H(S_v).$$
+<p>The weights $|S_v|/|S|$ make large children count more than small ones. Because entropy is concave, $IG \ge 0$, with equality exactly when every child has the same class proportions as the parent. A tree builder such as ID3 greedily picks the feature with the largest gain, then repeats the process in each child.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A node holds 14 days: 9 "play" and 5 "don't play."</p>
+$$H(S) = -\tfrac{9}{14}\log_2\tfrac{9}{14} - \tfrac{5}{14}\log_2\tfrac{5}{14} \approx 0.940$$
+<p>Splitting on <strong>Wind</strong> gives:</p>
+<p>| Wind | Play | Don't | Entropy | |---|---|---|---| | Weak | 6 | 2 | 0.811 | | Strong | 3 | 3 | 1.000 |</p>
+$$IG(S,\text{Wind}) = 0.940 - \left[\tfrac{8}{14}(0.811) + \tfrac{6}{14}(1.000)\right] \approx 0.048$$
+<pre class="mermaid">graph TD
+    A["All days: 9 play, 5 don't<br/>H = 0.940"] -->|"Wind = Weak"| B["6 play, 2 don't<br/>H = 0.811"]
+    A -->|"Wind = Strong"| C["3 play, 3 don't<br/>H = 1.000"]</pre>
+<p><em>Splitting on Wind leaves both children quite mixed, so little information is gained.</em></p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> For the same 14 days, <strong>Outlook</strong> yields Sunny (2 play, 3 don't), Overcast (4, 0), and Rain (3, 2). Should the tree split on Outlook or Wind?</p>
+<p><strong>Solution:</strong> The child entropies are $0.971$, $0$, and $0.971$. The weighted average is</p>
+$$\tfrac{5}{14}(0.971) + \tfrac{4}{14}(0) + \tfrac{5}{14}(0.971) \approx 0.694,$$
+<p>so $IG(S,\text{Outlook}) = 0.940 - 0.694 = 0.246$. Choose <strong>Outlook</strong>, since $0.246 > 0.048$. The Overcast branch is already pure and becomes a leaf; only Sunny and Rain need further splits.</p>
+<p><strong>Watch for this trap:</strong> a unique ID column would create 14 pure, one-example children, giving the maximum gain of $0.940$ but no ability to classify new days. Information gain favors features with many values. One remedy, used by C4.5, is the <strong>gain ratio</strong>, which divides $IG$ by the split's own entropy, $-\sum_v \frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}$. For the ID column, this divisor is $\log_2 14 \approx 3.81$, shrinking its score to about $0.247$. This penalizes fragmentation but does not guarantee the ID will lose, so identifier columns should be removed before training.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Source Attribution | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-source-attribution">Data Source Attribution</h2>
+<p><strong>Data source attribution</strong> is the practice of clearly identifying and acknowledging where the data in a chart, table, or report came from. A complete attribution lets a reader find the same data and check your work. It usually answers six questions:</p>
+<li><strong>Who</strong> produced the data?</li>
+<li><strong>What</strong> is the dataset called, and which version is it?</li>
+<li><strong>When</strong> was it collected or published?</li>
+<li><strong>Where</strong> can it be found (URL or DOI)?</li>
+<li><strong>What license</strong> governs its reuse?</li>
+<li><strong>What did you change</strong> (filtering, averaging, converting units)?</li>
+<p>Attribution is not permission. Naming a source does not override license terms that restrict reuse.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A student charts atmospheric CO₂ and writes "Source: Internet." This is useless to a reader. The script below builds the attribution into the figure, so it stays attached when the image is shared.</p>
+<pre><code>import matplotlib.pyplot as plt
+
+years = [2000, 2010, 2020]
+co2 = [369.7, 390.1, 414.2]  # annual means, ppm
+
+fig, ax = plt.subplots()
+ax.plot(years, co2, marker="o")
+ax.set(title="Atmospheric CO₂ at Mauna Loa", ylabel="CO₂ (ppm)")
+
+note = ("Source: NOAA Global Monitoring Laboratory, Mauna Loa annual mean CO₂.\n"
+        "https://gml.noaa.gov/ccgg/trends/ (accessed 27 Dec 2026). "
+        "Selected years: 2000, 2010, 2020.")
+fig.text(0.01, 0.01, note, fontsize=7)
+fig.tight_layout(rect=(0, 0.08, 1, 1))
+fig.savefig("co2.png", dpi=200)</code></pre>
+<p>The note names the producer, dataset, location, access date, and selection. The access date matters because online datasets are revised. Before publishing, you would also check the provider's terms of use.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> A report shows a bar chart of "median income by region" captioned "Source: government data." It combines a 2019 survey for some regions with a 2023 survey for others, adjusted for inflation. Repair the attribution.</p>
+<p><strong>Approach.</strong></p>
+<li><strong>Name each source separately</strong>, including agency, survey title, and year.</li>
+<li><strong>Map sources to values</strong>, for example by marking the 2019 bars with an asterisk.</li>
+<li><strong>State transformations</strong>, including the price index and base year used for the inflation adjustment.</li>
+<li><strong>Disclose limitations</strong>: differences between 2019 and 2023 may reflect time rather than region.</li>
+<p>A repaired caption could follow this template:</p>
+<p>> <em>Sources: [Agency], [Survey], 2019 (regions marked \</em>) and 2023 (all others), [URL], accessed [date]. 2019 values converted to 2023 dollars using [price index]. Survey years differ, so compare across groups with caution.*</p>
+<p><strong>Check your work.</strong> Ask whether a stranger, using only your caption and linked materials, could reproduce every bar. If not, identify the missing step and add it.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

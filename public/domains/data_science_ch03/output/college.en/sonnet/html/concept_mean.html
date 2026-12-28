@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,20 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="mean">Mean</h2>
-<p><strong>Definition.</strong> Let $x_1, x_2, \ldots, x_n$ be a finite sequence of real numbers. The <em>arithmetic mean</em> (or <em>sample mean</em>) of this sequence is the value</p>
-$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i.$$
-<p>The mean is the unique real number that minimises the sum of squared deviations: $\bar{x} = \arg\min_{c \in \mathbb{R}} \sum_{i=1}^n (x_i - c)^2$. Geometrically, it is the balance point of the data — the centre of mass if each observation is assigned equal weight.</p>
-<p><strong>Worked example.</strong> A student records the following five quiz scores: $72, 85, 90, 68, 95$. The arithmetic mean is</p>
-$$\bar{x} = \frac{72 + 85 + 90 + 68 + 95}{5} = \frac{410}{5} = 82.$$
-<p>Now suppose one score is changed from $68$ to $168$ (a data-entry error). The new mean becomes $\frac{510}{5} = 102$, which exceeds all legitimate scores. This illustrates that the arithmetic mean is sensitive to outliers — a single extreme value can shift it substantially, motivating robust alternatives such as the median.</p>
-<p><strong>Key theorem (Linearity of the sample mean).</strong> For two sequences $x_1, \ldots, x_n$ and $y_1, \ldots, y_n$ and constants $a, b \in \mathbb{R}$, let $z_i = a x_i + b y_i$. Then</p>
-$$\bar{z} = a\,\bar{x} + b\,\bar{y}.$$
-<p><em>Proof sketch.</em> Apply the definition directly: $\bar{z} = \frac{1}{n}\sum_i (ax_i + by_i) = a \cdot \frac{1}{n}\sum_i x_i + b \cdot \frac{1}{n}\sum_i y_i$. $\square$</p>
-<p>This linearity makes the mean uniquely tractable for combining scaled or shifted datasets without recomputing from raw observations.</p>
-<p><strong>Lab cell.</strong></p>
-<pre><code>from sympy import Rational
-
-scores = [72, 85, 90, 68, 95]
-sample_mean = Rational(sum(scores), len(scores))
-print("Sample mean:", sample_mean)          # 82
-
-# Linearity check: scale each score by 1.1 and add a 5-point bonus
-adjusted = [Rational(11, 10) * s + 5 for s in scores]
-mean_adjusted = Rational(sum(adjusted), len(adjusted))
-expected = Rational(11, 10) * sample_mean + 5
-print("Mean of adjusted scores:", mean_adjusted)   # 95.2
-print("Computed via linearity:  ", expected)        # 95.2</code></pre>
-<p>Running this cell confirms that scaling each score by $1.1$ and adding $5$ points raises the mean from $82$ to $\frac{476}{5} = 95.2$, in exact agreement with the linearity theorem applied to $\bar{x}$.</p>
+<p>The <strong>mean</strong> is the arithmetic average of a data set: sum every value, then divide by how many values there are. For a set of $n$ observations $x_1, x_2, \ldots, x_n$, the mean is</p>
+$$\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$$
+<p>This single formula applies whether the data come from a complete population or from a sample drawn out of a larger one — later sections will introduce separate notation to distinguish those two cases, but the arithmetic is identical either way.</p>
+<p><strong>Worked example.</strong> A study measures the resting heart rate (beats per minute) of 6 volunteers: 62, 68, 71, 65, 70, 66. The sum is $62+68+71+65+70+66 = 402$. Dividing by $n=6$ gives $\bar{x} = 402/6 = 67$ bpm. This single number summarizes the "center" of the data.</p>
+<p><strong>Problem-solving application.</strong> The mean is not just a summary statistic — it is a <em>balance point</em>. If each data value were a weight placed on a number line, the mean is the position where the line balances perfectly: the values above it pull just as hard, on average, as the values below it pull the other way. This is why a single extreme value can distort the mean disproportionately — it adds a lot of pull on one side without anything on the number line to counterbalance it.</p>
+<p>Suppose a 7th volunteer with a heart rate of 130 bpm (a measurement error) is added to the study. The new mean becomes $(402+130)/7 \approx 76$ bpm — a shift of 9 points caused by a single outlier, even though five of the seven original values are clustered near 65–70. This sensitivity to extreme values is why analysts often report the mean alongside the median, and why identifying and cleaning outliers before averaging is a standard first step in data analysis.</p>
+<pre class="mermaid">flowchart LR
+    A[Values on number line] --> B[Sum all values]
+    B --> C[Divide by n]
+    C --> D[Result: balance point]
+    D --> E[Large outlier pulls mean toward it]</pre>
+<p><em>The mean as a balance point: summing and dividing locates the fulcrum of the data, and an extreme value shifts that fulcrum.</em></p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

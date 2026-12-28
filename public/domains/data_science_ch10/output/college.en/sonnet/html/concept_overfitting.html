@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overfitting | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="overfitting">Overfitting</h2>
+<p><strong>Definition.</strong> A model <strong>overfits</strong> when it fits the noise in its training data along with the underlying pattern, so it performs well on known data but poorly on new data. Suppose $y = f(x) + \varepsilon$, where $f$ is the true pattern and $\varepsilon$ is random noise with mean 0. We choose a model $\hat f$ using $n$ training points and measure its mean squared error (MSE):</p>
+$$\text{MSE}_{\text{train}} = \frac{1}{n}\sum_{i=1}^{n}\big(y_i - \hat f(x_i)\big)^2$$
+<p>A small training MSE shows that $\hat f$ matches the points it was built from. It does not show how closely $\hat f$ will match new ones. A flexible model can bend to follow each random fluctuation $\varepsilon$, but new observations will have different fluctuations.</p>
+<p><strong>Worked example.</strong> Training data are $(0, 0.3)$, $(1, 1.6)$, and $(2, 4.3)$. Compare a least-squares line with a quadratic through all three points:</p>
+$$\hat f_1(x) = 2x + 0.07, \qquad \hat f_2(x) = 0.7x^2 + 0.6x + 0.3$$
+<p>The line's residuals are approximately $0.23, -0.47, 0.23$, giving a training MSE of about $0.11$. The quadratic passes through every point, so its training MSE is $0$.</p>
+<p>Now a new observation arrives: $(3, 6.1)$. The line predicts $6.07$ (squared error $\approx 0.001$), while the quadratic predicts $8.4$ (squared error $5.29$). The model that was perfect on known data is far worse at predicting this new value.</p>
+<p><strong>Problem-solving application.</strong> You must choose a polynomial degree for forecasting. Fit each candidate on earlier data, then score it on later data that played no part in fitting:</p>
+<p>| Degree | MSE on earlier data | MSE on later data | |---|---|---| | 1 | 4.8 | 5.3 | | 2 | 2.1 | 2.5 | | 6 | 0.9 | 7.4 |</p>
+<p>Choose degree 2, which has the lowest error on the later data. Degree 6 shows the signature of overfitting: low error on the data used for fitting but a much higher error on the other data. Degree 1 has high error on both, so its problem is not overfitting. It is likely too simple to capture the pattern.</p>
+<p>If you detect overfitting, you can try a simpler model or collect more training data, then compare errors again.</p>
+<p>Be careful when reporting how accurate your chosen model is. You used the later data to select degree 2, so its score of 2.5 is no longer an unbiased check. For a final estimate of performance, use another batch of data that influenced neither the fitting nor the choice of degree.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

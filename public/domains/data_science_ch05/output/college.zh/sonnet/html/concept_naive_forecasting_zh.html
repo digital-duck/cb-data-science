@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naive Forecasting | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="naive-forecasting">Naive Forecasting</h2>
+<p><strong>朴素预测法</strong>（naive forecasting）把最近一次观测值直接当作未来的预测值。设已观测到时间序列 $y_1,\dots,y_T$，则对任意预测步长 $h\ge 1$：</p>
+$$\hat{y}_{T+h\mid T}=y_T$$
+<p>它没有需要估计的参数，但并不只是"偷懒"的做法。</p>
+<p><strong>定理</strong>　设序列为随机游走 $y_t=y_{t-1}+\varepsilon_t$，其中 $\varepsilon_t$ 独立同分布，均值为 0，方差为 $\sigma^2$，且与过去的观测独立。则在均方误差意义下，$y_T$ 是最优的 $h$ 步预测，误差方差为 $h\sigma^2$。</p>
+<p><strong>证明</strong>　递推可得 $y_{T+h}=y_T+\sum_{i=1}^{h}\varepsilon_{T+i}$。对任何只依赖历史数据的预测 $f$，由于未来噪声与历史独立且均值为 0，交叉项消失：</p>
+$$E\big[(y_{T+h}-f)^2\big]=E\big[(y_T-f)^2\big]+h\sigma^2$$
+<p>当 $f=y_T$ 时右边取最小值 $h\sigma^2$。$\qquad\blacksquare$</p>
+<h3 id="例题">例题</h3>
+<p>某商品连续 5 天的价格为 102、105、103、108、110 元。</p>
+<li><strong>预测</strong>：第 6 天及以后的预测值都是 110 元。</li>
+<li><strong>回测</strong>：第 2 至第 5 天的预测误差 $e_t=y_t-y_{t-1}$ 依次为 $3,-2,5,2$。</li>
+<li><strong>平均绝对误差</strong>：$\text{MAE}=(3+2+5+2)/4=3$</li>
+<li><strong>均方根误差</strong>：$\text{RMSE}=\sqrt{(9+4+25+4)/4}\approx 3.24$</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题 1：预测第 9 天价格的 95% 区间。</strong></p>
+<p>此时 $h=4$。假设价格服从随机游走且噪声服从正态分布，用 RMSE 估计 $\sigma$：</p>
+$$110\pm1.96\times3.24\times\sqrt{4}\approx110\pm12.7$$
+<p>即约 $[97.3,\ 122.7]$ 元。区间宽度按 $\sqrt{h}$ 增长，预测越远，不确定性越大。这里只用了 4 个误差，且忽略了参数估计的不确定性，结果只宜作粗略参考。</p>
+<p><strong>问题 2：某复杂模型在之后的测试数据上 MAE 为 3.6，它值得使用吗？</strong></p>
+<p>计算<strong>平均绝对标度误差</strong>（MASE），即模型的测试 MAE 除以朴素法在训练数据上的 MAE：</p>
+$$\text{MASE}=\frac{3.6}{3}=1.2$$
+<p>MASE 大于 1，说明该模型的测试误差大于朴素法的样本内一步误差。若要直接比较两者，还应在同一测试集、相同预测步长上计算朴素法的误差。</p>
+<p><strong>使用提醒</strong>：序列有明显趋势时，朴素预测会系统性滞后；有季节性时，应改用<strong>季节朴素法</strong>，即取上一个周期同一季节的值（例如用去年 12 月预测今年 12 月）。实践中，朴素法常作为基准：新模型应先证明自己胜过它。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>True False Positive Negative | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="true-false-positive-negative">True False Positive Negative</h2>
+<p><strong>Definition.</strong> A binary classifier or test labels each case <em>positive</em> (condition predicted present) or <em>negative</em> (predicted absent). Comparing the prediction with the actual condition gives four mutually exclusive outcomes. In each name, the second word is the <strong>prediction</strong>, and the first word says whether that prediction was <strong>correct</strong>.</p>
+<p>| | Actually present | Actually absent | |---|---|---| | <strong>Test positive</strong> | True positive (TP) | False positive (FP), Type I error | | <strong>Test negative</strong> | False negative (FN), Type II error | True negative (TN) |</p>
+<p>(The Type I/II labels apply when "condition absent" is the null hypothesis.)</p>
+<p>From these counts come two key conditional probabilities, each computed within a column:</p>
+$$\text{sensitivity} = P(+\mid D) \approx \frac{TP}{TP+FN}, \qquad \text{specificity} = P(-\mid D^c) \approx \frac{TN}{TN+FP}$$
+<p>where $D$ means the condition is present. The false negative rate is $1-\text{sensitivity}$, and the false positive rate is $1-\text{specificity}$.</p>
+<p>A different question is how trustworthy a positive result is. This is the <strong>positive predictive value</strong>, computed across a row:</p>
+$$\text{PPV} = P(D\mid +) \approx \frac{TP}{TP+FP}$$
+<p><strong>Worked example.</strong> A disease affects 1% of 10,000 people. A test has 90% sensitivity and 95% specificity.</p>
+<li>Split by actual condition: 100 are sick and 9,900 are healthy.</li>
+<li>Sick: $TP = 0.90(100) = 90$, so $FN = 10$.</li>
+<li>Healthy: $TN = 0.95(9900) = 9405$, so $FP = 495$.</li>
+<li>$\text{PPV} = \dfrac{90}{90+495} \approx 0.154$.</li>
+<p>Although the test seems accurate, only about 15% of positive results indicate disease. False positives from the large healthy group swamp the true positives. Ignoring this effect is called the <em>base rate fallacy</em>.</p>
+<p><strong>Problem-solving application.</strong> <em>Those who test positive take a second test with 80% sensitivity and 99% specificity. Assuming the two tests' errors are independent given disease status, what is the PPV after two positives?</em></p>
+<p>Only the 585 first-round positives continue: 90 sick and 495 healthy.</p>
+<li>$TP = 0.80(90) = 72$</li>
+<li>$FP = 0.01(495) = 4.95$ (an expected count, so it need not be a whole number)</li>
+$$\text{PPV} = \frac{72}{72+4.95} \approx 0.936$$
+<p>Confidence rises from 15% to 94%. The cost is sensitivity: requiring two positives detects only $72$ of $100$ sick people, since $(0.90)(0.80)=0.72$.</p>
+<p><strong>Strategy.</strong> For any such problem, first split the population by actual condition, then apply sensitivity and specificity, and only then read across the test results. Before choosing a test or threshold, ask which error is costlier: a missed case (FN) or a false alarm (FP).</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

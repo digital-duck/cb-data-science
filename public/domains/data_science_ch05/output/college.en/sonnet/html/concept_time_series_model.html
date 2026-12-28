@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,33 +43,26 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="time-series-model">Time Series Model</h2>
-<p><strong>Definition.</strong> A <em>time series</em> is a sequence of observations $\{x_t\}_{t=1}^{T}$ indexed by discrete time $t \in \mathbb{Z}$; this section takes that notion as given and introduces its single new object: the <strong>autoregressive model of order $p$</strong>, denoted $\mathrm{AR}(p)$:</p>
-$$x_t = \phi_1 x_{t-1} + \phi_2 x_{t-2} + \cdots + \phi_p x_{t-p} + \varepsilon_t, \qquad \varepsilon_t \overset{\text{i.i.d.}}{\sim} \mathcal{N}(0, \sigma^2),$$
-<p>where $\phi_1, \ldots, \phi_p \in \mathbb{R}$ are <em>autoregressive coefficients</em> and $\varepsilon_t$ is white noise. The model asserts that the present value is a linear combination of the $p$ most recent values plus an unpredictable shock. When all the statistical properties of $x_t$ depend only on the time gap between observations—not on the calendar time itself—the process is said to be <em>weakly stationary</em>, a prerequisite for the coefficient estimates to carry meaning.</p>
-<p><strong>Worked Example.</strong> Consider the $\mathrm{AR}(1)$ process $x_t = 0.8\, x_{t-1} + \varepsilon_t$ with $\sigma^2 = 1$ and $x_0 = 0$. Taking expectations of both sides, stationarity requires $\mu = 0.8\mu$, so $\mu = 0$. The variance satisfies $\mathrm{Var}(x_t) = \sigma^2/(1 - 0.8^2) \approx 2.78$, and the correlation between $x_t$ and $x_{t-k}$ equals $0.8^k$. At lag $k = 3$ this correlation is $0.512$, indicating substantial serial dependence three steps ahead—precisely the structure the $\mathrm{AR}(1)$ model encodes.</p>
-<p><strong>Theorem (Stationarity of $\mathrm{AR}(p)$).</strong> The $\mathrm{AR}(p)$ process is weakly stationary if and only if all roots of the characteristic polynomial</p>
-$$\Phi(z) = 1 - \phi_1 z - \phi_2 z^2 - \cdots - \phi_p z^p$$
-<p>lie <em>strictly outside</em> the unit circle, $|z| > 1$, in the complex plane. For the $\mathrm{AR}(1)$ case this reduces to $|\phi_1| < 1$, consistent with the example above where $|\phi_1| = 0.8$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import numpy as np
-from sympy import symbols, Rational, Abs, solve
-
-phi = Rational(4, 5)          # 0.8 as exact fraction
-z   = symbols('z')
-char_poly = 1 - phi * z
-roots = solve(char_poly, z)   # [5/4]
-print("Root:", roots, "  |root| &gt; 1:", Abs(roots[0]) &gt; 1)
-
-# Simulate AR(1) numerically
-rng  = np.random.default_rng(42)
-T    = 200
-x    = np.zeros(T)
-eps  = rng.normal(0, 1, T)
-for t in range(1, T):
-    x[t] = 0.8 * x[t-1] + eps[t]
-print("Sample mean:", x.mean().round(3), " Sample var:", x.var().round(3))</code></pre>
+<p><strong>Definition.</strong> A <strong>time series model</strong> is a rule describing how values recorded in time order, $x_1, x_2, \dots, x_n$, are generated, so that we can approximate past values and predict future ones. A general form is</p>
+$$x_t = f(t, x_{t-1}, x_{t-2}, \dots; \theta) + \varepsilon_t$$
+<p>where $f$ captures the predictable pattern, $\theta$ is a set of numbers estimated from data, and $\varepsilon_t$ is random error. For example, $f$ might be a linear function of the previous value:</p>
+$$x_t = c + \phi x_{t-1} + \varepsilon_t$$
+<p>Here $\theta = (c, \phi)$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Fit this linear model to $2, 6, 8, 8, 10$.</p>
+<p><strong>1. Form pairs</strong> $(x_{t-1}, x_t)$: $(2,6), (6,8), (8,8), (8,10)$.</p>
+<p><strong>2. Apply least squares</strong>, just as in linear regression. Choose $c$ and $\phi$ to minimize $\sum (x_t - c - \phi x_{t-1})^2$. With $u = x_{t-1}$ and $v = x_t$, we have $\bar u = 6$, $\bar v = 8$, and</p>
+$$\hat\phi = \frac{\sum (u-\bar u)(v-\bar v)}{\sum (u-\bar u)^2} = \frac{12}{24} = 0.5, \qquad \hat c = \bar v - \hat\phi\,\bar u = 5$$
+<p><strong>3. Forecast.</strong> The next value is $\hat x_6 = 5 + 0.5(10) = 10$.</p>
+<p><strong>4. Check the fit.</strong> The fitted values are $6, 8, 9, 9$, so the errors (actual minus fitted) are $0, 0, -1, 1$. The model matches the first two values exactly and misses the last two by $1$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Quarterly sales were $20, 35, 50, 25$ in Year 1 and $24, 39, 54, 29$ in Year 2. Which model better predicts the next two quarters, whose actual values turn out to be $29$ and $42$?</p>
+<p><strong>Strategy:</strong> Look for structure first. The same up-and-down shape repeats every four quarters, and each quarter in Year 2 is $4$ higher than the same quarter in Year 1. Compare two candidate models by the average size of their forecast misses:</p>
+<p>| Model | Forecasts | Average miss | |---|---|---| | Repeat last year: $\hat x_t = x_{t-4}$ | $24, 39$ | $(5+3)/2 = 4$ | | Repeat last year, plus 4: $\hat x_t = x_{t-4} + 4$ | $28, 43$ | $(1+1)/2 = 1$ |</p>
+<p>The second model is better because it captures both the repeating shape and the yearly increase.</p>
+<p><strong>General method:</strong> Plot the data, choose a model matching its structure, estimate any unknown numbers from earlier observations, and test on later ones the model has not seen. Never shuffle the data, since order carries the information. A close fit to past data does not guarantee accurate forecasts: an overly complex model can end up copying the random error.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

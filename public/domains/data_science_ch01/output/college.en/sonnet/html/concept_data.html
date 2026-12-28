@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,66 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="data">Data</h2>
-<p><strong>Definition.</strong> A <em>dataset</em> is a finite, ordered collection of recorded observations,</p>
-$$\mathcal{D} = \{(x_i, y_i)\}_{i=1}^{n},$$
-<p>where each $x_i$ is an input measurement and each $y_i$ is the corresponding observed response. Formally, a dataset is a random sample drawn from an unknown joint distribution $P(X, Y)$; all subsequent inference is an attempt to recover properties of $P$ from $\mathcal{D}$.</p>
-<p><strong>Worked Example.</strong> Consider measuring the boiling point of water at varying altitudes. Five observations are recorded:</p>
-<table style="border-collapse: collapse; border: 1px solid #333;">
-  <thead>
-    <tr>
-      <th style="border: 1px solid #333; padding: 6px 12px;">$i$</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Altitude $x_i$ (m)</th>
-      <th style="border: 1px solid #333; padding: 6px 12px;">Boiling point $y_i$ (°C)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">0</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">100.0</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">2</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">500</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">98.3</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">3</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">1000</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">96.7</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">4</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">2000</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">93.4</td>
-    </tr>
-    <tr>
-      <td style="border: 1px solid #333; padding: 6px 12px;">5</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">3000</td>
-      <td style="border: 1px solid #333; padding: 6px 12px;">90.0</td>
-    </tr>
-  </tbody>
-</table>
-<p>Here each $x_i \in \mathbb{R}_{\ge 0}$ and each $y_i \in \mathbb{R}$. The sample mean of the response is $\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i = 95.68\,°C$, and the sample variance is $s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(y_i - \bar{y})^2 \approx 15.77$.</p>
-<p><strong>Theorem (Law of Large Numbers).</strong> Let $Y_1, Y_2, \ldots$ be independent, identically distributed random variables with mean $\mu = \mathbb{E}[Y]$. Then the sample mean converges in probability to the true mean:</p>
-$$\bar{Y}_n = \frac{1}{n}\sum_{i=1}^{n} Y_i \xrightarrow{P} \mu \quad \text{as } n \to \infty.$$
-<p>This guarantees that larger datasets yield more reliable estimates of population parameters, providing the theoretical foundation for data-driven reasoning.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy.stats import Normal, E, variance, sample
-from sympy import symbols, N
-
-mu, sigma = 95.68, 3.97          # estimated from the boiling-point data
-X = Normal('X', mu, sigma)
-
-print("Mean   :", N(E(X), 5))
-print("Var    :", N(variance(X), 5))
-
-draws = [float(sample(X)) for _ in range(1000)]
-emp_mean = sum(draws) / len(draws)
-print(f"Empirical mean (n=1000): {emp_mean:.4f}")  # converges to mu by LLN</code></pre>
-<p>Running this cell illustrates the Law of Large Numbers: as the dataset grows, the empirical mean approaches the theoretical mean $\mu$.</p>
+<p><strong>Data</strong> are recorded observations or pieces of evidence that can be analyzed to produce a higher-level insight. A temperature reading, a survey answer, a photograph, and a server log entry can all be data when they are used to answer a question.</p>
+<p>A dataset of $n$ observations of one variable can be written as $x_1, x_2, \ldots, x_n$. An analysis applies a function to these values to produce a summary, called a <strong>statistic</strong>:</p>
+$$T = f(x_1, x_2, \ldots, x_n)$$
+<p>Two common statistics describe a typical value. The <strong>mean</strong> is $\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$. The <strong>median</strong> is the middle value of the sorted data (or the average of the two middle values when $n$ is even).</p>
+<p>Data may be <strong>quantitative</strong> (numerical measurements, such as minutes) or <strong>categorical</strong> (labels, such as "bus" or "train"). The type determines which operations make sense: you can average travel times, but not transportation labels.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A student records five commute times, in minutes, on Route A:</p>
+$$22,\ 25,\ 24,\ 23,\ 41$$
+<p>The mean is</p>
+$$\bar{x} = \frac{22+25+24+23+41}{5} = \frac{135}{5} = 27$$
+<p>Sorting gives $22, 23, 24, 25, 41$, so the median is $24$.</p>
+<p>The insight is that a typical trip takes about 24 minutes, but an occasional long delay pulls the mean up to 27. The unusual value, 41, is an <strong>outlier</strong>. It should be investigated, not automatically deleted, because it may reflect a real risk such as traffic.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Route B produced the times $28, 29, 27, 30, 29$. The student has 30 minutes to get to class. Which route should they choose?</p>
+<p><strong>Step 1: Match the statistic to the question.</strong> The goal is not the shortest typical trip but the best chance of arriving on time. The relevant statistic is the proportion of trips taking at most 30 minutes:</p>
+$$\hat{p} = \frac{\text{number of trips with } x_i \le 30}{n}$$
+<p><strong>Step 2: Compute it.</strong></p>
+$$\hat{p}_A = \frac{4}{5} = 0.80, \qquad \hat{p}_B = \frac{5}{5} = 1.00$$
+<p><strong>Step 3: Interpret.</strong> Route A has the lower mean ($27$ versus $28.6$), yet Route B was more reliable in this sample. Choose Route B.</p>
+<p><strong>Step 4: State the limits.</strong> Five trips per route is very little evidence, and $\hat{p}_B = 1.00$ does not guarantee that Route B is never late. If the routes were measured on different days or at different hours, weather or traffic could explain the difference. Collecting more observations under comparable conditions would support a stronger conclusion.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

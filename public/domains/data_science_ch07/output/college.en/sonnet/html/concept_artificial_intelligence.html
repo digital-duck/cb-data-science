@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,25 +43,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="artificial-intelligence">Artificial Intelligence</h2>
-<p><strong>Definition.</strong> <em>Artificial intelligence</em> (AI) is the formal study of computational agents that perceive an environment through sensors, maintain an internal state representation, and select actions according to a policy that maximises a performance measure over time. Formally, an agent is a function $\pi : \mathcal{S} \to \mathcal{A}$, where $\mathcal{S}$ is the state space and $\mathcal{A}$ is the action space. The agent's goal is to find an optimal policy</p>
-$$\pi^* = \arg\max_{\pi} \; \mathbb{E}\!\left[\sum_{t=0}^{\infty} \gamma^t \, r_t \;\middle|\; \pi\right],$$
-<p>where $r_t$ is the reward received at time step $t$ and $\gamma \in [0,1)$ is a discount factor that weights immediate rewards more heavily than distant ones.</p>
-<p><strong>Worked Example.</strong> Consider a chess-playing agent. The state $s \in \mathcal{S}$ is the full board configuration (approximately $10^{44}$ legal positions), and $\mathcal{A}(s)$ is the set of legal moves from $s$. A minimax agent assigns a heuristic value $v(s)$ to each leaf node of a search tree of depth $d$, then propagates values upward by alternating</p>
-$$v_{\text{max}}(s) = \max_{a \in \mathcal{A}(s)} v(s'), \qquad v_{\text{min}}(s) = \min_{a \in \mathcal{A}(s)} v(s'),$$
-<p>where $s'$ is the successor state after action $a$. Alpha–beta pruning removes subtrees that cannot affect the root value, reducing worst-case node evaluations from $O(b^d)$ to $O(b^{d/2})$, where $b$ is the branching factor.</p>
-<p><strong>Key Theorem (No Free Lunch, Wolpert & Macready 1997).</strong> For any two algorithms $A_1$ and $A_2$, summed over all possible discrete objective functions $f$,</p>
-$$\sum_f P(\vec{y}_m \mid f, m, A_1) = \sum_f P(\vec{y}_m \mid f, m, A_2),$$
-<p>where $\vec{y}_m$ is the sequence of cost values observed over $m$ evaluations. Consequently, no single AI algorithm outperforms every other across all problem classes; domain knowledge is always necessary to select an appropriate method.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, summation, oo, Rational
-
-gamma, r, t = symbols('gamma r t', positive=True)
-# Expected discounted return for constant reward r
-G = summation(gamma**t * r, (t, 0, oo))
-print("Discounted return (|γ|&lt;1):", G)   # r / (1 - gamma)</code></pre>
-<p>Running this cell confirms the closed form $G = \dfrac{r}{1 - \gamma}$, the theoretical maximum return an agent can accumulate from a stationary reward stream, providing a benchmark against which learned policies are evaluated.</p>
+<p><strong>Artificial intelligence (AI)</strong> is the branch of computer science that designs systems to perform tasks associated with human cognition: perceiving, learning, reasoning, and deciding. A useful way to make this precise is the idea of an <strong>agent</strong>, which receives observations (percepts) from an environment and chooses actions. Mathematically, it implements a function $f: \mathcal{P}^* \rightarrow \mathcal{A}$ from percept histories to actions.</p>
+<p>A <strong>rational agent</strong> chooses the action with the highest expected utility given its evidence $e$:</p>
+$$a^* = \arg\max_{a \in \mathcal{A}} \sum_{s} P(s \mid e)\, U(a, s)$$
+<p>Here $s$ is a possible state of the world, and $U(a,s)$ scores how good action $a$ is in that state. Rational does not mean all-knowing or humanlike. It means making the best choice available under uncertainty. <strong>Machine learning</strong>, a major subfield of AI, estimates quantities such as $P(s \mid e)$ from data.</p>
+<h3 id="worked-example-a-spam-filter">Worked Example: A Spam Filter</h3>
+<p>Suppose 40% of email is spam $(S)$. The word "prize" appears in 25% of spam and 1% of legitimate mail $(L)$. A message contains "prize."</p>
+<p><strong>Reason</strong> using Bayes' rule:</p>
+$$P(S \mid \text{prize}) = \frac{(0.25)(0.40)}{(0.25)(0.40) + (0.01)(0.60)} = \frac{0.100}{0.106} \approx 0.943$$
+<p><strong>Decide</strong> using costs. Letting spam through costs 1 unit $(U=-1)$, blocking legitimate mail costs 20 $(U=-20)$, and correct actions cost 0. With $p = P(S \mid e)$:</p>
+<li>Expected utility of blocking: $-20(1-p) \approx -1.13$</li>
+<li>Expected utility of delivering: $-p \approx -0.94$</li>
+<p>The agent should <strong>deliver</strong> the message, even though it is probably spam.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The same message also contains "urgent," found in 30% of spam and 6% of legitimate mail. Should the decision change?</p>
+<p><strong>Step 1: State an assumption.</strong> Treat the two words as conditionally independent given the message type. This is the <em>naive Bayes</em> model.</p>
+<p><strong>Step 2: Update the odds.</strong> Each clue multiplies the odds by its likelihood ratio:</p>
+$$\frac{P(S \mid e)}{P(L \mid e)} = \frac{0.40}{0.60} \times \frac{0.25}{0.01} \times \frac{0.30}{0.06} = \frac{250}{3}$$
+<p>So $p = 250/253 \approx 0.988$.</p>
+<p><strong>Step 3: Find the decision threshold.</strong> Block when $-20(1-p) > -p$, which gives $p > 20/21 \approx 0.952$.</p>
+<p><strong>Conclusion:</strong> Since $0.988 > 0.952$, the agent now <strong>blocks</strong> the message.</p>
+<p><strong>Try it:</strong> If blocking legitimate mail cost 100 units, what would the threshold become, and would this message still be blocked? Notice that changing the utility changes the behavior without changing any belief. When designing an AI system, check both: are its probabilities accurate, and does its objective reflect what people actually value?</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

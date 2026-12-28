@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,23 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="random-variable">Random Variable</h2>
-<p><strong>Definition.</strong> A <em>random variable</em> is a measurable function $X : \Omega \to \mathbb{R}$ defined on a probability space $(\Omega, \mathcal{F}, P)$, where $\Omega$ is the sample space, $\mathcal{F}$ is a $\sigma$-algebra of events, and $P$ is a probability measure. For every Borel set $B \subseteq \mathbb{R}$, we require $X^{-1}(B) = \{\omega \in \Omega : X(\omega) \in B\} \in \mathcal{F}$, ensuring that the probability $P(X \in B)$ is well-defined. Informally, a random variable assigns a real number to each outcome of an experiment, translating abstract events into numerical quantities amenable to analysis.</p>
-<p>Random variables are classified by their range. A <em>discrete</em> random variable takes values in a countable set $\{x_1, x_2, \ldots\}$ and is characterized by its <em>probability mass function</em> (PMF) $p(x_k) = P(X = x_k)$, satisfying $\sum_k p(x_k) = 1$. A <em>continuous</em> random variable takes values in an interval and is described by a <em>probability density function</em> (PDF) $f$, where $P(a \le X \le b) = \int_a^b f(x)\,dx$ and $\int_{-\infty}^{\infty} f(x)\,dx = 1$.</p>
-<p><strong>Worked Example.</strong> Roll a fair six-sided die. Set $\Omega = \{1,2,3,4,5,6\}$ with $P(\{\omega\}) = 1/6$ for each outcome. Define $X(\omega) = \omega$. Then $X$ is a discrete random variable with PMF $p(k) = 1/6$ for $k \in \{1,\ldots,6\}$. Its <em>expected value</em> is</p>
-$$\mathbb{E}[X] = \sum_{k=1}^{6} k \cdot \frac{1}{6} = \frac{21}{6} = 3.5,$$
-<p>and its <em>variance</em> is $\operatorname{Var}(X) = \mathbb{E}[X^2] - (\mathbb{E}[X])^2 = \frac{91}{6} - \frac{441}{36} = \frac{35}{12} \approx 2.92$.</p>
-<p><strong>Key Theorem (Law of the Unconscious Statistician).</strong> If $g : \mathbb{R} \to \mathbb{R}$ is measurable and $X$ is a discrete random variable, then</p>
-$$\mathbb{E}[g(X)] = \sum_k g(x_k)\, p(x_k),$$
-<p>without needing to derive the distribution of $g(X)$ explicitly. The analogous statement for continuous $X$ replaces the sum with $\int_{-\infty}^{\infty} g(x) f(x)\,dx$.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Rational, summation, simplify
-
-k = symbols('k', integer=True)
-pmf = Rational(1, 6)
-
-E_X  = summation(k * pmf, (k, 1, 6))
-E_X2 = summation(k**2 * pmf, (k, 1, 6))
-Var_X = simplify(E_X2 - E_X**2)
-
-print(f"E[X]   = {E_X}")      # 7/2
-print(f"Var(X) = {Var_X}")    # 35/12</code></pre>
+<p><strong>Definition.</strong> Let $S$ be the sample space of an experiment. A <strong>random variable</strong> is a function $X: S \to \mathbb{R}$ that assigns exactly one real number to each outcome $s \in S$. The function itself is fixed in advance; the randomness comes from which outcome occurs.</p>
+<p>The notation $X = x$ is shorthand for an event, namely the set of all outcomes that $X$ sends to the number $x$:</p>
+$$\{X = x\} = \{s \in S : X(s) = x\}.$$
+<p>This means you can find $P(X = x)$ using the probability rules you already know for events.</p>
+<p><strong>Worked example.</strong> Toss a fair coin three times and let $X$ be the number of heads. The sample space has $2^3 = 8$ equally likely outcomes, and $X$ maps each one to a number: $X(\text{HHT}) = 2$, $X(\text{TTT}) = 0$. Grouping outcomes by value gives:</p>
+<p>| $x$ | Outcomes | $P(X=x)$ | |---|---|---| | 0 | TTT | 1/8 | | 1 | HTT, THT, TTH | 3/8 | | 2 | HHT, HTH, THH | 3/8 | | 3 | HHH | 1/8 |</p>
+<p>Each outcome belongs to exactly one row, so the probabilities add to 1. Questions about outcomes now become arithmetic. Since the events $X = 2$ and $X = 3$ cannot both occur,</p>
+$$P(X \ge 2) = \tfrac{3}{8} + \tfrac{1}{8} = \tfrac{1}{2}.$$
+<p><strong>Problem-solving application.</strong> A game costs \$4 to play. You toss three fair coins and receive \$3 per head. How likely are you to come out ahead?</p>
+<li><strong>Define the variable.</strong> Let $W$ be your net winnings in dollars: $W = 3X - 4$. Because $W$ also assigns a number to each outcome, it is a random variable too.</li>
+<li><strong>Convert each value.</strong> As $X$ takes the values $0, 1, 2, 3$, $W$ takes the values $-4, -1, 2, 5$, with probabilities $\tfrac18, \tfrac38, \tfrac38, \tfrac18$.</li>
+<li><strong>Translate the question.</strong> Coming out ahead means $W > 0$:</li>
+$$P(W > 0) = P(W = 2) + P(W = 5) = \tfrac38 + \tfrac18 = \tfrac12.$$
+<p>You make money on half of all plays and lose money on the other half. However, the amounts differ: you can gain as much as \$5 but lose no more than \$4. The probability of winning alone does not describe how much is at stake.</p>
+<p><strong>Your turn.</strong> Suppose the entry fee is a whole number of dollars, $c$. What is the largest fee for which you come out ahead with probability at least $\tfrac78$? Write your net winnings as $3X - c$, then check that the answer is $c = 2$.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

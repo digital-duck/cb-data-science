@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Csv Format | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="csv-format">Csv Format</h2>
+<p><strong>定义</strong></p>
+<p>CSV（Comma-Separated Values，逗号分隔值）是一种用纯文本存储表格数据的格式。最基本的情形是：每条记录占一行，记录中的各个字段用英文逗号分隔，首行通常是列名（表头）。</p>
+<p>当字段本身含有特殊字符时，常用规范 RFC 4180 规定：</p>
+<li>含逗号、双引号或换行符的字段，必须用双引号括起来。</li>
+<li>字段内部的双引号要写成两个（<code>""</code>）。</li>
+<li>因此，一条记录<strong>可能跨多行</strong>，“一行一条”只在字段不含换行符时成立。</li>
+<p>CSV 不记录数据类型，读出的内容通常都是文本，需要由程序自行转换。</p>
+<p><strong>示例</strong></p>
+<p>下面是一份成绩表：</p>
+<pre><code>姓名,成绩,评语
+张伟,88,"认真,踊跃"
+李娜,95,"常说""再试一次"""
+王强,,缺考</code></pre>
+<li>张伟的评语含逗号，所以加引号，实际值为 <code>认真,踊跃</code>。</li>
+<li>李娜的评语实际值为 <code>常说"再试一次"</code>。</li>
+<li>王强的成绩是两个相邻逗号之间的空字段，表示缺失，不等于 0。</li>
+<p><strong>问题求解应用</strong></p>
+<p><strong>任务：</strong> 计算上表中有成绩学生的平均分。</p>
+<p><strong>陷阱：</strong> 若直接用 <code>line.split(",")</code> 切分，张伟那一行会被切成 4 段而不是 3 段。应使用能识别引号规则的解析器：</p>
+<pre><code>import csv
+
+scores = []
+with open("scores.csv", encoding="utf-8-sig", newline="") as f:
+    for row in csv.DictReader(f):
+        if row["成绩"]:                  # 跳过缺失值
+            scores.append(int(row["成绩"]))  # 文本转整数
+
+print(sum(scores) / len(scores) if scores else "无有效成绩")</code></pre>
+<p>输出为 <code>91.5</code>，即 $(88+95)/2$。如果误把缺失值当作 0，结果会变成 $(88+95+0)/3=61$，结论完全不同。</p>
+<p>代码中的 <code>newline=""</code> 让 <code>csv</code> 模块自行处理换行；<code>utf-8-sig</code> 可以去掉某些软件在文件开头添加的字节顺序标记（BOM），避免第一个列名无法匹配。</p>
+<p><strong>解题检查清单：</strong> 处理任何 CSV 文件前，先确认分隔符、编码、是否有表头、缺失值如何表示，再检查每条记录的字段数是否一致。</p>
+<p><strong>练习：</strong> 如何在一个字段中保存文本 <code>身高 5'8", 体重 60</code>？按照规则 1 和 2，应写成 <code>"身高 5'8"", 体重 60"</code>。单引号无需处理，双引号要写两个，整个字段再加引号。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Sample Hypothesis Test Means | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="two-sample-hypothesis-test-means">Two Sample Hypothesis Test Means</h2>
+<p>A <strong>two-sample $t$-test</strong> asks whether the difference between two sample means is larger than random sampling alone would plausibly produce. It applies when the samples are independent, the population standard deviations are unknown, and each population is roughly normal or each sample is large.</p>
+<p>The null hypothesis is $H_0: \mu_1 - \mu_2 = \Delta_0$, where $\Delta_0$ is often $0$. The alternative uses $\neq$, $>$, or $<$. <strong>Welch's test statistic</strong> is</p>
+$$t = \frac{(\bar{x}_1 - \bar{x}_2) - \Delta_0}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
+<p>Under $H_0$, this follows approximately a $t$-distribution with degrees of freedom</p>
+$$\nu = \frac{(v_1+v_2)^2}{\dfrac{v_1^2}{n_1-1}+\dfrac{v_2^2}{n_2-1}}, \qquad v_i = \frac{s_i^2}{n_i}$$
+<p>Welch's method does not assume equal population variances. A pooled test does, so use it only when that assumption is justified.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Students are randomly assigned to two study methods. Is there a difference in mean exam score at $\alpha = 0.05$?</p>
+<p>| Method | $n$ | $\bar{x}$ | $s$ | |---|---|---|---| | A | 15 | 82 | 6 | | B | 12 | 76 | 8 |</p>
+<li><strong>Hypotheses:</strong> $H_0: \mu_A = \mu_B$ and $H_a: \mu_A \neq \mu_B$.</li>
+<li><strong>Standard error:</strong> $SE = \sqrt{36/15 + 64/12} \approx 2.781$.</li>
+<li><strong>Statistic:</strong> $t = (82-76)/2.781 \approx 2.16$.</li>
+<li><strong>Degrees of freedom:</strong> $\nu \approx 19.95$. Round down to $19$ to be conservative.</li>
+<li><strong>Decision:</strong> The critical value is $t^* = 2.093$. Since $|2.16| > 2.093$, reject $H_0$.</li>
+<p>The data give evidence that the mean scores differ. The 95% confidence interval, $6 \pm 2.093(2.781) = (0.18,\ 11.82)$, shows that the true advantage of A could be tiny or substantial.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>An engineer will switch alloys only if the new one is <strong>more than 10 MPa</strong> stronger on average. Tests give:</p>
+<li>New: $n=10$, $\bar{x}=520$, $s=12$</li>
+<li>Old: $n=10$, $\bar{x}=500$, $s=9$</li>
+<p>The requirement sets $\Delta_0 = 10$, with $H_a: \mu_{\text{new}} - \mu_{\text{old}} > 10$.</p>
+$$t = \frac{20 - 10}{\sqrt{14.4 + 8.1}} \approx 2.11, \qquad \nu \approx 16.7$$
+<p>Using $16$ degrees of freedom, the one-sided critical value at $\alpha=0.05$ is $1.746$. Since $2.11 > 1.746$, the evidence supports switching.</p>
+<p>Testing against $\Delta_0 = 0$ would only have shown that the new alloy is stronger, not that it meets the engineering requirement.</p>
+<p><strong>Check before calculating:</strong> if each measurement in one group is naturally matched with one in the other (such as before and after scores for the same person), the samples are not independent. Use a paired $t$-test on the differences instead.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

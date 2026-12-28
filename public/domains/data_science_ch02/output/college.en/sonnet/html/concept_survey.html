@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="survey">Survey</h2>
+<p>A <strong>survey</strong> is a method of collecting information by asking a sample of individuals a set of questions, in order to draw conclusions about a larger <strong>population</strong>. A number describing the population, such as the true proportion $p$ who support a policy, is a <strong>parameter</strong>. The corresponding number computed from the sample, $\hat{p}$, is a <strong>statistic</strong> that estimates it.</p>
+<p>A survey is only as trustworthy as its design. In a <strong>simple random sample</strong> of size $n$, every group of $n$ individuals is equally likely to be chosen. Random selection guards against selection bias and lets us quantify chance error. For a large random sample that is a small fraction of the population (under about 10%), an approximate 95% confidence interval is</p>
+$$\hat{p} \pm 1.96\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+<p>The quantity after the $\pm$ is the <strong>margin of error</strong>.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A school has 1,200 students. In a random sample of 100, 62 favor a later start time, so $\hat{p} = 0.62$. The margin of error is</p>
+$$1.96\sqrt{\frac{(0.62)(0.38)}{100}} \approx 0.095$$
+<p>The interval is about $0.525$ to $0.715$. We can be 95% confident that between 52.5% and 71.5% of all students favor the change. Because the whole interval exceeds 50%, the data support the claim of majority support.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> The principal wants a margin of error of at most $0.03$. How many students should be surveyed?</p>
+<p><strong>Solution:</strong> Before collecting new data, use $\hat{p} = 0.5$, which gives the largest possible margin and is therefore a safe choice:</p>
+$$n_0 = \frac{(1.96)^2(0.5)(0.5)}{(0.03)^2} \approx 1067.1$$
+<p>This is most of the school, so the "small fraction" condition fails. Sampling without replacement from a population of size $N$ calls for the <strong>finite population correction</strong>:</p>
+$$n = \frac{n_0}{1 + \dfrac{n_0 - 1}{N}} = \frac{1067.1}{1 + \dfrac{1066.1}{1200}} \approx 565.1$$
+<p>Round up to <strong>566 students</strong>.</p>
+<p><strong>Check the design:</strong> A large $n$ does not repair bias. If only students who care strongly return the questionnaire (<strong>nonresponse bias</strong>), or the question reads "Don't you agree students deserve more sleep?" (<strong>wording bias</strong>), $\hat{p}$ may be far from $p$ however small the calculated margin is. Use neutral wording and follow up with nonrespondents.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

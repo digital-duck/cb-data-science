@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Cleaning Preprocessing | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-cleaning-preprocessing">Data Cleaning Preprocessing</h2>
+<p><strong>数据清洗与预处理</strong>是在分析或建模之前，把原始数据整理成一致、可用结构的过程。它主要处理三类问题：</p>
+<li><strong>缺失值</strong>：删除记录，或进行插补（如用中位数）。</li>
+<li><strong>重复值</strong>：同一条记录被多次录入。</li>
+<li><strong>错误值</strong>：违反取值范围、格式或逻辑规则的数据。</li>
+<p>清洗不是“让数据变好看”，每一步都应有明确依据，并且可以复现。</p>
+<h3 id="例题">例题</h3>
+<p>某校调查学生年龄，有效范围规定为 15–100 岁：</p>
+<p>| 学号 | 101 | 102 | 103 | 103 | 104 | |---|---|---|---|---|---| | 年龄 | 19 | 缺失 | 21 | 21 | 210 |</p>
+<p>另有学号 105，年龄为 22。</p>
+<li><strong>去重</strong>：删去多余的 103 记录。</li>
+<li><strong>纠错</strong>：210 超出范围；若无法核实原值，记为缺失。</li>
+<li><strong>插补</strong>：有效年龄为 $\{19, 21, 22\}$，中位数为 21，用它填补 102 和 104。</li>
+<p>清洗后的平均年龄为 $(19+21+21+22+21)/5 = 20.8$。若直接对原始表中的非缺失值求平均，结果是 $58.6$，显然失真。</p>
+<pre><code>import numpy as np
+
+df = df.drop_duplicates()
+df.loc[~df["年龄"].between(15, 100), "年龄"] = np.nan
+df["年龄缺失"] = df["年龄"].isna()   # 保留插补痕迹
+df["年龄"] = df["年龄"].fillna(df["年龄"].median())</code></pre>
+<h3 id="解题应用-识别异常值">解题应用：识别异常值</h3>
+<p><strong>问题</strong>：月消费数据为 480, 495, 500, 510, 520, 530, 5000（元）。5000 是否异常？</p>
+<p><strong>方法一：四分位距（IQR）法则。</strong> 用线性插值得 $Q_1=497.5$，$Q_3=525$，故 $\mathrm{IQR}=Q_3-Q_1=27.5$。正常区间为</p>
+$$[Q_1-1.5\,\mathrm{IQR},\; Q_3+1.5\,\mathrm{IQR}] = [456.25,\; 566.25]$$
+<p>因此 5000 被标记为异常。</p>
+<p><strong>方法二：$z$ 分数。</strong> 样本均值 $\bar{x}\approx1147.9$，样本标准差 $s\approx1698.7$，于是</p>
+$$z=\frac{5000-\bar{x}}{s}\approx 2.27$$
+<p>若以 $|z|>3$ 为标准，反而检测不出来。原因是极端值同时抬高了均值和标准差，从而“掩盖”了自己。小样本或偏态数据中，IQR 法通常更稳健。</p>
+<p><strong>决策</strong>：“被标记”不等于“错误”。应先查证：若是单位或录入错误，就修正；若是真实的大额消费，就保留，并考虑使用中位数等稳健统计量。</p>
+<p><strong>建模提醒</strong>：插补用的中位数等参数只能从训练集计算，再应用到测试集，否则会造成<strong>数据泄漏</strong>，使模型评估结果过于乐观。</p>
+<p><strong>自测</strong>：若把 5000 改为 560，它还会被 IQR 法标记吗？（提示：$Q_1$、$Q_3$ 不变，$560<566.25$，所以不会。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Analytics | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sports-analytics">Sports Analytics</h2>
+<p><strong>体育数据分析</strong>（sports analytics）是用数据、统计模型和商业分析方法支持球队决策的学科，应用于选材、战术、伤病管理和薪资分配。棒球领域的相关研究称为<strong>赛伯计量学</strong>（sabermetrics）。其核心思路是找出真正与胜利相关的量，再据此评估球员和方案。</p>
+<p>一个经典模型是比尔·詹姆斯提出的<strong>毕达哥拉斯期望</strong>。设球队总得分为 $R$，总失分为 $A$，则预期胜率为</p>
+$$\hat{p}=\frac{R^{2}}{R^{2}+A^{2}}=\frac{r^{2}}{1+r^{2}},\qquad r=\frac{R}{A}$$
+<p>它是经验模型，并非数学定理。指数 2 可依据历史数据拟合调整，棒球中常用约 1.83。由于 $\hat{p}$ 随 $r$ 严格递增，在指数固定时，比较两个方案的预期胜率只需比较得失分比。</p>
+<h3 id="例题">例题</h3>
+<p>某队在 162 场比赛中得 800 分、失 700 分，求预期胜场。</p>
+$$\hat{p}=\frac{800^2}{800^2+700^2}=\frac{640000}{1130000}\approx 0.566$$
+<p>预期胜场为 $162\hat{p}\approx 91.8$。若该队实际只赢了 85 场，差距可能来自运气（如一分差比赛失利偏多），也可能反映模型未捕捉的弱点。管理层不应仅凭战绩就彻底重组阵容。</p>
+<h3 id="解题应用-该签谁">解题应用：该签谁？</h3>
+<p>球队只能签一人：打者甲预计使得分增加 30，年薪 1200 万美元；投手乙预计使失分减少 30，年薪 1500 万美元。</p>
+<p><strong>第一步：比较得失分比。</strong></p>
+$$r_{\text{甲}}=\frac{830}{700}\approx1.186,\qquad r_{\text{乙}}=\frac{800}{670}\approx1.194$$
+<p>乙带来的预期胜率更高。可见，同样是 30 分，“少失”与“多得”的价值并不相等。</p>
+<p><strong>第二步：换算胜场。</strong> 签甲约为 94.7 胜，增加 2.9 胜；签乙约为 95.2 胜，增加 3.5 胜。</p>
+<p><strong>第三步：计算边际成本。</strong></p>
+<li>甲：$1200/2.9\approx 411$ 万美元/胜</li>
+<li>乙：$1500/3.5\approx 432$ 万美元/胜</li>
+<p><strong>结论取决于目标。</strong> 若追求最多胜场且预算允许，应签乙；若重视资金效率，且省下的 300 万美元能在别处换来超过约 0.55 胜，则应签甲。</p>
+<p>实际决策还需考虑预测的不确定性：年龄、伤病和小样本波动都可能大于两方案之间约半场胜利的差距。因此，好的分析不仅给出点估计，还应检验结论在不同假设下是否依然成立。</p>
+<p><strong>练习：</strong> 若乙只能减少 20 分失分，结论如何变化？请重新计算 $r$、预期胜场和每胜成本。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

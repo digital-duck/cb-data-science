@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaussian Naive Bayes | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="gaussian-naive-bayes">Gaussian Naive Bayes</h2>
+<p><strong>Gaussian naive Bayes</strong> is a classifier for continuous features. It assumes that, within each class $c$, every feature $x_j$ is normally distributed and independent of the other features. By Bayes' rule,</p>
+$$P(c\mid \mathbf{x}) \propto P(c)\prod_{j=1}^{d}\frac{1}{\sqrt{2\pi\sigma_{jc}^2}}\exp\!\left(-\frac{(x_j-\mu_{jc})^2}{2\sigma_{jc}^2}\right).$$
+<p>Training estimates each prior $P(c)$ from class frequencies, and each mean $\mu_{jc}$ and variance $\sigma_{jc}^2$ from that class's data. To predict, choose the class with the largest <strong>log-score</strong>, which avoids numerical underflow. Dropping constants shared by all classes,</p>
+$$s_c(\mathbf{x}) = \ln P(c) - \sum_{j=1}^{d}\left[\ln\sigma_{jc} + \frac{(x_j-\mu_{jc})^2}{2\sigma_{jc}^2}\right].$$
+<h3 id="worked-example">Worked example</h3>
+<p>| Class | Prior | $x_1$: mean, SD | $x_2$: mean, SD | |---|---|---|---| | A | 0.6 | 50, 5 | 10, 2 | | B | 0.4 | 60, 5 | 14, 2 |</p>
+<p>Classify $\mathbf{x}=(56, 11)$. The standard deviations match across classes, so the $\ln\sigma$ terms cancel:</p>
+$$s_A = \ln 0.6 - \tfrac{1}{2}(1.2^2 + 0.5^2) \approx -1.356$$
+$$s_B = \ln 0.4 - \tfrac{1}{2}\big((-0.8)^2 + (-1.5)^2\big) \approx -2.361$$
+<p>Predict <strong>A</strong>. Normalizing gives the model's posterior:</p>
+$$P(A\mid\mathbf{x}) = \frac{1}{1+e^{s_B-s_A}} \approx 0.73.$$
+<h3 id="problem-solving-application-finding-the-decision-boundary">Problem-solving application: finding the decision boundary</h3>
+<p><strong>Problem.</strong> Two equally likely classes have one feature. Class 0 follows $N(0, 1)$ and class 1 follows $N(0, 9)$. The means are identical, so can the classifier separate them?</p>
+<p><strong>Solution.</strong> Set the log-scores equal:</p>
+$$-\frac{x^2}{2} = -\ln 3 - \frac{x^2}{18} \quad\Longrightarrow\quad x^2 = \frac{9\ln 3}{4} \quad\Longrightarrow\quad x \approx \pm 1.57.$$
+<p>Predict class 0 when $|x|<1.57$ and class 1 when $|x|>1.57$. Spread alone carries information.</p>
+<p>In general, unequal variances produce <strong>quadratic</strong> boundaries. If each feature's variance is shared across classes, the squared terms cancel and the boundary is <strong>linear</strong>.</p>
+<p><strong>Check before using it.</strong> Plot each feature by class. Strong skew or multiple peaks violate the Gaussian assumption, and a transformation such as a logarithm may help. Strongly correlated features can make posteriors overconfident because evidence is counted repeatedly. A near-zero variance can destabilize the score, so implementations often add a small smoothing constant to each variance.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

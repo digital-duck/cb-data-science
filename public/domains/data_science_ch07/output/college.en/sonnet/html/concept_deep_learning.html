@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,34 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="deep-learning">Deep Learning</h2>
-<p><strong>Definition.</strong> A <em>deep neural network</em> is a parametric function $f_\theta : \mathbb{R}^{n_0} \to \mathbb{R}^{n_L}$ obtained by composing $L$ affine transformations interleaved with nonlinear activation functions:</p>
-$$f_\theta(\mathbf{x}) = \sigma_L(W_L \cdots \sigma_1(W_1 \mathbf{x} + \mathbf{b}_1) \cdots + \mathbf{b}_L),$$
-<p>where $W_\ell \in \mathbb{R}^{n_\ell \times n_{\ell-1}}$ is the weight matrix of layer $\ell$, $\mathbf{b}_\ell \in \mathbb{R}^{n_\ell}$ is the bias vector, and $\sigma_\ell$ is an element-wise activation function. A common choice is the rectified linear unit, $\sigma(z) = \max(0, z)$. Training minimises an empirical loss $\mathcal{L}(\theta) = \frac{1}{N}\sum_{i=1}^N \ell(f_\theta(\mathbf{x}_i), y_i)$ over a labelled dataset $\{(\mathbf{x}_i, y_i)\}_{i=1}^N$ by iteratively updating $\theta$ in the direction of the negative gradient of $\mathcal{L}$.</p>
-<p><strong>Worked Example.</strong> Consider a two-layer network ($L = 2$) for binary classification with $n_0 = 2$, $n_1 = 3$, $n_2 = 1$, and rectified linear activations. Given input $\mathbf{x} = (1, -1)^\top$, weight matrix $W_1 = \begin{pmatrix}1 & 0\\0 & 1\\1 & 1\end{pmatrix}$, and $\mathbf{b}_1 = \mathbf{0}$, the hidden representation is</p>
-$$\mathbf{h} = \sigma_1(W_1\mathbf{x}) = \max\!\left(0,\,(1,\,-1,\,0)^\top\right) = (1,\,0,\,0)^\top.$$
-<p>With $W_2 = (2,\,-1,\,3)$ and $b_2 = 0$, the output is $f_\theta(\mathbf{x}) = 2$, predicting the positive class after thresholding at zero.</p>
-<p><strong>Key Theorem (Universal Approximation).</strong> Let $\sigma$ be any continuous, non-polynomial activation function. For every continuous function $g : [0,1]^d \to \mathbb{R}$ and $\varepsilon > 0$, there exists a single-hidden-layer network $f_\theta$ such that $\sup_{\mathbf{x}} |f_\theta(\mathbf{x}) - g(\mathbf{x})| < \varepsilon$. The theorem guarantees <em>existence</em> of an approximator but gives no bound on the required width; in practice, depth dramatically reduces the width needed for structured functions.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-x1, x2, w11, w12 = sp.symbols('x1 x2 w11 w12', real=True)
-
-# Single neuron with rectified linear activation
-z = w11*x1 + w12*x2
-relu = sp.Piecewise((z, z &gt; 0), (sp.Integer(0), True))
-
-# Evaluate at the worked-example point
-val = relu.subs({x1: 1, x2: -1, w11: 1, w12: 0})
-print("Neuron output:", val)
-
-# Evaluate at a point where the pre-activation is negative
-val2 = relu.subs({x1: -2, x2: 1, w11: 1, w12: 0})
-print("Neuron output (negative pre-activation):", val2)</code></pre>
-<p>Running this cell confirms the piecewise behaviour of the activation: the neuron transmits its weighted input unchanged when $z > 0$, and returns zero otherwise. This asymmetry is what breaks the symmetry of purely linear composition and endows deep networks with their representational power.</p>
+<p><strong>Deep learning</strong> trains neural networks with many hidden layers, so that later layers can build complex features from simpler ones found by earlier layers. In images, for example, the progression is often edges, then shapes, then objects.</p>
+<p>A network with $L$ layers computes, starting from $h^0 = x$,</p>
+$$z^\ell = W^\ell h^{\ell-1} + b^\ell, \qquad h^\ell = \phi_\ell(z^\ell), \qquad \ell = 1,\dots,L$$
+<p>where $\phi_\ell$ is a nonlinear <strong>activation</strong> in the hidden layers. Without it, the whole stack would collapse into a single affine map.</p>
+<p>Training adjusts the weights and biases to reduce a loss $\mathcal{L}$, typically by <strong>gradient descent</strong>. <strong>Backpropagation</strong> applies the chain rule from the output backward. With $\delta^\ell = \partial\mathcal{L}/\partial z^\ell$,</p>
+$$\delta^\ell = \left((W^{\ell+1})^{\top}\delta^{\ell+1}\right)\odot\phi_\ell'(z^\ell), \qquad \frac{\partial \mathcal{L}}{\partial W^\ell} = \delta^\ell (h^{\ell-1})^{\top}$$
+<p>Here $\odot$ means elementwise multiplication. Reusing each $\delta^\ell$ makes the cost of all gradients proportional to that of a forward pass in fully connected networks.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Let $h_1 = \text{ReLU}(w_1x - 1)$, $h_2 = \text{ReLU}(w_2h_1)$, and $\hat y = w_3h_2$, where $\text{ReLU}(z)=\max(0,z)$. Take $x=2$, target $y=3$, $(w_1,w_2,w_3)=(1,2,0.5)$, and $\mathcal{L}=\tfrac12(\hat y-y)^2$.</p>
+<p><strong>Forward:</strong> $h_1=1$, $h_2=2$, $\hat y=1$, $\mathcal{L}=2$.</p>
+<p><strong>Backward:</strong> Both ReLUs are active, so their derivatives are 1.</p>
+<li>$\partial\mathcal{L}/\partial \hat y = -2$</li>
+<li>$\partial\mathcal{L}/\partial w_3 = (-2)(h_2) = -4$</li>
+<li>$\partial\mathcal{L}/\partial w_2 = (-2)(w_3)(h_1) = -1$</li>
+<li>$\partial\mathcal{L}/\partial w_1 = (-2)(w_3)(w_2)(x) = -4$</li>
+<p><strong>Update</strong> with learning rate $\eta=0.1$, using $w \leftarrow w-\eta\,\partial\mathcal{L}/\partial w$ and holding the bias fixed: the weights become $(1.4, 2.1, 0.9)$. A new forward pass gives $\hat y \approx 3.40$ and $\mathcal{L}\approx 0.08$. One step greatly reduced the error, although it overshot the target.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A 20-layer network uses sigmoid activations, and its first layers barely learn. Why?</p>
+<p><strong>Diagnosis:</strong> The backward signal is multiplied by an activation derivative at every layer. For the sigmoid, $\sigma'(z)\le 0.25$. In a chain with one unit per layer and $|w|\le 1$, twenty such factors give at most</p>
+$$0.25^{20}\approx 9.1\times10^{-13}$$
+<p>This is the <strong>vanishing gradient problem</strong>.</p>
+<p><strong>Remedies:</strong></p>
+<li>Use ReLU, whose derivative is 1 for active units.</li>
+<li>Choose initial weights that preserve signal variance across layers.</li>
+<li>Add <strong>residual connections</strong>, $h^\ell = h^{\ell-1}+F(h^{\ell-1})$, which give gradients a direct path backward.</li>
+<p><strong>Check yourself:</strong> If every $|w|$ were 8 and every sigmoid sat at $z=0$, each layer's factor would have magnitude $8(0.25)=2$. Across 20 layers, that gives $2^{20}\approx 10^6$: an <strong>exploding gradient</strong>.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

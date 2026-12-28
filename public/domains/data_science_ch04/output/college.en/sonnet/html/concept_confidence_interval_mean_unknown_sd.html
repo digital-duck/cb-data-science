@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Mean Unknown Sd | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidence-interval-mean-unknown-sd">Confidence Interval Mean Unknown Sd</h2>
+<p><strong>Definition.</strong> Suppose $X_1,\dots,X_n$ is a random sample from a population with unknown mean $\mu$ and unknown standard deviation $\sigma$. A $100(1-\alpha)\%$ confidence interval for $\mu$ is</p>
+$$\bar{x} \pm t^*_{\alpha/2,\,n-1}\,\frac{s}{\sqrt{n}}$$
+<p>where $\bar{x}$ is the sample mean, $s=\sqrt{\frac{1}{n-1}\sum (x_i-\bar{x})^2}$, and $t^*$ cuts off an upper-tail area of $\alpha/2$ under the t-distribution with $n-1$ degrees of freedom.</p>
+<p><strong>Why $t$ instead of $z$?</strong> If the population is normal, then</p>
+$$T=\frac{\bar{X}-\mu}{S/\sqrt{n}} \sim t_{n-1}.$$
+<p>Replacing the constant $\sigma$ with the random quantity $S$ adds uncertainty, so the t-distribution has heavier tails than the standard normal. As $n$ grows, $S$ estimates $\sigma$ more reliably and $t_{n-1}$ approaches $N(0,1)$. Rearranging $P(-t^<em> \le T \le t^</em>) = 1-\alpha$ to isolate $\mu$ gives the interval above.</p>
+<p><strong>Conditions.</strong> The data should be randomly sampled and approximately independent (when sampling without replacement, $n$ is under 10% of the population). The population should be normal, or $n$ large enough (often $n\ge 30$) for the Central Limit Theorem to help. For small samples, check for outliers and strong skew.</p>
+<p><strong>Worked example.</strong> A random sample of $n=16$ batteries has mean life $\bar{x}=42.0$ hours and $s=3.2$ hours. Lifetimes are roughly normal. Find a 95% interval.</p>
+<li>Degrees of freedom: $15$, so $t^*=2.131$.</li>
+<li>Standard error: $3.2/\sqrt{16}=0.80$.</li>
+<li>Margin of error: $2.131(0.80)\approx 1.70$.</li>
+<li>Interval: $(40.30,\ 43.70)$ hours.</li>
+<p>We are 95% confident that the true mean lifetime is between 40.30 and 43.70 hours. "95%" describes the method: in repeated sampling, about 95% of such intervals would capture $\mu$.</p>
+<p><strong>Problem-solving application.</strong> The manufacturer claims a mean of 45 hours and wants a margin of error of at most 1.0 hour in a follow-up study.</p>
+<p><em>Evaluate the claim:</em> 45 lies above the entire interval, so the data are evidence against it at the two-sided 5% level.</p>
+<p><em>Plan the sample size:</em> We need $t^<em>_{n-1}\,s/\sqrt{n}\le 1.0$. Because $t^</em>$ depends on $n$, start with $z=1.96$ and use $s=3.2$ as a planning value:</p>
+$$n \ge (1.96 \times 3.2)^2 \approx 39.3 \Rightarrow n=40.$$
+<p>Now check with $t^<em>_{39}=2.023$: the margin is $2.023(3.2)/\sqrt{40}\approx 1.02$, slightly too large. Trying $n=42$ ($t^</em>_{41}=2.020$) gives $0.998$, while $n=41$ gives $1.01$. Therefore, sample at least <strong>42 batteries</strong>. The new sample's $s$ may differ, so this target is not guaranteed.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

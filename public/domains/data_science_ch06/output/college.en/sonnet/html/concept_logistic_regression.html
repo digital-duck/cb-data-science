@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="logistic-regression">Logistic Regression</h2>
-<p><strong>Definition.</strong> Logistic regression is a supervised classification model that estimates the probability that an observation $\mathbf{x} \in \mathbb{R}^n$ belongs to class $y = 1$. Rather than modeling $y$ directly, it applies the <em>logistic (sigmoid) function</em></p>
-$$\sigma(z) = \frac{1}{1 + e^{-z}}, \qquad z \in \mathbb{R},$$
-<p>to a linear combination of the features. The model is therefore</p>
-$$P(y = 1 \mid \mathbf{x}; \boldsymbol{\theta}) = \sigma(\boldsymbol{\theta}^\top \mathbf{x}) = \frac{1}{1 + e^{-\boldsymbol{\theta}^\top \mathbf{x}}},$$
-<p>where $\boldsymbol{\theta} \in \mathbb{R}^n$ is the parameter vector learned from data. The output lies in $(0, 1)$, making it a valid probability. The decision boundary is the hyperplane $\boldsymbol{\theta}^\top \mathbf{x} = 0$, with $\hat{y} = 1$ when $\sigma(\boldsymbol{\theta}^\top \mathbf{x}) \geq 0.5$.</p>
-<p><strong>Worked Example.</strong> Suppose a student's exam score $x \in [0, 100]$ predicts pass ($y=1$) or fail ($y=0$). Suppose we fit $\theta_0 = -6,\, \theta_1 = 0.1$, so the log-odds are $z = -6 + 0.1x$. For a score of $x = 70$:</p>
-$$z = -6 + 0.1(70) = 1, \qquad \sigma(1) = \frac{1}{1+e^{-1}} \approx 0.731.$$
-<p>The model estimates a 73.1% probability of passing. The decision boundary occurs at $z = 0$, i.e., $x = 60$.</p>
-<p><strong>Key Theorem (Maximum-Likelihood Estimation).</strong> Parameters $\boldsymbol{\theta}$ are chosen to maximise the log-likelihood over a training set $\{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^m$:</p>
-$$\ell(\boldsymbol{\theta}) = \sum_{i=1}^{m} \left[ y^{(i)} \log \hat{p}^{(i)} + (1 - y^{(i)}) \log(1 - \hat{p}^{(i)}) \right],$$
-<p>where $\hat{p}^{(i)} = \sigma(\boldsymbol{\theta}^\top \mathbf{x}^{(i)})$. Because $\ell$ is concave in $\boldsymbol{\theta}$, gradient ascent (equivalently, minimising the <em>binary cross-entropy</em> $-\ell$) converges to the unique global maximum.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Rational, exp, simplify
-
-theta0, theta1, x = symbols('theta_0 theta_1 x')
-z = theta0 + theta1 * x
-sigma = 1 / (1 + exp(-z))
-
-# Evaluate at theta0=-6, theta1=0.1, x=70
-prob = sigma.subs({theta0: -6, theta1: Rational(1, 10), x: 70})
-print("P(pass | x=70) =", simplify(prob).evalf(4))</code></pre>
-<p>Running this cell confirms $P \approx 0.7311$, matching the worked example.</p>
+<p><strong>Definition.</strong> Logistic regression is a binary classifier that models the probability of the positive class by passing a linear score through the <strong>sigmoid function</strong>:</p>
+$$p = P(y=1\mid \mathbf{x}) = \sigma(z) = \frac{1}{1+e^{-z}}, \qquad z = \mathbf{w}^\top\mathbf{x} + b$$
+<p>Solving for $z$ shows that the model is linear in the <strong>log-odds</strong>:</p>
+$$\ln\frac{p}{1-p} = \mathbf{w}^\top\mathbf{x} + b$$
+<p>So raising $x_j$ by one unit, with other features fixed, multiplies the odds by $e^{w_j}$.</p>
+<p>The parameters are fitted by maximum likelihood, which is equivalent to minimizing the <strong>cross-entropy loss</strong> over $n$ labeled examples:</p>
+$$L = -\frac{1}{n}\sum_{i=1}^{n}\big[y_i\ln p_i + (1-y_i)\ln(1-p_i)\big]$$
+<p>Since $\sigma'(z) = \sigma(z)(1-\sigma(z))$, the chain rule gives a simple gradient:</p>
+$$\frac{\partial L}{\partial \mathbf{w}} = \frac{1}{n}\sum_i (p_i-y_i)\,\mathbf{x}_i, \qquad \frac{\partial L}{\partial b} = \frac{1}{n}\sum_i (p_i-y_i)$$
+<p>The loss is convex, so any local minimum is global. There is no closed-form solution in general, so iterative methods such as gradient descent are used. If the classes are perfectly separable, the weights grow without bound unless regularization is added.</p>
+<p><strong>Worked example.</strong> A model predicts whether a student passes from hours studied $x$, with $z = -4 + 1.5x$. For $x=3$:</p>
+$$z = 0.5, \qquad p = \frac{1}{1+e^{-0.5}} \approx 0.622$$
+<p>With a threshold of $0.5$, we predict "pass." The decision boundary is where $z=0$, at $x = 4/1.5 \approx 2.67$ hours. Each extra hour multiplies the odds of passing by $e^{1.5}\approx 4.48$.</p>
+<p><strong>Problem-solving application.</strong> <em>How many hours give a 90% chance of passing?</em> Work backward through the log-odds:</p>
+$$\ln\frac{0.9}{0.1} = \ln 9 \approx 2.197 = -4 + 1.5x \;\Rightarrow\; x \approx 4.13$$
+<p><em>Now update the model.</em> Suppose the student with $x=3$ actually failed $(y=0)$. Using only this example, with learning rate $\eta = 0.1$, the error is $p - y = 0.622$:</p>
+$$w \leftarrow 1.5 - 0.1(0.622)(3) \approx 1.313$$
+$$b \leftarrow -4 - 0.1(0.622) \approx -4.062$$
+<p>The new score is $z \approx -0.12$, so $p \approx 0.47$. One step moved the prediction toward the true label.</p>
+<p><strong>Try it.</strong> If false "pass" predictions are costly and you raise the threshold to $0.8$, where is the new boundary? Set $z = \ln 4$ to get $x \approx 3.59$ hours. The threshold moves the boundary without refitting the model.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

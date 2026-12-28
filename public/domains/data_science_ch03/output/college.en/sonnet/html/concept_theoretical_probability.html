@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theoretical Probability | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="theoretical-probability">Theoretical Probability</h2>
+<p><strong>Theoretical probability</strong> is the probability of an event computed by reasoning about a random process, without collecting data. To find it, list the <strong>sample space</strong> $S$ (all possible outcomes) and identify the <strong>event</strong> $E$ (the outcomes in $S$ that you care about). When $S$ is finite and every outcome is <strong>equally likely</strong>,</p>
+$$P(E) = \frac{|E|}{|S|} = \frac{\text{number of favorable outcomes}}{\text{total number of outcomes}}$$
+<p>Here, $|E|$ means the number of outcomes in $E$. Because $0 \le |E| \le |S|$, it follows that $0 \le P(E) \le 1$.</p>
+<p>The equal-likelihood condition is essential. "Win or lose" lists two outcomes, but that does not make each one have probability $\tfrac{1}{2}$.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p><strong>Two fair six-sided dice are rolled. What is the probability that the sum is 7?</strong></p>
+<li><strong>Build the sample space.</strong> Treat the dice as distinguishable, giving ordered pairs $(a, b)$. Then $|S| = 6 \times 6 = 36$, all equally likely.</li>
+<li><strong>Count favorable outcomes.</strong> $E = \{(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)\}$, so $|E| = 6$.</li>
+<li><strong>Divide.</strong></li>
+$$P(E) = \frac{6}{36} = \frac{1}{6}$$
+<p>Note that the 11 possible sums $(2, 3, \ldots, 12)$ are <em>not</em> equally likely, so answering $\tfrac{1}{11}$ would be wrong.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>A bag holds 5 red and 3 blue marbles. You draw 2 at random, one after the other, without replacement. What is the probability of getting at least one blue?</strong></p>
+<p><strong>Strategy:</strong> "At least one" often signals that it is easier to count the outcomes you <em>don't</em> want. Here, those are the draws where both marbles are red.</p>
+<p>Imagine the marbles are individually labeled, so every ordered pair of draws is equally likely. There are 8 choices for the first marble and 7 for the second:</p>
+$$|S| = 8 \times 7 = 56$$
+<p>For both to be red, there are 5 choices and then 4, giving $5 \times 4 = 20$ outcomes. All the others include at least one blue:</p>
+$$|E| = 56 - 20 = 36$$
+$$P(\text{at least one blue}) = \frac{36}{56} = \frac{9}{14} \approx 0.643$$
+<p><strong>Interpret the result.</strong> This does not guarantee 9 successes in every 14 trials. It predicts that over many repetitions, the fraction of trials that succeed will tend toward about $64.3\%$.</p>
+<p><strong>Your turn:</strong> Using the same bag, find the probability that the two marbles have <em>different</em> colors. (Hint: count red-then-blue and blue-then-red.) Check your answer: you should get $\tfrac{15}{28}$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

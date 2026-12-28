@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matched Pairs Hypothesis Test | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="matched-pairs-hypothesis-test">Matched Pairs Hypothesis Test</h2>
+<p><strong>配对样本假设检验</strong>用于处理成对的相关数据，例如同一对象的"前后"测量，或按特征两两匹配的对象。做法是先对每一对求差 $d_i$，把两组数据化为一组差值，再对总体平均差 $\mu_d$ 做单样本 $t$ 检验。</p>
+<p>原假设通常为 $H_0:\mu_d=0$，备择假设为 $\mu_d>0$、$\mu_d<0$ 或 $\mu_d\neq 0$。检验统计量为</p>
+$$t=\frac{\bar d-0}{s_d/\sqrt{n}},\qquad \bar d=\frac{1}{n}\sum d_i,\qquad s_d=\sqrt{\frac{\sum(d_i-\bar d)^2}{n-1}}$$
+<p>其中 $n$ 是<strong>对数</strong>。当 $H_0$ 成立时，$t$ 服从自由度为 $n-1$ 的 $t$ 分布。适用条件是：数据对来自随机抽样或随机化实验；各对之间相互独立；差值总体近似正态，或 $n$ 足够大（常用 $n\ge 30$）。</p>
+<h3 id="例题">例题</h3>
+<p>6 名学生在辅导前后各测验一次。辅导后的平均分是否提高？（$\alpha=0.05$）</p>
+<p>| 学生 | 1 | 2 | 3 | 4 | 5 | 6 | |---|---|---|---|---|---|---| | 辅导前 | 62 | 70 | 55 | 81 | 68 | 74 | | 辅导后 | 67 | 73 | 61 | 80 | 72 | 81 | | $d$（后−前） | 5 | 3 | 6 | −1 | 4 | 7 |</p>
+<li><strong>假设</strong>：$H_0:\mu_d=0$，$H_a:\mu_d>0$。</li>
+<li><strong>条件</strong>：假定学生是随机抽取的；样本量小，需检查差值图形，应无强烈偏斜或异常值。</li>
+<li><strong>计算</strong>：$\bar d=4$，$s_d=\sqrt{40/5}\approx 2.828$，因此</li>
+$$t=\frac{4}{2.828/\sqrt6}\approx 3.46,\quad df=5$$
+<li><strong>结论</strong>：$p\approx 0.009<0.05$，拒绝 $H_0$。有充分证据表明辅导后的平均分更高。但由于没有对照组，不能断定提高完全由辅导造成（练习效应也可能起作用）。</li>
+<h3 id="解题应用-为什么不能当作独立样本">解题应用：为什么不能当作独立样本？</h3>
+<p>若误用双样本 $t$ 检验，两组均值之差仍是 4，但标准误约为 4.85，于是 $t\approx 0.82$，结论变为"证据不足"。原因是学生之间的水平差异很大，掩盖了辅导的变化；作差则消除了每个人的基础水平。</p>
+<p><strong>解题时先问：两组数据之间是否存在天然的一一对应？</strong> 有，就用配对检验；没有，才用独立样本检验。样本量相等本身并不代表配对。</p>
+<p><strong>自测</strong>：25 对双胞胎分别使用两种学习方法，成绩差的均值为 3，标准差为 10。检验两种方法是否有差异（$\alpha=0.05$）。</p>
+<p><strong>解</strong>：$H_0:\mu_d=0$，$H_a:\mu_d\neq0$。假定满足适用条件，则 $t=3/(10/\sqrt{25})=1.5$，小于临界值 $t_{0.025,24}=2.064$，故不拒绝 $H_0$。这表示证据不足，并不证明两种方法效果相同。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

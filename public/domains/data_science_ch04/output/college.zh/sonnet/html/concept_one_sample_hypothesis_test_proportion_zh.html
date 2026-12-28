@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Sample Hypothesis Test Proportion | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="one-sample-hypothesis-test-proportion">One Sample Hypothesis Test Proportion</h2>
+<p><strong>单样本比例假设检验</strong>用一个样本判断总体比例 $p$ 是否偏离某个给定值 $p_0$。原假设为 $H_0: p=p_0$，备择假设 $H_a$ 为 $p>p_0$、$p<p_0$ 或 $p\neq p_0$ 之一，须在看数据<strong>之前</strong>确定。</p>
+<p>设样本量为 $n$，成功次数 $X$，样本比例 $\hat p=X/n$。若 $H_0$ 成立且各次观测独立，则 $X\sim B(n,p_0)$。当 $np_0\ge 10$ 且 $n(1-p_0)\ge 10$ 时，由中心极限定理，检验统计量近似服从标准正态分布：</p>
+$$z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}\ \dot\sim\ N(0,1)$$
+<p>分母使用 $p_0$ 而非 $\hat p$，因为整个计算以 $H_0$ 为真作前提。无放回抽样时，还应要求 $n$ 不超过总体的 10%。</p>
+<p><strong>p 值</strong>是在 $H_0$ 下得到“至少与观测结果一样极端”的统计量的概率。若 p 值 $\le\alpha$（显著性水平），则拒绝 $H_0$。</p>
+<h3 id="例题">例题</h3>
+<p>厂方声称次品率为 10%。质检员怀疑实际更高，从一大批产品中随机抽取 400 件，发现 55 件次品。取 $\alpha=0.05$。</p>
+<li><strong>假设</strong>：$H_0:p=0.10$，$H_a:p>0.10$</li>
+<li><strong>条件</strong>：$np_0=40$，$n(1-p_0)=360$，均不小于 10</li>
+<li><strong>计算</strong>：$\hat p=55/400=0.1375$</li>
+$$z=\frac{0.1375-0.10}{\sqrt{0.10\times0.90/400}}=\frac{0.0375}{0.015}=2.50$$
+<li><strong>p 值</strong>：$P(Z\ge 2.50)\approx 0.0062$</li>
+<li><strong>结论</strong>：$0.0062<0.05$，拒绝 $H_0$，有充分证据表明次品率高于 10%。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题一（反求临界值）</strong>：上例中至少发现多少件次品才能拒绝 $H_0$？</p>
+<p>右侧检验要求 $z\ge1.645$，即 $\hat p\ge 0.10+1.645\times0.015\approx0.1247$，所以 $X\ge 49.9$，即至少 <strong>50 件</strong>。</p>
+<p><strong>问题二（单侧与双侧）</strong>：抛硬币 200 次，出现正面 112 次。硬币是否不均匀？</p>
+<p>“不均匀”没有指定方向，故 $H_a:p\ne0.5$。此时 $\hat p=0.56$，$z\approx1.70$，p 值 $=2P(Z\ge1.70)\approx0.090>0.05$，不能拒绝 $H_0$。</p>
+<p>若看到正面偏多后改用 $p>0.5$，p 值会减半为约 0.045，结论随之反转。这种做法会使实际的第一类错误率超过设定的 $\alpha$。</p>
+<p><strong>注意</strong>：“不能拒绝 $H_0$”不等于证明了 $p=0.5$；p 值也不是“$H_0$ 为真的概率”。若正态近似条件不满足，应改用精确二项检验。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Api | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="api">Api</h2>
+<p>An <strong>application programming interface (API)</strong> is a contract that defines how one piece of software may request data or services from another. It specifies which operations exist, what inputs each requires, what outputs it returns, and how it reports errors. The caller relies only on this contract, so the provider can rewrite its internal code without breaking clients, as long as the promised behavior stays the same.</p>
+<p>Web APIs usually communicate over HTTP. A request combines a <strong>method</strong> (such as <code>GET</code> to read or <code>POST</code> to create), a <strong>URL</strong> naming the resource, and sometimes a data body. The response carries a <strong>status code</strong> and often data in JSON format.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Suppose a fictional weather service documents this operation:</p>
+<p><code>GET https://api.example.com/v1/weather?city=Boston</code></p>
+<pre><code>import requests
+
+response = requests.get(
+    "https://api.example.com/v1/weather",
+    params={"city": "Boston"},
+    timeout=5,
+)
+response.raise_for_status()      # stop on 4xx or 5xx errors
+data = response.json()           # e.g. {"city": "Boston", "temp_c": 4}
+print(data["temp_c"] * 9/5 + 32) # 39.2</code></pre>
+<p>The program never needs to know how the service stores or measures temperatures. It needs only the documented address, parameter, and response fields.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> You must download 230 orders. The API returns at most 100 per request through <code>/orders?page=1</code>, and an empty list once no orders remain. It may also reply with status <code>429</code> (too many requests), giving a wait time in seconds in the <code>Retry-After</code> header.</p>
+<p><strong>Plan:</strong> Request successive pages, wait when told to, and stop at the empty page.</p>
+<pre><code>import time
+import requests
+
+def fetch_all_orders(url):
+    orders, page = [], 1
+    while True:
+        r = requests.get(url, params={"page": page}, timeout=5)
+        if r.status_code == 429:
+            time.sleep(int(r.headers["Retry-After"]))
+            continue             # retry the same page
+        r.raise_for_status()
+        batch = r.json()
+        if not batch:
+            return orders
+        orders.extend(batch)
+        page += 1</code></pre>
+<p><strong>Check:</strong> Pages 1, 2, and 3 return 100, 100, and 30 orders. Page 4 is empty, so the function returns all 230 after four successful requests. In general, for $n$ orders and page size $k$, this strategy needs $\lceil n/k \rceil + 1$ successful requests.</p>
+<p><strong>Try it:</strong> How would you modify the function so that it gives up after five consecutive <code>429</code> responses? Which variable must be reset after a success?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

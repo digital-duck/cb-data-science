@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dataframe | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="dataframe">Dataframe</h2>
+<p><strong>DataFrame</strong>（数据框）是 Pandas 库中用于存储多列表格数据的二维数据结构。可以把它想象成程序里的电子表格：</p>
+<li><strong>行</strong>代表一条记录，由<strong>索引</strong>（index）标识。</li>
+<li><strong>列</strong>代表一个变量，有自己的列名。每一列是一个 <code>Series</code>，不同列可以有不同的数据类型。</li>
+<li><strong>形状</strong>（shape）记为 $m \times n$，表示 $m$ 行、$n$ 列。</li>
+<p>它的核心优势是可以对整列进行运算，通常不必手写循环；运算时还会按索引标签自动对齐数据。</p>
+<h3 id="示例-建立-计算与筛选">示例：建立、计算与筛选</h3>
+<pre><code>import pandas as pd
+
+df = pd.DataFrame({
+    "姓名": ["安", "博", "晨", "迪"],
+    "班级": ["A", "B", "A", "B"],
+    "数学": [90, 72, 85, 95],
+    "英语": [80, 88, 95, 70]
+})                                   # 形状为 4×4
+
+df["平均分"] = df[["数学", "英语"]].mean(axis=1)
+print(df[df["平均分"] &gt;= 82][["姓名", "平均分"]])</code></pre>
+<p>输出：</p>
+<pre><code>  姓名   平均分
+0  安  85.0
+2  晨  90.0
+3  迪  82.5</code></pre>
+<p>其中 <code>axis=1</code> 表示跨列计算，即每一行得到一个平均值：</p>
+$$\bar{x}_i = \frac{\text{数学}_i + \text{英语}_i}{2}$$
+<p>条件 <code>df["平均分"] &gt;= 82</code> 会生成一列布尔值，只有取值为 <code>True</code> 的行被保留。注意筛选后的索引仍是 0、2、3，不会自动重新编号。</p>
+<h3 id="解题应用-找出各班第一名">解题应用：找出各班第一名</h3>
+<p><strong>问题：</strong> 每个班级中，谁的平均分最高？</p>
+<p><strong>思路：</strong> 把问题拆成三步：按班级分组，在每组中定位最高分所在的行索引，再用索引取出完整信息。</p>
+<pre><code>idx = df.groupby("班级")["平均分"].idxmax()
+print(df.loc[idx, ["班级", "姓名", "平均分"]])</code></pre>
+<p>输出：</p>
+<pre><code>  班级 姓名   平均分
+2  A  晨  90.0
+3  B  迪  82.5</code></pre>
+<p><strong>检查与反思：</strong> <code>max()</code> 只返回最高分数值，<code>idxmax()</code> 返回最高分所在的索引，因此能进一步查到姓名。如果同班有人并列第一，<code>idxmax()</code> 只返回最先出现的那一个。要保留所有并列者，应改用：</p>
+<pre><code>best = df.groupby("班级")["平均分"].transform("max")
+print(df[df["平均分"] == best])</code></pre>
+<p>这里 <code>transform("max")</code> 返回与原表行数相同的结果，每一行都对应本班最高分，便于逐行比较。</p>
+<p><strong>练习：</strong> 如何求各班的数学平均分？先确定分组列，再选择目标列和汇总函数。答案是 <code>df.groupby("班级")["数学"].mean()</code>，A 班为 $87.5$，B 班为 $83.5$。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

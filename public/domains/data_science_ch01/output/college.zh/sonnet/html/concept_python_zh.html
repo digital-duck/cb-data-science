@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="python">Python</h2>
+<p><strong>Python</strong> 是一种通用、开源的高级编程语言。它采用动态类型（变量无需事先声明类型），用缩进划分代码块。常用实现 CPython 先把源代码编译为字节码，再由虚拟机解释执行。Python 拥有丰富的库，例如 NumPy（数值计算）、pandas（表格数据）和 Matplotlib（绘图），因此常用于数据分析。</p>
+<p>用 Python 解决问题，通常分三步：<strong>选择数据结构</strong>（如列表、字典）、<strong>描述变换过程</strong>、<strong>检验结果与效率</strong>。</p>
+<h3 id="示例-清洗并分析成绩">示例：清洗并分析成绩</h3>
+<p>一组成绩中有一个缺失值（<code>None</code>）。求平均分、总体标准差，以及高于平均分的成绩。</p>
+<pre><code>from statistics import mean, pstdev
+
+raw = [72, 85, None, 90, 68, 95]
+scores = [x for x in raw if x is not None]  # 剔除缺失值
+
+avg = mean(scores)
+above = [x for x in scores if x &gt; avg]
+print(avg, round(pstdev(scores), 2), above)
+# 输出：82 10.37 [85, 90, 95]</code></pre>
+<p>注意：缺失值不等于 0。若把 <code>None</code> 当作 0，平均分会从 82 降到约 68.3，结论随之失真。</p>
+<h3 id="解题应用-哪个城市的平均订单额最高">解题应用：哪个城市的平均订单额最高？</h3>
+<p><strong>分析</strong>：每个城市需要维护“总额”和“订单数”两个量。字典适合按城市名归类，只需遍历数据一次。</p>
+<pre><code>orders = [("北京", 120), ("上海", 200), ("北京", 180),
+          ("广州", 90), ("上海", 100), ("广州", 240)]
+
+stats = {}  # 城市 -&gt; [总额, 订单数]
+for city, amount in orders:
+    record = stats.setdefault(city, [0, 0])
+    record[0] += amount
+    record[1] += 1
+
+averages = {c: total / n for c, (total, n) in stats.items()}
+best = max(averages, key=averages.get)
+print(best, averages[best])  # 输出：广州 165.0</code></pre>
+<p><strong>效率</strong>：设有 $n$ 条订单、$k$ 个城市。字典单次查找平均耗时 $O(1)$，因此总时间平均为 $O(n+k)$，额外空间为 $O(k)$。如果对每个城市都重新扫描全部订单，则需 $O(nk)$ 时间。</p>
+<p><strong>检验</strong>：北京和上海的均值都是 150，广州为 165，与程序结果一致。</p>
+<p><strong>练习</strong>：修改程序，使它在多个城市并列最高时返回全部城市。提示：先求出最大均值，再用列表推导式筛选。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

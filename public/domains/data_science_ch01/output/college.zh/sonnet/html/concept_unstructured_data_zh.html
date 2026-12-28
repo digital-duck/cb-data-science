@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unstructured Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="unstructured-data">Unstructured Data</h2>
+<p><strong>非结构化数据</strong>（unstructured data）是指没有预先定义的数据模型、无法直接按固定的行与列组织的数据，例如文本、图像、音频和视频。相比之下，结构化数据（如成绩表）的每个字段都有明确的名称和类型，可以直接筛选和计算。</p>
+<p>“非结构化”并不等于毫无规律：句子有语法，图像有空间排列，只是这些规律没有表示成可直接查询的字段。例如，一张 $1920\times1080$ 的 RGB 图片（每个通道占 1 字节）未压缩时含 $1920\times1080\times3=6{,}220{,}800$ 字节，但没有任何一个字节直接说明“图中有一只猫”。因此，分析这类数据通常要先做<strong>特征提取</strong>，把原始内容转换成数值向量。</p>
+<h3 id="例题-把文本变成向量">例题：把文本变成向量</h3>
+<p>比较两条已分词的评论：</p>
+<li>A：“物流 很 快 质量 好”</li>
+<li>B：“质量 好 价格 好”</li>
+<p><strong>词袋模型</strong>统计每个词出现的次数，忽略词序。取词表（物流，很，快，质量，好，价格），得到</p>
+$$\mathbf{a}=(1,1,1,1,1,0),\qquad \mathbf{b}=(0,0,0,1,2,1)$$
+<p>再用余弦相似度衡量两个向量方向的接近程度：</p>
+$$\cos\theta=\frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\,\|\mathbf{b}\|}=\frac{3}{\sqrt{5}\sqrt{6}}\approx 0.548$$
+<p>词频向量的分量非负，所以结果介于 0 与 1 之间，越大表示用词分布越相似。</p>
+<h3 id="解题应用-自动分派评论">解题应用：自动分派评论</h3>
+<p><strong>问题：</strong> 客服系统要把评论“物流 慢”分给“物流组”或“质量组”。两组的关键词分别为“物流 快 慢”和“质量 好 差”。</p>
+<p><strong>解法：</strong> 按词表（物流，快，慢，质量，好，差），评论向量为 $\mathbf{d}=(1,0,1,0,0,0)$，两组向量为 $\mathbf{l}=(1,1,1,0,0,0)$ 和 $\mathbf{q}=(0,0,0,1,1,1)$。于是</p>
+$$\cos(\mathbf{d},\mathbf{l})=\frac{2}{\sqrt{2}\sqrt{3}}\approx 0.816,\qquad \cos(\mathbf{d},\mathbf{q})=0$$
+<p>所以应分给物流组。</p>
+<p><strong>检验局限：</strong> 若评论改为“快递 太 迟”，它与两组关键词没有任何重合，相似度均为 0（把词表扩充后计算即可验证），系统无法判断。可见，特征表示决定了模型能“看到”什么。改进办法包括补充同义词表，或使用<strong>词嵌入</strong>等语义表示，让“快递”与“物流”的向量彼此接近。</p>
+<p><strong>解题思路：</strong> 先明确任务，再选择特征表示，然后计算，最后用反例检查这种表示丢失了哪些信息。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

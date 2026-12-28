@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Tendency | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="central-tendency">Central Tendency</h2>
+<p>A <strong>measure of central tendency</strong> is a single value that represents the center of a dataset. For values $x_1, x_2, \dots, x_n$:</p>
+<li><strong>Mean:</strong> $\bar{x} = \dfrac{1}{n}\sum_{i=1}^{n} x_i$, the balance point of the data.</li>
+<li><strong>Median:</strong> the middle value of the sorted data. It is at position $\frac{n+1}{2}$ if $n$ is odd, and is the average of the values at positions $\frac{n}{2}$ and $\frac{n}{2}+1$ if $n$ is even.</li>
+<li><strong>Mode:</strong> the most frequent value. A dataset may have one mode, several, or none.</li>
+<p>The mean has a precise sense in which it is "central": it minimizes the total squared distance $S(c)=\sum (x_i-c)^2$. Writing $x_i - c = (x_i-\bar{x}) + (\bar{x}-c)$ and using $\sum (x_i-\bar{x})=0$ gives</p>
+$$S(c)=\sum (x_i-\bar{x})^2 + n(\bar{x}-c)^2,$$
+<p>which is smallest exactly when $c=\bar{x}$. The median instead minimizes $\sum |x_i-c|$.</p>
+<pre class="mermaid">flowchart TD
+    A[What kind of data?] -->|Categories| B[Use the mode]
+    A -->|Numbers| C{Strong skew or outliers?}
+    C -->|Yes| D[Use the median]
+    C -->|No| E[Use the mean]</pre>
+<p><em>A rule of thumb for choosing a measure of center.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Seven commute times, in minutes, are $4, 7, 7, 8, 9, 10, 18$.</p>
+<li><strong>Mean:</strong> $\bar{x} = 63/7 = 9$</li>
+<li><strong>Median:</strong> the 4th value, $8$</li>
+<li><strong>Mode:</strong> $7$</li>
+<p>The long commute of $18$ pulls the mean above the median. If it were $60$, the mean would jump to $15$, while the median and mode would not change.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Working backward.</strong> A student has scores of $78, 85, 91,$ and $74$. What fifth score gives a mean of $85$?</p>
+<p>The key idea is that $\text{sum} = n\bar{x}$. The required total is $5(85)=425$ and the current total is $328$, so the student needs $97$.</p>
+<p><strong>Combining groups.</strong> A class of $20$ averages $72$, and a class of $30$ averages $82$. The combined mean is not simply $77$, because the classes differ in size. Weight each mean by its count:</p>
+$$\bar{x} = \frac{20(72)+30(82)}{50} = 78$$
+<p><strong>Your turn.</strong> Five employees earn $40, 42, 45, 48,$ and $250$ thousand dollars. Which measure best describes a typical salary? Compute the mean and median, then justify your choice. (Check: the mean is $85$ and the median is $45$. The median is more representative, since four of the five employees earn far less than the mean.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

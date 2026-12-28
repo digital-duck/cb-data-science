@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K Anonymization | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="k-anonymization">K Anonymization</h2>
+<p><strong>Definition.</strong> A released table satisfies <em>$k$-anonymity</em> with respect to a set of <strong>quasi-identifiers</strong> $Q$ if every combination of $Q$-values that appears in the table appears in at least $k$ records. Quasi-identifiers are attributes, such as ZIP code, age and sex, that do not name a person individually but can do so in combination when linked with outside data.</p>
+<p>Formally, records sharing the same $Q$-values form an <strong>equivalence class</strong> $E$, and the table is $k$-anonymous if and only if $\min_E |E| \ge k$. An attacker who knows only a target's quasi-identifiers therefore cannot single out the target's record with probability better than $1/k$, assuming each person contributes one record and every record in the class is equally plausible.</p>
+<p>Two common tools achieve this. <strong>Generalization</strong> coarsens values (age $23 \to$ 20–29), and <strong>suppression</strong> removes values or whole records.</p>
+<p><strong>Worked example.</strong> A clinic wants a 2-anonymous release with $Q = \{\text{ZIP}, \text{Age}\}$.</p>
+<p>| Record | ZIP | Age | Diagnosis | |---|---|---|---| | 1 | 47906 | 23 | Flu | | 2 | 47907 | 27 | Asthma | | 3 | 47603 | 45 | Diabetes | | 4 | 47605 | 41 | Diabetes |</p>
+<p>Every $(\text{ZIP}, \text{Age})$ pair is unique, so $k = 1$. Generalize ZIP to a prefix and age to a decade:</p>
+<p>| Record | ZIP | Age | Diagnosis | |---|---|---|---| | 1 | 4790* | 20–29 | Flu | | 2 | 4790* | 20–29 | Asthma | | 3 | 4760* | 40–49 | Diabetes | | 4 | 4760* | 40–49 | Diabetes |</p>
+<p>Both classes have size 2, so the table is 2-anonymous.</p>
+<pre class="mermaid">flowchart LR
+    A[Raw table] --> B[Choose quasi-identifiers]
+    B --> C[Generalize or suppress]
+    C --> D{Every class has at least k records?}
+    D -- No --> C
+    D -- Yes --> E[Check sensitive values]
+    E --> F[Release]</pre>
+<p><em>The anonymization loop: coarsen until every class is large enough, then inspect what the classes still reveal.</em></p>
+<p><strong>Problem-solving application.</strong> <em>Problem:</em> An attacker knows their neighbor is 43, lives in ZIP 47605 and is in this dataset. What can they learn?</p>
+<p><em>Solution:</em> The neighbor falls in the class (4760<em>, 40–49), containing records 3 and 4. The attacker cannot tell which record is the neighbor's, but both say Diabetes, so the diagnosis is disclosed with certainty. This is a <strong>homogeneity attack</strong>: $k$-anonymity protects </em>identity<em>, not necessarily </em>sensitive attributes*.</p>
+<p>The remedy is an added condition such as <strong>$\ell$-diversity</strong>, whose simplest form requires at least $\ell$ distinct sensitive values in every class. Here, merging all four records (ZIP 47\<em>\</em>\*, age 20–49) gives $k = 4$ with three distinct diagnoses. The price is less useful data, since age and location patterns vanish.</p>
+<p>When solving such problems, choose $Q$ based on what an attacker could plausibly know, compute the smallest class size, and then check each class's sensitive values. Finding a minimum-loss $k$-anonymization is NP-hard under standard generalization and suppression models, so practical algorithms usually rely on heuristics.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

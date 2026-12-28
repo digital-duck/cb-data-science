@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Management | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-management">Data Management</h2>
+<p><strong>Data management</strong> is the set of practices for collecting, storing, organizing, protecting, and retrieving data throughout its life. Early systems kept data on one local disk, which is simple and fast but creates a single point of failure. Cloud systems spread data across many networked machines, gaining capacity and resilience at the cost of network dependence and more complex coordination.</p>
+<p>A central tool is <strong>replication</strong>, which means keeping $n$ copies of the data. Suppose each copy is reachable with probability $p$, and copies fail <em>independently</em>. The data is unavailable only if all $n$ copies are unreachable, which has probability $(1-p)^n$. Therefore the <strong>availability</strong> is</p>
+$$A = 1 - (1-p)^n$$
+<p>The cost is that storing $S$ bytes of data requires $nS$ bytes of capacity.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A photography club uploads 2,000 photos per month, averaging 4 MB each. How much capacity is needed for three years of photos, stored as two copies, if each copy is available with $p = 0.99$?</p>
+<p><strong>Capacity.</strong> The raw data is</p>
+$$S = 2000 \times 4\ \text{MB} \times 36 = 288{,}000\ \text{MB} = 288\ \text{GB}$$
+<p>Two copies require $2S = 576$ GB.</p>
+<p><strong>Availability.</strong> </p>
+$$A = 1 - (0.01)^2 = 0.9999$$
+<p>A single copy would be unavailable for about $0.01 \times 8760 = 87.6$ hours per year. Two copies reduce the expected downtime to $0.0001 \times 8760 \approx 0.88$ hours, or about 53 minutes.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A clinic requires $A \ge 0.99999$ using servers with $p = 0.98$. What is the fewest number of copies needed?</p>
+<p>We need $(0.02)^n \le 10^{-5}$. Take logarithms, remembering that $\ln 0.02 < 0$, so dividing by it reverses the inequality:</p>
+$$n \ge \frac{\ln 10^{-5}}{\ln 0.02} \approx \frac{-11.51}{-3.91} \approx 2.94$$
+<p>Since $n$ must be an integer, the clinic needs $n = 3$ copies.</p>
+<p>Before accepting this answer, check its assumptions. Servers in the same building can lose power together, so their failures are not independent, and the formula would overstate availability. Placing copies in separate locations makes independence more realistic. Also, replication is not <strong>backup</strong>: if someone deletes a patient record, that deletion may be copied to all three servers. A sound plan therefore also keeps earlier versions of the data and tests that they can be restored.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

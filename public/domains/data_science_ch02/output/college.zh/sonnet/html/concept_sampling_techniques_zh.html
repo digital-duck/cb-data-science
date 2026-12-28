@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sampling Techniques | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sampling-techniques">Sampling Techniques</h2>
+<p><strong>抽样</strong>是从容量为 $N$ 的总体中选取 $n$ 个个体组成样本，并据此推断总体。方法分为两大类。</p>
+<p><strong>概率抽样</strong>：每个个体被抽中的概率已知且大于零，因此可以量化抽样误差。</p>
+<li><strong>简单随机抽样</strong>：任意 $n$ 个个体的组合被抽中的概率都相同，每个个体的入样概率为 $n/N$。</li>
+<li><strong>系统抽样</strong>：取间隔 $k=N/n$，在前 $k$ 个中随机选一个起点，之后每隔 $k$ 个抽一个。若名单存在周期性，可能产生严重偏差。</li>
+<li><strong>分层抽样</strong>：按某特征把总体分成互不重叠的层，<strong>每层都抽</strong>。层内越相似、层间差异越大，效果越好。</li>
+<li><strong>整群抽样</strong>：把总体分成群，随机抽<strong>若干群</strong>，调查群内全部个体。它省钱省力，但群间差异大时误差较大。</li>
+<p><strong>非概率抽样</strong>：入样概率未知，结论难以可靠地推广到总体。</p>
+<li><strong>方便抽样</strong>：就近选取容易接触的人。</li>
+<li><strong>目的抽样</strong>：研究者按判断挑选典型对象。</li>
+<li><strong>配额抽样</strong>：规定各类别人数，但类别内不随机抽取。</li>
+<li><strong>滚雪球抽样</strong>：由受访者推荐下一批受访者，适合难以接触的群体。</li>
+<li><strong>自愿抽样</strong>：个体自行决定是否参加，态度强烈者往往过多。</li>
+<h3 id="例题">例题</h3>
+<p>某校高一、高二、高三分别有 500、400、300 人，要按比例分层抽取 60 人。</p>
+<p>第 $h$ 层的样本量为 $n_h = n\cdot\dfrac{N_h}{N}$，因此：</p>
+$$n_1=60\times\frac{500}{1200}=25,\quad n_2=20,\quad n_3=15$$
+<p>然后在各年级内分别做简单随机抽样。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：某同学改为每个年级各抽 20 人，测得三个年级每周平均自习时间为 10、12、18 小时。应如何估计全校均值？</p>
+<p><strong>分析</strong>：直接平均得 $13.33$ 小时。但高三只占全校的 $25\%$，在样本中却占了 $1/3$，因而被高估了权重。应按各层的总体比例加权：</p>
+$$\bar{x}_{st}=\sum_h \frac{N_h}{N}\bar{x}_h=\frac{500(10)+400(12)+300(18)}{1200}\approx 12.67$$
+<p><strong>结论</strong>：不等比例分层抽样是允许的，但估计时必须加权。若层内是随机抽样，$\bar{x}_{st}$ 就是总体均值的无偏估计。</p>
+<p><strong>辨析练习</strong>：如果只在晚上的图书馆找 60 人填问卷呢？这是方便抽样，常去图书馆的人自习时间很可能偏长，估计值会系统性偏高。把样本量增加到 600 也无法消除这种偏差：<strong>增大样本能减小随机误差，却不能修正有偏的抽样方式。</strong></p>
+<p>解题时可依次追问：有没有抽样框（完整名单）？是否随机抽取？有没有应当分层的重要特征？哪些人没有机会入样？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

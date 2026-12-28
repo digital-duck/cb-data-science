@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discrete Random Variable | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="discrete-random-variable">Discrete Random Variable</h2>
+<p>A <strong>random variable</strong> $X$ is a function that assigns a real number to each outcome in a sample space. It is <strong>discrete</strong> if its possible values $x_1, x_2, \dots$ form a finite or countably infinite set. Counts, such as the number of defective parts or incoming calls, are typical examples.</p>
+<p>The behavior of a discrete random variable is given by its <strong>probability mass function (PMF)</strong>, $p(x) = P(X = x)$, which lists how likely each value is. A valid PMF must satisfy</p>
+$$p(x) \ge 0 \quad \text{and} \quad \sum_i p(x_i) = 1.$$
+<p>To find the probability that $X$ lands in some set of values, add $p(x)$ over those values.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Flip a fair coin three times and let $X$ be the number of heads. The function $X$ turns each outcome into a number; for instance, $X(\text{HTH}) = 2$. Counting the 8 equally likely outcomes gives:</p>
+<p>| $x$ | 0 | 1 | 2 | 3 | |---|---|---|---|---| | $p(x)$ | $1/8$ | $3/8$ | $3/8$ | $1/8$ |</p>
+<p>The probabilities are nonnegative and sum to 1, as required. The probability of getting at least two heads is</p>
+$$P(X \ge 2) = p(2) + p(3) = \frac{3}{8} + \frac{1}{8} = \frac{1}{2}.$$
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> A game charges \$5. You roll a fair die until the first 6 appears and receive \$1 for each roll. How likely are you to lose money, break even, or profit?</p>
+<p><strong>Set up.</strong> Let $X$ be the number of rolls. It has no upper limit, so its set of values $\{1, 2, 3, \dots\}$ is countably infinite. Getting $X = k$ requires $k-1$ failures followed by one success:</p>
+$$p(k) = \left(\tfrac{5}{6}\right)^{k-1}\tfrac{1}{6}$$
+<p>The geometric series confirms this is a valid PMF: $\sum_{k=1}^{\infty} p(k) = \dfrac{1/6}{1 - 5/6} = 1$.</p>
+<p><strong>Solve.</strong> Your net gain in dollars is $X - 5$. You lose money when $X \le 4$. The complement, $X > 4$, means the first four rolls all fail, so</p>
+$$P(X \le 4) = 1 - \left(\tfrac{5}{6}\right)^4 \approx 0.518.$$
+<p>You break even when $X = 5$:</p>
+$$p(5) = \left(\tfrac{5}{6}\right)^4 \tfrac{1}{6} \approx 0.080.$$
+<p>You profit when the first five rolls all fail:</p>
+$$P(X > 5) = \left(\tfrac{5}{6}\right)^5 \approx 0.402.$$
+<p><strong>Interpret.</strong> The three probabilities sum to 1. You are more likely to lose money than to profit. However, the chances alone do not show how <em>much</em> you can win or lose: a loss is at most \$4, while a long game can pay far more.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

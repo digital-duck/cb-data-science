@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Data Collection | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="social-media-data-collection-社交媒体数据收集">Social Media Data Collection：社交媒体数据收集</h2>
+<p><strong>定义</strong></p>
+<p>社交媒体数据收集，是指围绕明确的研究问题，系统地获取、记录和整理平台上的内容与互动信息。常见途径有：</p>
+<li><strong>API（应用程序接口）</strong>：按平台规则请求结构化数据。</li>
+<li><strong>社交聆听</strong>：持续追踪关键词、品牌或话题的讨论。</li>
+<li><strong>问卷调查</strong>：直接询问态度与动机。</li>
+<li><strong>网络分析</strong>：记录“谁关注、转发或回复了谁”。</li>
+<li><strong>媒体分析</strong>：对文字、图片和视频做编码分类。</li>
+<p>可用的数据受平台权限、服务条款和隐私法规限制。应只收集必要字段，并对用户身份做匿名化或假名化处理。</p>
+<p><strong>例题：规划 API 采集</strong></p>
+<p>假设某平台每次请求最多返回100条帖子，每15分钟最多允许300次请求。采集45,000条帖子至少要多久？</p>
+<p>所需请求数为 $\lceil 45000/100\rceil = 450$，需要 $\lceil 450/300\rceil = 2$ 个时间窗口。若限额按固定窗口重置，且开始时额度全满，则先发300次，等到第15分钟再发其余150次，总耗时略多于15分钟，而非30分钟。</p>
+<p>下面的代码处理了分页、限流和重复数据（网址为虚构示例）：</p>
+<pre><code>import time, requests
+
+def collect(query, token):
+    url = "https://api.example.com/posts"
+    headers = {"Authorization": f"Bearer {token}"}
+    params = {"q": query, "limit": 100}
+    posts = {}
+    while True:
+        r = requests.get(url, headers=headers, params=params, timeout=10)
+        if r.status_code == 429:  # 超出限额，等待后重试
+            time.sleep(int(r.headers.get("Retry-After", 900)))
+            continue
+        r.raise_for_status()
+        data = r.json()
+        for p in data["posts"]:
+            posts[p["id"]] = p    # 按 ID 去重
+        if not data.get("next_cursor"):
+            return list(posts.values())
+        params["cursor"] = data["next_cursor"]</code></pre>
+<p><strong>解题应用：谁的声音被放大了？</strong></p>
+<p>你想了解学生对新食堂的看法，收集到1000条帖子，其中70%为负面。能否说“七成学生不满意”？</p>
+<p>进一步检查发现：50个活跃账号各发12条（每个账号11条负面），另外200个账号各发2条（共150条负面）。若让每个账号权重相等，平均负面比例为：</p>
+$$\frac{50\times\frac{11}{12}+200\times\frac{150}{400}}{250}\approx 48.3\%$$
+<p>结论从70%降到约48%，说明<strong>按帖子统计</strong>与<strong>按账号统计</strong>回答的是不同问题。即使按账号统计，也只代表发帖者，不代表沉默的学生。</p>
+<p>改进方案是：先明确目标总体，再对全校学生做分层随机抽样问卷，用社交聆听发现问题，用问卷估计这些问题的普遍程度。报告中还应写明采集时间、关键词、去重规则和缺失数据，方便他人判断结论的适用范围。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

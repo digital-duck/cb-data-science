@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuous Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="continuous-data">Continuous Data</h2>
+<p><strong>Continuous data</strong> are numeric measurements that can take <em>any</em> value within an interval. Between any two possible values $a < b$ there is always another, such as $\frac{a+b}{2}$, so the set of possible values is infinite and, more precisely, <em>uncountable</em>: it cannot be listed as $x_1, x_2, x_3, \dots$. Height, time, mass, and temperature are typical examples. <strong>Discrete data</strong>, by contrast, take separate, countable values, such as the number of students in a room.</p>
+<p>This distinction changes how probability works. A continuous random variable $X$ is commonly described by a <strong>probability density function</strong> $f(x) \ge 0$ with total area $\int_{-\infty}^{\infty} f(x)\,dx = 1$. Probability is area under the curve:</p>
+$$P(a \le X \le b) = \int_a^b f(x)\,dx$$
+<p>It follows that any single exact value has probability zero, since $P(X = c) = \int_c^c f(x)\,dx = 0$. Therefore $\le$ and $<$ give the same probability. Note also that $f(x)$ is a density, not a probability, so it may exceed 1.</p>
+<p>Recorded data are always rounded. A time written as $12.3$ s, rounded to the nearest tenth, really means $12.25 \le X < 12.35$. The underlying quantity is still continuous.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A bus arrives at a uniformly random time within the next 10 minutes, so $f(x) = \frac{1}{10}$ for $0 \le x \le 10$ and $0$ elsewhere. Find the probability of waiting between 3 and 7.5 minutes.</p>
+$$P(3 \le X \le 7.5) = \int_3^{7.5} \frac{1}{10}\,dx = \frac{4.5}{10} = 0.45$$
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p>The lifetime $X$ of a component, in years, has density $f(x) = kx$ on $0 \le x \le 4$ and $0$ elsewhere. Find $k$, then the probability that the component lasts more than 3 years.</p>
+<p><strong>Step 1: Normalize.</strong> The total area must equal 1:</p>
+$$\int_0^4 kx\,dx = 8k = 1 \quad\Rightarrow\quad k = \tfrac{1}{8}$$
+<p><strong>Step 2: Integrate over the event.</strong></p>
+$$P(X > 3) = \int_3^4 \frac{x}{8}\,dx = \frac{16 - 9}{16} = \frac{7}{16} \approx 0.44$$
+<p><strong>Step 3: Check reasonableness.</strong> The last quarter of the interval holds about 44% of the probability. This makes sense because the density increases with $x$.</p>
+<p><strong>Your turn:</strong> Using the same density, find the median lifetime $m$ by solving $P(X \le m) = 0.5$. You should get $m = \sqrt{8} \approx 2.83$ years.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

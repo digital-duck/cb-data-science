@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continuous Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="continuous-data">Continuous Data</h2>
+<p><strong>连续数据</strong>（continuous data）是可以在某个区间内取任意实数值的数值数据，例如身高、时间、温度和质量。任意两个不同的值之间，总还有无穷多个可能的值。</p>
+<p>注意，“可能取值有无穷多个”并不足以说明数据是连续的。例如呼叫次数可取 $0,1,2,\dots$，虽有无穷多个值，却是<strong>离散数据</strong>。区间内的实数是<strong>不可数</strong>的，无法像整数那样逐一列出。</p>
+<p>连续型随机变量 $X$ 通常用<strong>概率密度函数</strong> $f(x)$ 描述，其中 $f(x)\ge 0$，$\int_{-\infty}^{\infty}f(x)\,dx=1$，且</p>
+$$P(a\le X\le b)=\int_a^b f(x)\,dx$$
+<p>概率是密度曲线下的<strong>面积</strong>，而非曲线的高度。因此 $P(X=c)=\int_c^c f(x)\,dx=0$。这并不表示 $c$ 不可能出现，只表示单个点的面积为零。由此可知，区间端点是否包含在内，不影响概率。</p>
+<h3 id="例题">例题</h3>
+<p>候车时间 $X$（分钟）在 $[0,10]$ 上均匀分布，即 $f(x)=\dfrac{1}{10}$。</p>
+<p><strong>(1) 等待 3 到 5 分钟的概率：</strong></p>
+$$P(3\le X\le 5)=\int_3^5\frac{1}{10}\,dx=0.2$$
+<p><strong>(2) 恰好等待 4 分钟的概率：</strong> $P(X=4)=0$。</p>
+<p><strong>(3) 四舍五入到整数后记录为“4 分钟”的概率：</strong> 真实时间落在 $[3.5,\,4.5)$ 内，所以概率为 $0.1$。</p>
+<p>测量仪器的精度有限，记录值看起来是离散的，但它代表的是一个区间，背后的变量仍是连续的。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 某零件直径 $D$（毫米）在 $[9.90,\,10.10]$ 上均匀分布。游标尺将读数四舍五入到 $0.01$ 毫米，读数在 $9.95$ 到 $10.05$（含两端）之间即为合格。求合格率。</p>
+<p><strong>思路：</strong> 先把“读数条件”还原为“真实值条件”。</p>
+<li>读数 $9.95$ 对应的最小真实值为 $9.945$。</li>
+<li>读数 $10.05$ 对应的真实值上界为 $10.055$。</li>
+<li>密度为 $f(d)=\dfrac{1}{0.20}=5$。</li>
+<li>因此合格率为</li>
+$$P(9.945\le D<10.055)=5\times 0.11=0.55$$
+<p>如果忽略舍入，直接计算 $5\times(10.05-9.95)=0.50$，就会少算 $5$ 个百分点。另外，这里 $f(d)=5>1$ 并不矛盾，因为密度不是概率。</p>
+<p><strong>解题要诀：</strong> 先判断变量是连续还是离散；对连续变量，用区间和面积计算概率；遇到测量值时，要考虑它所代表的真实范围。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,29 +43,27 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="labeled-unlabeled-data">Labeled Unlabeled Data</h2>
-<p><strong>Definition.</strong> A <em>dataset</em> $\mathcal{D}$ is a finite collection of input-output pairs drawn from some unknown joint distribution $p(x, y)$, where $x \in \mathcal{X}$ denotes an input (feature vector) and $y \in \mathcal{Y}$ denotes an output (label). We call an example $(x_i, y_i)$ <strong>labeled</strong> when the target value $y_i$ is observed, and <strong>unlabeled</strong> when only $x_i$ is available. Formally, partition $\mathcal{D}$ into</p>
-$$\mathcal{D}_L = \{(x_i, y_i)\}_{i=1}^{n_L}, \qquad \mathcal{D}_U = \{x_j\}_{j=1}^{n_U},$$
-<p>where typically $n_L \ll n_U$. The marginal distribution $p(x)$ governs both subsets, while $p(y \mid x)$ is the conditional we wish to learn. Acquiring labels is expensive (human annotation, laboratory assay, clinical diagnosis), so leveraging $\mathcal{D}_U$ to improve a model trained on $\mathcal{D}_L$ is the central problem of <strong>semi-supervised learning</strong>.</p>
-<p><strong>Worked Example.</strong> Suppose $\mathcal{X} = \mathbb{R}$ and $y \in \{0, 1\}$. We observe $n_L = 4$ labeled points: $(1, 0),\, (2, 0),\, (8, 1),\, (9, 1)$, and $n_U = 3$ unlabeled points: $4, 5, 6$. A purely supervised classifier trained on $\mathcal{D}_L$ might place the decision boundary at $x^<em> = 5$. The unlabeled cluster near $x = 5$ reveals that the input density $p(x)$ has a gap between $[2, 4]$ and $[6, 8]$; shifting $x^</em>$ to the gap at $x = 5$ respects the <strong>cluster assumption</strong>: decision boundaries should lie in low-density regions of $p(x)$.</p>
-<p><strong>Key Theorem (Cluster Assumption, informal).</strong> If $p(x)$ is low near $x^<em>$ and the true boundary coincides with a density valley, then the generalization error of a boundary placed at $x^</em>$ is bounded by a term that decreases as $n_U \to \infty$, even when $n_L$ is fixed. Making this precise requires PAC-learning analysis beyond our current scope, but the intuition underpins methods such as label propagation and self-training.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, Piecewise, Rational, plot
-
-x = symbols('x', real=True)
-
-# Toy piecewise density illustrating a gap at x = 5
-p = Piecewise(
-    (Rational(1, 4), (x &gt;= 1) &amp; (x &lt;= 4)),
-    (Rational(1, 20), (x &gt; 4) &amp; (x &lt; 6)),   # low-density gap
-    (Rational(1, 4), (x &gt;= 6) &amp; (x &lt;= 9)),
-    (0, True)
-)
-
-plot(p, (x, 0, 10), title='Input density p(x) with gap',
-     xlabel='x', ylabel='p(x)')</code></pre>
-<p>Running this cell renders the density valley near $x = 5$, making the geometric motivation for boundary placement visually immediate.</p>
+<p><strong>Definition.</strong> A <strong>label</strong> is the answer you want to predict, attached to an example. Writing $x$ for what you observe and $y$ for the label, a <strong>labeled</strong> dataset consists of pairs,</p>
+$$D_L = \{(x_1, y_1), \dots, (x_n, y_n)\},$$
+<p>while an <strong>unlabeled</strong> dataset contains observations only,</p>
+$$D_U = \{x_{n+1}, \dots, x_{n+m}\}.$$
+<p>A photo by itself is unlabeled; the same photo tagged "cat" is labeled. Labeled data shows how $x$ relates to $y$. Unlabeled data shows only how the values of $x$ are spread out, such as whether they bunch into groups. Using both is helpful because labels often require costly human effort, so typically $m$ is much larger than $n$.</p>
+<p><strong>Worked example.</strong> A botanist measures leaf lengths (in cm) and identifies the species, A or B, of four plants:</p>
+$$D_L = \{(2,A),\ (4,A),\ (10,B),\ (12,B)\}$$
+<p>One simple rule assigns a new leaf to the species whose average length is closer. The averages are</p>
+$$\mu_A = \frac{2+4}{2} = 3, \qquad \mu_B = \frac{10+12}{2} = 11.$$
+<p>The cutoff is halfway between them, $(3+11)/2 = 7$. A leaf of length $7.5$ is therefore classified as B.</p>
+<p><strong>Problem-solving application.</strong> The botanist now collects unlabeled lengths $D_U = \{5,\ 6,\ 6.5,\ 13\}$. Can these improve the rule? One strategy is to fill in the missing labels with guesses:</p>
+<li><strong>Guess</strong> labels using the current cutoff. The lengths $5, 6, 6.5$ become A, and $13$ becomes B.</li>
+<li><strong>Recompute</strong> the averages using both true and guessed labels:</li>
+$$\mu_A = \frac{2+4+5+6+6.5}{5} = 4.7, \qquad \mu_B = \frac{10+12+13}{3} \approx 11.67$$
+<li><strong>Update</strong> the cutoff: $(4.7 + 11.67)/2 \approx 8.18$.</li>
+<li><strong>Check</strong> for changes. All four guessed labels agree with the new cutoff, so repeating the process changes nothing.</li>
+<p>The leaf of length $7.5$ is now classified as <strong>A</strong>. Unlabeled data changed the prediction by revealing more about how lengths are distributed.</p>
+<p>Is the new answer more accurate? Not necessarily. Guessed labels are not observed truth. If the leaves near $6.5$ actually belong to species B, the method reinforces its own mistake. To decide, check both cutoffs against additional labeled leaves that neither one used.</p>
+<p><strong>Try it.</strong> Where would a leaf of length $8$ fall before and after using the unlabeled data? Which single plant would you pay an expert to identify next, and why? (Consider where the rule is least certain.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

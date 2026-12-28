@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Scraping | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="web-scraping">Web Scraping</h2>
+<p><strong>Web Scraping（网页抓取）</strong> 是用程序自动从网页中提取数据的技术。基本流程分三步：</p>
+<li><strong>请求</strong>：向服务器发送 HTTP 请求，获取网页的 HTML。</li>
+<li><strong>解析</strong>：把 HTML 解析成树形结构（DOM），用 CSS 选择器定位目标元素。</li>
+<li><strong>存储</strong>：提取文本或属性，清洗后保存为结构化数据。</li>
+<p>若网站提供官方 API，应优先使用，因为它通常比抓取更稳定。</p>
+<h3 id="示例">示例</h3>
+<p>练习网站 books.toscrape.com 上，每本书的 HTML 大致如下：</p>
+<pre><code>&lt;article class="product_pod"&gt;
+  &lt;h3&gt;&lt;a title="A Light in the Attic"&gt;A Light in the ...&lt;/a&gt;&lt;/h3&gt;
+  &lt;p class="price_color"&gt;£51.77&lt;/p&gt;
+&lt;/article&gt;</code></pre>
+<p>书名完整地保存在 <code>title</code> 属性中，价格位于 <code>price_color</code> 类的元素内：</p>
+<pre><code>import requests
+from bs4 import BeautifulSoup
+
+def scrape(url):
+    r = requests.get(url, timeout=10)
+    r.raise_for_status()  # 请求失败时立即报错
+    soup = BeautifulSoup(r.content, "html.parser")
+    return [(b.select_one("h3 a")["title"],
+             float(b.select_one(".price_color").text.lstrip("£")))
+            for b in soup.select("article.product_pod")]</code></pre>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题</strong>：该网站共 50 页，每页 20 本书。找出所有价格低于 £20 的书，并估计运行时间。</p>
+<p><strong>分析</strong>：页面网址有规律（<code>page-1.html</code> 至 <code>page-50.html</code>），可用循环遍历。为避免给服务器造成压力，每次请求后暂停 1 秒。</p>
+<pre><code>import time
+
+base = "https://books.toscrape.com/catalogue/page-{}.html"
+books = []
+for n in range(1, 51):
+    books += scrape(base.format(n))
+    time.sleep(1)
+
+cheap = [(t, p) for t, p in books if p &lt; 20]
+print(len(books), len(cheap))</code></pre>
+<p><strong>估时</strong>：设每次请求耗时约 0.5 秒（假设值），则总时间 $T \approx 50 \times (0.5 + 1) = 75$ 秒。页数为 $N$ 时，$T$ 随 $N$ 线性增长，即 $O(N)$。</p>
+<p><strong>检验</strong>：<code>len(books)</code> 应等于 $50 \times 20 = 1000$。若数量不符，应检查网址与选择器。</p>
+<h3 id="常见陷阱">常见陷阱</h3>
+<li><strong>动态内容</strong>：若数据由 JavaScript 加载，原始 HTML 中可能找不到它。可查找页面调用的数据接口，或使用 Selenium、Playwright 等浏览器自动化工具。</li>
+<li><strong>结构变化</strong>：网站改版会使选择器失效，因此要检查结果是否为空或缺失。</li>
+<li><strong>合规性</strong>：抓取前应查看 <code>robots.txt</code> 和服务条款，并注意版权与个人隐私。能公开访问不等于可以随意使用。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

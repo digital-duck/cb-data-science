@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conditional Probability | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="conditional-probability">Conditional Probability</h2>
+<p><strong>Conditional probability</strong> measures how likely an event $A$ is once you know that event $B$ has occurred. For $P(B) > 0$,</p>
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
+<p>Knowing $B$ happened shrinks the sample space to $B$. The numerator keeps the part of $A$ inside that smaller space, and dividing by $P(B)$ rescales so that $P(B \mid B) = 1$.</p>
+<p>Rearranging the definition gives a way to find the probability that both events occur:</p>
+$$P(A \cap B) = P(B)\,P(A \mid B).$$
+<p>In words, first $B$ must happen, and then $A$ must happen given that $B$ did.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Roll two fair dice. Let $A$ be "the sum is 8" and $B$ be "the first die is even."</p>
+<p>$B$ contains $3 \times 6 = 18$ of the 36 equally likely outcomes. The outcomes in $A \cap B$ are $(2,6)$, $(4,4)$, and $(6,2)$. Therefore</p>
+$$P(A \mid B) = \frac{3/36}{18/36} = \frac{1}{6}.$$
+<p>Now reverse the condition. We know the sum is 8 and ask whether the first die is even. Since $A$ has 5 outcomes, and 3 of them are also in $B$, $P(B \mid A) = 3/5$. In general, $P(A \mid B) \neq P(B \mid A)$, so always check which event is the given information.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p>A factory's machine X makes 60% of its parts, with a 2% defect rate. Machine Y makes the other 40%, with a 5% defect rate. A randomly chosen part is defective. Which machine probably made it?</p>
+<p>The defect rates give the probability of a defect <em>given</em> a machine, but the question asks for the probability of a machine <em>given</em> a defect.</p>
+<li><strong>Name the events:</strong> $D$ is "defective," and $X$ and $Y$ identify the machine.</li>
+<li><strong>Find each path to a defect:</strong> $P(X \cap D) = (0.60)(0.02) = 0.012$ and $P(Y \cap D) = (0.40)(0.05) = 0.020$.</li>
+<li><strong>Add the paths:</strong> A part comes from exactly one machine, so these cases do not overlap and cover every defect. Thus $P(D) = 0.012 + 0.020 = 0.032$.</li>
+<li><strong>Condition on the evidence:</strong></li>
+$$P(Y \mid D) = \frac{P(Y \cap D)}{P(D)} = \frac{0.020}{0.032} = 0.625.$$
+<p>Machine Y is the more likely source, even though it makes fewer parts. Its higher defect rate outweighs its smaller share of production.</p>
+<p><strong>Try it:</strong> Find $P(Y \mid D^c)$, the probability that a <em>good</em> part came from Y, where $D^c$ means "not defective." You should get $0.380/0.968 \approx 0.393$.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

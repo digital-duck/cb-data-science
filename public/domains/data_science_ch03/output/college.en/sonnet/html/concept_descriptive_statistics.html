@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descriptive Statistics | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="descriptive-statistics">Descriptive Statistics</h2>
+<p><strong>Descriptive statistics</strong> organizes, summarizes, and displays the data you actually have. (Drawing conclusions about a larger population is the job of <em>inferential</em> statistics.) A good description of quantitative data addresses <strong>center</strong>, <strong>spread</strong>, <strong>shape</strong>, and <strong>unusual values</strong>.</p>
+<p>For observations $x_1, x_2, \dots, x_n$:</p>
+<li><strong>Mean:</strong> $\bar{x} = \dfrac{1}{n}\sum_{i=1}^{n} x_i$</li>
+<li><strong>Median:</strong> the middle value of the sorted data, or the average of the two middle values</li>
+<li><strong>Sample standard deviation:</strong> $s = \sqrt{\dfrac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}$, the typical distance of observations from the mean</li>
+<li><strong>Interquartile range:</strong> $\text{IQR} = Q_3 - Q_1$, the width of the middle half of the data</li>
+<p>The divisor $n-1$ reflects that deviations from $\bar{x}$ must sum to zero, so only $n-1$ of them are free to vary.</p>
+<p>Graphs reveal what single numbers hide. A <strong>histogram</strong> shows shape, such as skew or multiple peaks, while a <strong>boxplot</strong> shows the median, quartiles, and potential outliers.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Eight exam scores are $62, 70, 74, 75, 78, 81, 85, 95$.</p>
+<p><strong>Center:</strong> $\bar{x} = 620/8 = 77.5$, and the median is $(75+78)/2 = 76.5$.</p>
+<p><strong>Spread:</strong> The squared deviations from $77.5$ sum to $690$, so $s = \sqrt{690/7} \approx 9.93$.</p>
+<p><strong>Quartiles:</strong> Taking the medians of the lower and upper halves gives $Q_1 = 72$ and $Q_3 = 83$, so $\text{IQR} = 11$.</p>
+<p><strong>Outliers:</strong> The $1.5 \times \text{IQR}$ rule flags values below $72 - 16.5 = 55.5$ or above $83 + 16.5 = 99.5$. No score is flagged.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem 1:</strong> A ninth student scores $20$. Which measure of center better describes the class now?</p>
+<p>The mean becomes $640/9 \approx 71.1$, a drop of $6.4$ points. The median moves only from $76.5$ to $75$. The new quartiles are $Q_1 = 66$ and $Q_3 = 83$, giving a lower fence of $66 - 1.5(17) = 40.5$. The score of $20$ is therefore an outlier.</p>
+<p>The median better represents a typical student because it is <strong>resistant</strong> to extreme values. Report it with the IQR, and mention the outlier rather than silently deleting it.</p>
+<p><strong>Problem 2:</strong> Instead, what ninth score would raise the original mean to $80$?</p>
+<p>Work backward from the total: $9(80) - 620 = 100$. If the exam's maximum is $100$, the target is attainable only with a perfect score.</p>
+<p><strong>Strategy:</strong> Plot the data first. For roughly symmetric data without outliers, report $\bar{x}$ and $s$. For skewed data or data with outliers, report the median and IQR.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Vs Closed Questions | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="open-vs-closed-questions">Open Vs Closed Questions</h2>
+<p><strong>开放式问题</strong>（open-ended question）不提供预设答案，回答者用自己的话作答，例如“你为什么选择这门课？”。<strong>封闭式问题</strong>（closed-ended question）要求回答者从给定选项中选择，例如是非题、单选题、多选题或评分量表。</p>
+<p>两者的核心差别在于<strong>由谁划定答案的范围</strong>。开放式问题由回答者划定，能发现研究者没想到的信息，但作答费力，结果需要人工归类（称为“编码”）。封闭式问题由出题者划定，便于快速统计和比较，但遗漏的选项很难从数据中看出来。</p>
+<p>判断时要看作答方式，而不是措辞。“你每天睡几小时？”如果让人自由填写，就是开放式（答案虽短，但没有预设选项）；如果让人在“少于6小时、6至8小时、8小时以上”中选择，就是封闭式。</p>
+<h3 id="例题">例题</h3>
+<p>学生会想了解同学为什么很少去图书馆，初稿问题是：</p>
+<p>> 你不常去图书馆是因为座位太少吗？（是／否）</p>
+<p><strong>分析：</strong>这是封闭式问题，而且有两个缺陷。第一，它默认对方“不常去”。第二，它只检验“座位”这一个原因，回答“否”的人究竟为何不去，仍然无从得知。</p>
+<p><strong>改进分两步：</strong></p>
+<li>先对少量同学做开放式提问：“哪些因素影响你去图书馆的次数？”假设30份回答归类后，主要原因是开放时间、距离、座位和噪音。</li>
+<li>再据此设计封闭式问题，发给全校：“以下哪项最影响你去图书馆？A. 开放时间　B. 距离　C. 座位　D. 噪音　E. 其他（请说明）　F. 没有影响”</li>
+<p>“其他”用来接住遗漏的原因，“没有影响”则避免强迫常去的同学选一个并不存在的障碍。</p>
+<h3 id="解题应用">解题应用</h3>
+<p>遇到问卷或访谈设计题，可依次追问：</p>
+<li><strong>目标是探索还是测量？</strong> 尚不知道有哪些可能答案时用开放式；要估计各答案所占比例时用封闭式。</li>
+<li><strong>样本有多大？</strong> 500份自由回答的编码成本很高，10人访谈则完全可行。</li>
+<li><strong>选项是否完备且互斥？</strong> “1至3次、3至5次”在“3次”处重叠，又漏掉了“0次”和“6次以上”，应改为“0次、1至2次、3至5次、6次以上”。</li>
+<p><strong>练习：</strong>一家食堂想知道新菜单的满意度，并收集改进建议。请设计两个问题。</p>
+<p><strong>参考思路：</strong>满意度需要跨人群比较，用封闭式五级量表（从“很不满意”到“很满意”）；建议事先难以穷尽，用开放式：“你最希望菜单做出什么改变？”实际问卷常这样组合使用：封闭式回答“有多少”，开放式帮助解释“为什么”和“还有什么”。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

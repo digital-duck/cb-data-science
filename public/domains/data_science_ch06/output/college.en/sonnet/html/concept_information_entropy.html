@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="information-entropy">Information Entropy</h2>
-<p><strong>Definition.</strong> Let $X$ be a discrete random variable taking values in a finite alphabet $\mathcal{X} = \{x_1, x_2, \ldots, x_n\}$ with probability mass function $p(x_i) = P(X = x_i)$. The <em>Shannon entropy</em> of $X$ is</p>
-$$H(X) = -\sum_{i=1}^{n} p(x_i)\log_2 p(x_i),$$
-<p>where the convention $0 \log_2 0 = 0$ handles zero-probability outcomes. The unit is the <em>bit</em>. Entropy measures the average uncertainty inherent in $X$: how many binary questions, on average, are needed to determine an outcome drawn from this distribution.</p>
-<p><strong>Worked Example.</strong> Consider a fair coin: $p(\text{H}) = p(\text{T}) = \tfrac{1}{2}$. Then</p>
-$$H(X) = -\tfrac{1}{2}\log_2\tfrac{1}{2} - \tfrac{1}{2}\log_2\tfrac{1}{2} = -2 \cdot \tfrac{1}{2}\cdot(-1) = 1 \text{ bit}.$$
-<p>Now consider a biased coin with $p(\text{H}) = \tfrac{3}{4}$, $p(\text{T}) = \tfrac{1}{4}$:</p>
-$$H(X) = -\tfrac{3}{4}\log_2\tfrac{3}{4} - \tfrac{1}{4}\log_2\tfrac{1}{4} \approx 0.311 + 0.500 = 0.811 \text{ bits}.$$
-<p>The biased coin carries less uncertainty: knowing it is likely to land heads makes the outcome easier to anticipate.</p>
-<p><strong>Key Theorem (Maximum Entropy).</strong> Among all probability distributions over an alphabet of size $n$, the uniform distribution $p(x_i) = 1/n$ uniquely maximises entropy, achieving</p>
-$$H_{\max} = \log_2 n \text{ bits}.$$
-<p><em>Proof sketch.</em> By the concavity of $-p\log p$ and Jensen's inequality, $H(X) \leq \log_2 n$, with equality if and only if all $p(x_i)$ are equal. $\square$</p>
-<p>Entropy is also bounded below by $0$ bits, achieved when one outcome has probability $1$ — a deterministic variable contains no information.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import Rational, log, N
-
-probs = [Rational(1, 4), Rational(3, 4)]          # biased coin
-H = -sum(p * log(p, 2) for p in probs if p &gt; 0)
-print("Entropy (exact):", H)
-print("Entropy (decimal):", N(H, 6), "bits")</code></pre>
-<p>Running this cell returns $H = \tfrac{3}{4}\log_2\tfrac{4}{3} + \tfrac{1}{4}\log_2 4$ in symbolic form, confirming the numerical result of approximately $0.811$ bits. Modify <code>probs</code> to explore how concentration of probability mass reduces entropy toward zero.</p>
+<p><strong>Definition.</strong> An outcome with probability $p$ carries <strong>information</strong> (surprise) $I = -\log_2 p$, measured in bits. For a discrete random variable $X$ with probabilities $p_1,\dots,p_n$, the <strong>entropy</strong> is the expected surprise:</p>
+$$H(X) = -\sum_{i=1}^{n} p_i \log_2 p_i \qquad (0\log_2 0 = 0)$$
+<p><strong>Theorem.</strong> $0 \le H(X) \le \log_2 n$, with $H = 0$ when one outcome is certain and $H = \log_2 n$ exactly when all outcomes are equally likely.</p>
+<p><em>Proof.</em> Each term $-p_i\log_2 p_i$ is nonnegative and vanishes only if $p_i$ is $0$ or $1$. For the upper bound, sum over the outcomes with $p_i>0$ and use $\ln t \le t-1$:</p>
+$$H - \log_2 n = \sum_i p_i \log_2\frac{1}{np_i} \le \frac{1}{\ln 2}\sum_i p_i\left(\frac{1}{np_i}-1\right) \le 0$$
+<p>Equality requires every $p_i = 1/n$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> A source emits A, B, C, D with probabilities $\tfrac12, \tfrac14, \tfrac18, \tfrac18$. The surprises are $1, 2, 3, 3$ bits, so</p>
+$$H = \tfrac12(1)+\tfrac14(2)+\tfrac18(3)+\tfrac18(3) = 1.75 \text{ bits}$$
+<p>A fixed-length code needs 2 bits per symbol. The code A = 0, B = 10, C = 110, D = 111 averages 1.75 bits. No uniquely decodable code can average less than $H$ (Shannon's source coding theorem), so this code is optimal.</p>
+<p><strong>Problem-solving application.</strong> Among 12 coins, exactly one is counterfeit, either heavier or lighter. Can three weighings on a balance scale identify the coin <em>and</em> its type?</p>
+<li><strong>Measure the uncertainty.</strong> There are $12 \times 2 = 24$ equally likely cases, so $H = \log_2 24 \approx 4.58$ bits.</li>
+<li><strong>Bound each measurement.</strong> A weighing has three results (left, right, balance), so it yields at most $\log_2 3 \approx 1.58$ bits. Three yield at most $4.75$ bits, so a solution is <em>not ruled out</em>.</li>
+<li><strong>Choose the first move.</strong> Weighing 6 against 6 never balances. Its two equally likely results give only 1 bit, leaving $3.58$ bits, more than the $3.17$ that two weighings can supply. It must fail.</li>
+<li><strong>Maximize entropy.</strong> Weighing 4 against 4 makes each result occur with probability $\tfrac13$, gaining the full $1.58$ bits and leaving 8 cases. Since $8 \le 3^2 = 9$, you can still succeed.</li>
+<p><strong>Your turn:</strong> after a balanced first weighing, four suspect coins remain. Find a second weighing that leaves at most 3 cases after every result.</p>
+<p>The general strategy applies to debugging, experiment design, and decision trees: choose the test whose outcome has the highest entropy, provided the outcome tells you about what you want to know.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,28 +43,25 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="audience">Audience</h2>
-<p><strong>Definition.</strong> Let $\mathcal{M}$ be a message space and $\mathcal{K}$ a knowledge space whose elements represent prior beliefs, vocabulary, and cognitive schemata. An <em>audience</em> $\mathcal{A}$ is a non-empty set of agents $\{r_1, r_2, \ldots, r_n\}$, each equipped with a knowledge profile $\kappa_i \in \mathcal{K}$. A <em>target audience</em> $\mathcal{A}^<em> \subseteq \mathcal{A}$ is the subset for whom a message $m \in \mathcal{M}$ is designed to be both received and decoded with minimal information loss. Formally, the </em>audience fit* of message $m$ with respect to agent $r_i$ is the functional</p>
-$$\phi(m, r_i) = 1 - \frac{H(m \mid \kappa_i)}{H(m)},$$
-<p>where $H(\cdot)$ denotes Shannon entropy and $H(m \mid \kappa_i)$ is the conditional entropy of the message given the agent's prior knowledge. A value $\phi = 1$ indicates perfect comprehension; $\phi = 0$ indicates total opacity.</p>
-<p><strong>Worked Example.</strong> Suppose a calculus instructor encodes a lecture $m$ that assumes knowledge of limits and derivatives. Consider two agents: $r_1$ (a first-year student who has completed pre-calculus, $\kappa_1$) and $r_2$ (a trained analyst, $\kappa_2$). Estimating entropy reductions, suppose $H(m) = 8$ bits, $H(m \mid \kappa_1) = 3$ bits, and $H(m \mid \kappa_2) = 0.5$ bits. Then</p>
-$$\phi(m, r_1) = 1 - \tfrac{3}{8} = 0.625, \qquad \phi(m, r_2) = 1 - \tfrac{0.5}{8} = 0.9375.$$
-<p>The lecture is well-matched to $r_2$ but delivers only 62.5% comprehension efficiency to $r_1$. A responsible author adjusts $m$ to raise $\phi(m, r_1)$ toward 1 without sacrificing precision for $r_2$.</p>
-<p><strong>Key Theorem (Audience–Message Alignment).</strong> For a fixed message $m$, the expected comprehension over a target audience $\mathcal{A}^<em>$ is maximised when the message encoding minimises $\mathbb{E}_{r \in \mathcal{A}^</em>}[H(m \mid \kappa_r)]$, equivalently when $m$ is constructed in the shared knowledge subspace $\bigcap_{r \in \mathcal{A}^*} \operatorname{supp}(\kappa_r)$.</p>
-<p><em>Proof sketch.</em> Since $H(m \mid \kappa_r) \geq 0$ for all $r$, minimising the expectation requires maximising overlap between the informational structure of $m$ and the common prior support. Any symbol in $m$ outside the intersection increases conditional entropy additively, reducing expected $\phi$. $\square$</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import symbols, log, simplify, Rational
-
-H_m = 8          # total entropy of message (bits)
-kappa_r1 = 3     # conditional entropy for student
-kappa_r2 = Rational(1, 2)  # conditional entropy for analyst
-
-phi = lambda H_cond: 1 - H_cond / H_m
-
-print("phi(m, r1) =", phi(kappa_r1))   # 5/8
-print("phi(m, r2) =", phi(kappa_r2))   # 15/16</code></pre>
-<p>Running this cell confirms $\phi(m, r_1) = \tfrac{5}{8}$ and $\phi(m, r_2) = \tfrac{15}{16}$, making the alignment gap concrete and computable.</p>
+<p>The <strong>audience</strong> of a technical report is the person or group who will read it and use it to understand, decide, or act. Because readers differ in what they know and what they must do, identifying them determines what you include, what you explain, and what comes first. Four categories are especially useful:</p>
+<p>| Audience | Main question | What they need | |---|---|---| | <strong>Experts</strong> | "Is this valid?" | Methods, data, assumptions, limitations | | <strong>Technicians</strong> | "How do I build, run, or fix it?" | Procedures, specifications, tolerances, safety warnings | | <strong>Executives</strong> | "What should we decide?" | Recommendation, cost, risk, timeline | | <strong>Nonspecialists</strong> | "What does this mean for me?" | Plain language, defined terms, familiar comparisons |</p>
+<p>These categories describe a reader's role <em>for this report</em>, not their intelligence or job title. A chemist reading about network security is a nonspecialist.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Your team finds that a pump on a water-treatment line vibrates excessively because a bearing is wearing out. The same finding can be written four ways:</p>
+<li><strong>Expert:</strong> "The vibration spectrum shows peaks at the bearing's outer-race defect frequency and its harmonics, consistent with localized surface damage."</li>
+<li><strong>Technician:</strong> "Lock out and tag out Pump 2. Replace the drive-end bearing, check shaft alignment, and record vibration levels after restart."</li>
+<li><strong>Executive:</strong> "Approve replacing the Pump 2 bearing during the next planned shutdown. Delay risks an unplanned outage."</li>
+<li><strong>Nonspecialist:</strong> "A part that helps the pump spin smoothly is wearing out. We plan to replace it before it fails."</li>
+<p>The facts agree, but the detail, vocabulary, and requested action change.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> You must send <em>one</em> report on the pump to a plant manager (who approves spending), a maintenance crew, and a reliability engineer. How should you organize it?</p>
+<li><strong>List each reader's task.</strong> The manager decides, the crew repairs, and the engineer verifies.</li>
+<li><strong>Identify the primary audience</strong>, the reader whose action the report's purpose depends on. Here it is the manager, since no repair happens without approval.</li>
+<li><strong>Layer the content.</strong> Open with a one-page executive summary giving the recommendation, cost, risk, and deadline. Follow with the findings in accessible language. Put the repair procedure and vibration data in separate, clearly labeled appendices.</li>
+<li><strong>Test each path.</strong> Can each reader find what they need without reading everything? If the manager must interpret a spectrum plot to learn what you recommend, revise.</li>
+<p><strong>Try it:</strong> Suppose the report will also be posted for nearby residents. Would you add a section or write a separate notice? Consider what residents need to know, and which internal details would only distract them.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

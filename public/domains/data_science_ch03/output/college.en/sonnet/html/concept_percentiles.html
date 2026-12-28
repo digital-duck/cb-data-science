@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,29 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="percentiles">Percentiles</h2>
-<p><strong>Definition.</strong> Let $X$ be a real-valued random variable with cumulative distribution function $F(x) = P(X \leq x)$. For $p \in (0, 1)$, the <strong>$p$-th quantile</strong> (or $100p$-th <strong>percentile</strong>) of $X$ is the value</p>
-$$Q(p) = \inf\{x \in \mathbb{R} : F(x) \geq p\}.$$
-<p>For a finite data set $\{x_1, x_2, \ldots, x_n\}$ arranged in non-decreasing order $x_{(1)} \leq x_{(2)} \leq \cdots \leq x_{(n)}$, the $100p$-th percentile is commonly estimated by the order statistic $x_{(\lceil np \rceil)}$, where $\lceil \cdot \rceil$ denotes the ceiling function. Percentiles partition the distribution into hundredths: the 50th percentile is the <strong>median</strong>, while the 25th and 75th percentiles are the first and third <strong>quartiles</strong>, $Q_1$ and $Q_3$, respectively. Their difference $\text{IQR} = Q_3 - Q_1$ is the <strong>interquartile range</strong>, a robust measure of spread.</p>
-<p><strong>Worked Example.</strong> Suppose a class of ten students earns the scores</p>
-$$55,\; 62,\; 67,\; 70,\; 74,\; 78,\; 81,\; 85,\; 91,\; 96.$$
-<p>Find the 80th percentile. Here $n = 10$ and $p = 0.80$, so the index is $\lceil 10 \times 0.80 \rceil = \lceil 8 \rceil = 8$. The 80th percentile is therefore $x_{(8)} = 85$, meaning approximately 80% of students scored at or below 85.</p>
-<p><strong>Theorem (Monotonicity and Equivariance).</strong> Let $Q_X(p)$ denote the $p$-th quantile of $X$. For any monotone increasing function $g$,</p>
-$$Q_{g(X)}(p) = g\!\left(Q_X(p)\right).$$
-<p><em>Proof sketch.</em> Since $g$ is increasing, $g(X) \leq g(x) \iff X \leq x$, so $F_{g(X)}(g(x)) = F_X(x)$. Taking the infimum over $\{t : F_{g(X)}(t) \geq p\}$ yields the result. $\square$</p>
-<p>This equivariance property is practically significant: percentiles of log-transformed income data, for instance, map back to income percentiles by exponentiation without recomputation.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import numpy as np
-from sympy import stats, Symbol, N
-
-# Empirical percentiles
-scores = [55, 62, 67, 70, 74, 78, 81, 85, 91, 96]
-p80 = np.percentile(scores, 80, method='higher')
-iqr = np.percentile(scores, 75) - np.percentile(scores, 25)
-print(f"80th percentile: {p80}")   # 85
-print(f"IQR: {iqr}")               # 19.25</code></pre>
-<p>Running this cell confirms $Q(0.80) = 85$ and reveals that the middle 50% of scores spans roughly 19 points, indicating moderate dispersion around the median.</p>
+<p><strong>Definition.</strong> The $p$-th percentile $P_p$ of a dataset is a value that divides the ordered data so that about $p\%$ of observations fall below it. More precisely, $P_p$ is a value such that at least $p\%$ of the data are $\le P_p$ and at least $(100-p)\%$ are $\ge P_p$. The median is $P_{50}$, and the quartiles are $P_{25}, P_{50}, P_{75}$.</p>
+<p>Finite datasets rarely split exactly into hundredths, so several conventions exist. This section uses the <strong>nearest-rank method</strong> for finding a percentile. Sort the $n$ values as $x_{(1)} \le \dots \le x_{(n)}$, then take</p>
+$$P_p = x_{(k)}, \qquad k = \left\lceil \frac{p}{100}\,n \right\rceil, \quad 0 < p \le 100.$$
+<p>The reverse question, the <strong>percentile rank</strong> of a value $x$, is answered by</p>
+$$\text{PR}(x) = \frac{\#\{\text{values} < x\}}{n}\times 100.$$
+<p>Software often interpolates between neighboring values instead, so its answers can differ slightly, especially for small $n$.</p>
+<p><strong>Worked example.</strong> Twelve exam scores, already sorted:</p>
+$$52,\ 58,\ 61,\ 67,\ 70,\ 73,\ 75,\ 78,\ 82,\ 85,\ 91,\ 96$$
+<p>To find $P_{80}$, compute $k = \lceil 0.80 \times 12 \rceil = \lceil 9.6 \rceil = 10$. The 10th value is $85$, so $P_{80} = 85$.</p>
+<p>To find the percentile rank of $78$, count the seven scores below it: $\text{PR}(78) = \frac{7}{12}\times 100 \approx 58.3$. A score of 78 beats about 58% of the class. It does <em>not</em> mean the student answered 58% of the questions correctly.</p>
+<p><strong>Problem-solving application.</strong> A web service promises that its 90th-percentile response time is at most 200 ms. A sample of 20 requests, sorted (in ms), is:</p>
+$$\begin{aligned}&85, 90, 92, 95, 98, 101, 104, 108, 110, 115,\\&118, 122, 127, 133, 140, 151, 165, 190, 240, 900\end{aligned}$$
+<p><em>Does the sample meet the target?</em> Here $k = \lceil 0.90 \times 20 \rceil = 18$, so $P_{90} = x_{(18)} = 190$ ms. The target is met.</p>
+<p><em>Why not use the mean?</em> The sum is $3284$, so the mean is $164.2$ ms. The single 900 ms request inflates it heavily: without that request, the mean is about $125.5$ ms. Percentiles depend on rank order, so making the 900 even larger would leave $P_{90}$ unchanged.</p>
+<p><em>What could this hide?</em> $P_{95} = x_{(19)} = 240$ ms, which exceeds 200 ms. One percentile describes one cutoff, not the whole tail. When rare delays matter, report several, such as $P_{50}$, $P_{95}$, and $P_{99}$.</p>
+<p><strong>Try it.</strong> How many of the 20 times could rise above 200 ms before $P_{90}$ fails the target? Since $x_{(18)}$ must stay at or below 200, at most <strong>two</strong> may exceed it.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

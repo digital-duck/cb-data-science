@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anonymization | Data Science Ch08</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="anonymization">Anonymization</h2>
+<p><strong>Anonymization</strong> transforms a dataset so that its records can no longer reasonably be linked to specific people, while remaining useful for analysis. Deleting names and ID numbers is not enough. <strong>Quasi-identifiers</strong>, such as ZIP code, age, and sex, can be matched against public records to re-identify someone (a <em>linkage attack</em>).</p>
+<p>One formal safeguard is <strong>$k$-anonymity</strong>. Group records that have identical quasi-identifier values into <em>equivalence classes</em> $E_1, \dots, E_m$. The released table is $k$-anonymous if</p>
+$$\min_i |E_i| \ge k.$$
+<p>Each person is then indistinguishable from at least $k-1$ others on those attributes. If an attacker knows only that the target is in class $E_i$, and treats its records as equally likely, the chance of picking the right record is $1/|E_i| \le 1/k$.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A clinic removes names from this table:</p>
+<p>| ZIP | Age | Diagnosis | |---|---|---| | 02137 | 21 | Flu | | 02138 | 24 | Asthma | | 02139 | 27 | Diabetes | | 02141 | 33 | Cancer | | 02142 | 36 | Cancer | | 02145 | 38 | Cancer |</p>
+<p>Every (ZIP, Age) pair is unique, so $k = 1$. Now <strong>generalize</strong> the quasi-identifiers:</p>
+<p>| ZIP | Age | Diagnosis | |---|---|---| | 0213* | 20–29 | Flu, Asthma, Diabetes | | 0214* | 30–39 | Cancer, Cancer, Cancer |</p>
+<p>(Each row summarizes three records.) Both classes have size 3, so the table is 3-anonymous.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Your neighbor, age 36 in ZIP 02142, is in this dataset. What can you learn?</p>
+<p>You cannot tell which record is theirs, but all three records in their class say <em>Cancer</em>, so you learn the diagnosis with certainty. This is a <strong>homogeneity attack</strong>.</p>
+<p>A stronger requirement, <strong>$\ell$-diversity</strong> (in its simplest form), demands at least $\ell$ distinct sensitive values in every class. Here the second class gives $\ell = 1$.</p>
+<p><strong>Fix:</strong> Merge the classes into ZIP 021\<em>\</em>, age 20–39. Now $k = 6$ and $\ell = 4$. Your confidence that the neighbor has cancer falls from $100\%$ to $3/6 = 50\%$.</p>
+<p>The cost is <strong>information loss</strong>: analysts can no longer compare people in their twenties with those in their thirties. When solving anonymization problems:</p>
+<li>Identify the quasi-identifiers.</li>
+<li>Compute $k$ from the smallest class.</li>
+<li>Check sensitive-value diversity in each class.</li>
+<li>Generalize or suppress only as much as your privacy target requires.</li>
+<p>Neither measure guarantees anonymity against every attacker, especially one with extra background knowledge. <strong>Differential privacy</strong> offers a stronger guarantee by adding calibrated randomness so that any one person's data has only a limited effect on the output.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch8: Ethics Throughout the Data Science Cycle (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

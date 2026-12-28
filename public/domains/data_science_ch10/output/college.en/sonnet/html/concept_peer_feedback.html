@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peer Feedback | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="peer-feedback">Peer Feedback</h2>
+<p><strong>Peer feedback</strong> is structured, constructive critique from colleagues who examine a data science report before it is finalized. Its purpose is to find weaknesses, biases, and possible improvements that the author, being close to the work, may miss. Useful feedback is <em>specific</em> (it points to a particular claim, line of code, or figure), <em>evidence-based</em> (it explains why something is a problem), and <em>actionable</em> (it suggests a test or fix). "The analysis seems weak" meets none of these standards.</p>
+<p>A reviewer can work through four questions:</p>
+<li><strong>Data:</strong> Who or what is missing from the sample?</li>
+<li><strong>Method:</strong> Does the technique suit the question, and could information have leaked from test data into training?</li>
+<li><strong>Claims:</strong> Do the results support the wording of the conclusions?</li>
+<li><strong>Reproducibility:</strong> Could someone else rerun the analysis and get the same results?</li>
+<h3 id="worked-example">Worked Example</h3>
+<p>A student reports: "Our tutoring app raises exam scores. Users averaged 82, while non-users averaged 74."</p>
+<p>A weak review says, "Nice result, but check for bias." A strong review says:</p>
+<p>> <strong>Claim:</strong> "Raises" implies causation, but students chose whether to use the app. > <strong>Risk:</strong> Motivated students may be more likely both to use it and to score well. > <strong>Test:</strong> Compare users and non-users with similar prior GPA. > <strong>Revision:</strong> Unless students can be randomly assigned, write "app use is associated with higher scores."</p>
+<p>Suppose the author runs that test:</p>
+<p>| Prior GPA | Users | Non-users | Gap | |---|---|---|---| | High | 86 | 84 | 2 | | Low | 66 | 64 | 2 |</p>
+<p>The overall gap was 8 points, but within each group it is only 2. This pattern arises because 80% of users had a high GPA, compared with only 50% of non-users. The feedback has turned an overstated conclusion into a defensible one. Even the remaining 2-point gap could reflect other differences, such as motivation.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A classmate's model predicts which patients will miss appointments and reports 95% accuracy. Only 5% of patients actually miss them. Write your feedback.</p>
+<p><strong>Solution:</strong> A model that predicts "everyone attends" also achieves 95% accuracy while identifying no missed appointments. Ask the author to report <em>recall</em> (the share of actual no-shows detected) and <em>precision</em> (the share of predicted no-shows that are correct), and to compare both with this baseline. Also ask whether error rates differ across patient groups, since a model might disproportionately flag people with limited access to transportation.</p>
+<p>When you receive feedback, respond to every point: make the change, run the suggested test, or explain with evidence why you disagree. Recording these responses shows readers which challenges the report has faced, which strengthens its credibility.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

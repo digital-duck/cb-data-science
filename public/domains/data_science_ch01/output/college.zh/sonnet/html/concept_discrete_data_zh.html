@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discrete Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="discrete-data">Discrete Data</h2>
+<p><strong>离散数据</strong>（discrete data）是指只能取某个<strong>有限或可数无限</strong>集合中数值的数据，取值可以逐个列举。例如，每小时到店人数可取 $0,1,2,\dots$，是可数无限的。</p>
+<p>实际测量中常见的情形是：数值按固定精度 $\Delta>0$ 记录，且限定在区间 $[a,b]$ 内（设 $b-a$ 是 $\Delta$ 的整数倍）。此时取值集合为</p>
+$$S=\{a+k\Delta \mid k=0,1,\dots,N-1\},\qquad N=\frac{b-a}{\Delta}+1$$
+<p>这是一个<strong>有限集</strong>。注意"有限"依赖于两个条件：固定精度<strong>和</strong>有界范围，缺少范围限制时，集合仍是无限的。</p>
+<p>若用四舍五入把真实值 $x\in[a,b]$ 记为最近的 $\hat{x}\in S$，则误差满足 $|x-\hat{x}|\le \Delta/2$。理由是 $x$ 必落在某两个相邻格点之间，两点相距 $\Delta$，所以到较近一点的距离不超过一半。</p>
+<h3 id="例题">例题</h3>
+<p>温度计量程为 $-40.0$ 至 $50.0\,^\circ\text{C}$，精度 $0.1\,^\circ\text{C}$。存储一个读数至少需要多少比特？</p>
+<p><strong>解：</strong> 可能取值的个数为</p>
+$$N=\frac{50.0-(-40.0)}{0.1}+1=901$$
+<p>$n$ 个比特能区分 $2^n$ 种状态，因此需要 $2^n\ge 901$，即</p>
+$$n=\lceil \log_2 901\rceil=10$$
+<p>注意公式中的"$+1$"：两个端点都要计入。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 真实温度 $X$ 在 $[20,21]$ 上均匀分布，读数 $\hat{X}$ 四舍五入到 $0.1$。求 $P(\hat{X}=20.0)$ 和 $P(\hat{X}=20.5)$。</p>
+<p><strong>分析：</strong> 连续量离散化后，每个离散值的概率等于所有会舍入到它的真实值所占的概率。</p>
+<li>$\hat{X}=20.5$ 对应 $X\in[20.45,\,20.55)$，区间长 $0.1$，故概率为 $0.1$。</li>
+<li>$\hat{X}=20.0$ 对应 $X\in[20,\,20.05)$，区间只有一半落在范围内，故概率为 $0.05$。</li>
+<p><strong>检验：</strong> 共有 $11$ 个取值，其中 $9$ 个内部点和 $2$ 个端点：</p>
+$$9\times 0.1+2\times 0.05=1$$
+<p>可见，取值有限<strong>并不意味着</strong>各值等可能。</p>
+<p><strong>练习：</strong> 若把温度计的精度提高到 $0.01\,^\circ\text{C}$，量程不变，则 $N$ 和所需比特数各是多少？最大舍入误差如何变化？（答案：$N=9001$；$14$ 比特；由 $0.05\,^\circ\text{C}$ 降至 $0.005\,^\circ\text{C}$。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

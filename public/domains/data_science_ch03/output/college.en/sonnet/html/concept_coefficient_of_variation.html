@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coefficient Of Variation | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="coefficient-of-variation">Coefficient Of Variation</h2>
+<p>The <strong>coefficient of variation</strong> (CV) measures spread relative to the size of the mean. For a sample with mean $\bar{x}$ and standard deviation $s$,</p>
+$$CV = \frac{s}{\bar{x}} \times 100\%$$
+<p>For a population, use $\sigma/\mu$. Because $s$ and $\bar{x}$ share the same units, the units cancel, so you can compare variability across different scales or units.</p>
+<p><strong>Theorem (scale invariance).</strong> If every value is multiplied by a constant $c>0$, the CV is unchanged.</p>
+<p><em>Proof.</em> Let $y_i = cx_i$. Then $\bar{y} = c\bar{x}$ and</p>
+$$s_y = \sqrt{\frac{\sum (cx_i - c\bar{x})^2}{n-1}} = c\,s_x$$
+<p>Therefore $s_y/\bar{y} = s_x/\bar{x}$. $\blacksquare$</p>
+<p>Adding a constant, however, changes the mean but not $s$, so it <em>does</em> change the CV. The CV is therefore meaningful only for ratio-scale data (with a true zero) and a positive mean. It becomes unstable when the mean is near zero.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A bakery weighs five loaves and five rolls (in grams):</p>
+<li>Loaves: 496, 498, 500, 502, 504</li>
+<li>Rolls: 45, 47, 50, 53, 55</li>
+<p>Both samples have convenient means: $500$ g and $50$ g. The standard deviations are</p>
+$$s_{\text{loaf}} = \sqrt{\frac{40}{4}} \approx 3.16 \text{ g}, \qquad s_{\text{roll}} = \sqrt{\frac{68}{4}} \approx 4.12 \text{ g}$$
+<p>So $CV_{\text{loaf}} \approx 0.63\%$ and $CV_{\text{roll}} \approx 8.25\%$. The standard deviations look similar, but relative to their size, the rolls are about 13 times as variable.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem 1: Setting a tolerance.</strong> The bakery requires $CV \le 2\%$ for rolls averaging 50 g. What is the largest acceptable standard deviation?</p>
+<p>Solve for $s$:</p>
+$$s \le 0.02 \times 50 = 1 \text{ g}$$
+<p>The current value of 4.12 g must fall by about 76%.</p>
+<p><strong>Problem 2: Comparing risk.</strong> Fund A has a mean annual return of 8% with a standard deviation of 12%. Fund B has a mean of 5% with a standard deviation of 6%. Which has less risk per unit of return?</p>
+$$CV_A = \frac{12}{8} = 150\%, \qquad CV_B = \frac{6}{5} = 120\%$$
+<p>Fund B does, even though Fund A earns more on average. The CV informs the trade-off but does not decide how much risk an investor should accept.</p>
+<p><strong>Check yourself:</strong> Should you use CV to compare temperature variability in two cities measured in °C? No. Celsius has an arbitrary zero, so converting to °F would change the CV and possibly the comparison. Compare standard deviations instead.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

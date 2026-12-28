@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,31 +43,24 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="large-language-model">Large Language Model</h2>
-<p><strong>Definition.</strong> A <em>large language model</em> (LLM) is a parametric probability distribution $p_\theta$ over sequences of tokens drawn from a finite vocabulary $\mathcal{V}$. Given a context sequence $x_{1:t} = (x_1, x_2, \ldots, x_t)$ with each $x_i \in \mathcal{V}$, the model factorizes the joint distribution autoregressively:</p>
-$$p_\theta(x_{1:T}) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{1:t-1}).$$
-<p>Each conditional factor is computed by a deep neural network — in contemporary practice, the Transformer architecture — whose $|\theta|$ parameters number in the billions. Training minimizes the negative log-likelihood (equivalently, cross-entropy loss) over a corpus $\mathcal{D}$:</p>
-$$\mathcal{L}(\theta) = -\frac{1}{|\mathcal{D}|} \sum_{(x_{1:T}) \in \mathcal{D}} \sum_{t=1}^{T} \log p_\theta(x_t \mid x_{1:t-1}).$$
-<p>The term <em>large</em> is deliberately relative: it marks the empirical threshold above which models exhibit qualitative emergent capabilities absent in smaller counterparts.</p>
-<p><strong>Worked Example.</strong> Suppose $\mathcal{V} = \{\texttt{cat}, \texttt{sat}, \texttt{on}, \texttt{mat}\}$ and the context is $x_{1:2} = (\texttt{cat}, \texttt{sat})$. An LLM assigns a probability vector over $\mathcal{V}$ for position $t = 3$:</p>
-$$p_\theta(\cdot \mid \texttt{cat}, \texttt{sat}) = [0.02,\ 0.03,\ 0.90,\ 0.05].$$
-<p>Generation by <em>greedy decoding</em> selects $x_3 = \arg\max p_\theta(\cdot \mid x_{1:2}) = \texttt{on}$. Sampling instead draws $x_3 \sim p_\theta(\cdot \mid x_{1:2})$, introducing stochasticity controlled by a temperature parameter $\tau$ that rescales logits as $z_i \leftarrow z_i / \tau$ before the softmax.</p>
-<p><strong>Key Theorem (Universal Approximation for Sequences).</strong> For any distribution $q$ over $\mathcal{V}^*$ with finite entropy and any $\varepsilon > 0$, there exists a Transformer $p_\theta$ with sufficiently many layers and heads such that $D_{\mathrm{KL}}(q \,\|\, p_\theta) < \varepsilon$. This result underpins the empirical scaling laws observed by Kaplan et al. (2020), where test loss decreases as a power law in $|\theta|$, dataset size, and compute.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-# Softmax at temperature tau
-tau = sp.Symbol('tau', positive=True)
-z = sp.Matrix([2, 1, 4, 1])          # raw logits
-z_scaled = z / tau
-exp_z = z_scaled.applyfunc(sp.exp)
-probs = exp_z / exp_z.dot(sp.ones(4, 1))
-
-# Evaluate at tau=1
-p_numeric = probs.subs(tau, 1).applyfunc(sp.N)
-print("Softmax probabilities:", p_numeric.T)</code></pre>
-<p>Running this cell at $\tau = 1$ recovers the normalized probability vector; reducing $\tau \to 0$ sharpens the distribution toward a one-hot argmax, while $\tau \to \infty$ flattens it toward uniform — illustrating the temperature–diversity trade-off central to LLM decoding strategies.</p>
+<p>A <strong>large language model (LLM)</strong> is a neural network with billions of adjustable parameters, trained on massive text collections to estimate the probability of the next <em>token</em> (a word or word fragment) given the preceding ones. By the chain rule of probability, this assigns a probability to an entire sequence:</p>
+$$P(x_1,\dots,x_T)=\prod_{t=1}^{T}P(x_t \mid x_1,\dots,x_{t-1})$$
+<p>At each step, the network (usually a <em>transformer</em>, which uses <strong>attention</strong> to weigh earlier tokens by relevance) outputs a score $z_i$ for every token $i$ in its vocabulary. The <strong>softmax</strong> function converts scores into probabilities:</p>
+$$p_i=\frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}$$
+<p>The <em>temperature</em> $\tau>0$ controls randomness: low values favor the top token, while high values flatten the distribution. Training adjusts the parameters to minimize <strong>cross-entropy loss</strong>, the average of $-\ln P(\text{correct next token})$. Chat assistants such as ChatGPT receive further training to follow instructions and respond helpfully.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A model reads "The cat sat on the" and, in a toy three-word vocabulary, scores <em>mat</em> = 2, <em>sofa</em> = 1, <em>moon</em> = 0. With $\tau=1$:</p>
+$$e^2\approx7.39,\quad e^1\approx2.72,\quad e^0=1,\quad \text{sum}\approx11.11$$
+<p>So $P(\textit{mat})\approx0.665$, $P(\textit{sofa})\approx0.245$, and $P(\textit{moon})\approx0.090$. If the training text actually says <em>mat</em>, the loss is $-\ln 0.665\approx0.41$. Had it said <em>moon</em>, the loss would be $-\ln 0.090\approx2.41$, producing a much stronger correction.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Your app needs consistent answers. Using the scores above, how does $\tau=0.5$ change the chance of choosing <em>mat</em>?</p>
+<p><strong>Solution:</strong> Dividing by $0.5$ doubles the scores to $4, 2, 0$:</p>
+$$P(\textit{mat})=\frac{e^4}{e^4+e^2+1}\approx\frac{54.60}{62.99}\approx0.867$$
+<p>Lowering the temperature raises the probability from 66.5% to 86.7%, so outputs vary less.</p>
+<p><strong>Caution:</strong> Consistency is not accuracy. If a model's highest-scoring answer is false, lowering $\tau$ makes it repeat that falsehood more reliably. Fluent but unsupported output is called <em>hallucination</em>. For factual tasks, supply trusted source text in the prompt and verify the response against it.</p>
+<p><strong>Try it:</strong> At $\tau=2$, compute $P(\textit{mat})$. You should get about $0.51$. Then explain why this setting might suit brainstorming better than arithmetic.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

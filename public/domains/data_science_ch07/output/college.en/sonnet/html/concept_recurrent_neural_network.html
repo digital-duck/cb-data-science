@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurrent Neural Network | Data Science Ch07</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="recurrent-neural-network">Recurrent Neural Network</h2>
+<p>A <strong>recurrent neural network (RNN)</strong> processes a sequence one element at a time, carrying a <strong>hidden state</strong> that summarizes earlier inputs. For inputs $x_1,\dots,x_T$ and initial state $h_0$:</p>
+$$h_t = \phi(W_{hh}h_{t-1} + W_{xh}x_t + b_h), \qquad y_t = W_{hy}h_t + b_y$$
+<p>Here $\phi$ is a nonlinearity, often $\tanh$. The same weights are reused at every step, so one fixed set of parameters handles any sequence length.</p>
+<pre class="mermaid">flowchart LR
+    h0["h0"] --> h1["h1"]
+    x1["x1"] --> h1
+    h1 --> h2["h2"]
+    x2["x2"] --> h2
+    h2 --> h3["h3"]
+    x3["x3"] --> h3
+    h3 --> y3["y3"]</pre>
+<p><em>An RNN unrolled over three time steps: the feedback loop becomes a chain that shares weights.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Take a scalar RNN with $h_t=\tanh(0.5h_{t-1}+x_t)$, $h_0=0$, and inputs $(1, 0, 0)$.</p>
+<li>$h_1=\tanh(1)\approx 0.762$</li>
+<li>$h_2=\tanh(0.381)\approx 0.363$</li>
+<li>$h_3=\tanh(0.182)\approx 0.180$</li>
+<p>The first input is still "remembered" at step 3, but its trace is fading. Order matters: inputs $(0,0,1)$ would give $h_3\approx 0.762$.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> How strongly can $x_1$ influence $h_T$ when $T$ is large?</p>
+<p>Training uses <strong>backpropagation through time</strong>, applying the chain rule along the unrolled network. For a scalar RNN with recurrent weight $w$ and $\phi=\tanh$:</p>
+$$\frac{\partial h_T}{\partial h_1}=\prod_{t=2}^{T} w\,(1-h_t^2)$$
+<p>Since $0 < 1-h_t^2 \le 1$,</p>
+$$\left|\frac{\partial h_T}{\partial h_1}\right| \le |w|^{T-1}.$$
+<p>If $|w|<1$, the gradient <strong>vanishes</strong> exponentially. With $w=0.5$ and $T=21$, the bound is $0.5^{20}\approx 9.5\times10^{-7}$, so learning from the first input is extremely slow.</p>
+<p>If $|w|>1$, the bound permits <strong>exploding</strong> gradients but does not guarantee them, because saturated units make $1-h_t^2$ small.</p>
+<p><strong>Choosing a fix:</strong></p>
+<li>For exploding gradients, <em>clip</em> the gradient norm to a maximum value.</li>
+<li>For long-range dependencies, use a gated architecture such as an <strong>LSTM</strong> or <strong>GRU</strong>, whose gates learn what to keep or discard. This mitigates vanishing gradients but does not eliminate them.</li>
+<p><strong>Cost check:</strong> With hidden size $n$ and input size $d$, each step costs $O(n^2+nd)$, so a sequence costs $O(T(n^2+nd))$. Because $h_t$ depends on $h_{t-1}$, the time steps cannot be computed in parallel.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

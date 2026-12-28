@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,33 +43,31 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="sigmoid-function">Sigmoid Function</h2>
-<p><strong>Definition.</strong> The <em>sigmoid function</em> (also called the <em>logistic function</em>) is the map $\sigma : \mathbb{R} \to (0, 1)$ defined by</p>
-$$\sigma(x) = \frac{1}{1 + e^{-x}}.$$
-<p>It belongs to the broader family of <em>sigmoidal</em> (S-shaped) curves, but in the context of machine learning and mathematical biology, "the sigmoid" refers specifically to this logistic form. Key structural properties follow immediately from the definition: $\sigma(0) = \tfrac{1}{2}$, $\lim_{x \to +\infty} \sigma(x) = 1$, and $\lim_{x \to -\infty} \sigma(x) = 0$. The function is strictly increasing, smooth ($C^\infty$), and bounded, making it a natural tool for compressing real-valued inputs into probability-like outputs.</p>
-<p><strong>Worked Example.</strong> Suppose a binary classifier assigns a raw score $z = 2.5$ to an input. To interpret this score as a probability, apply $\sigma$:</p>
-$$\sigma(2.5) = \frac{1}{1 + e^{-2.5}} = \frac{1}{1 + 0.0821} \approx 0.924.$$
-<p>The classifier therefore estimates an $92.4\%$ probability that the input belongs to the positive class. Conversely, for $z = -1.0$:</p>
-$$\sigma(-1.0) = \frac{1}{1 + e^{1}} \approx \frac{1}{3.718} \approx 0.269.$$
-<p>Observe the symmetry $\sigma(-x) = 1 - \sigma(x)$, which reflects the graph's rotational symmetry about $(0, \tfrac{1}{2})$.</p>
-<p><strong>Key Theorem (Self-derivative property).</strong> The sigmoid satisfies</p>
-$$\sigma'(x) = \sigma(x)\bigl(1 - \sigma(x)\bigr).$$
-<p><em>Proof sketch.</em> Write $\sigma(x) = (1 + e^{-x})^{-1}$ and differentiate via the chain rule:</p>
-$$\sigma'(x) = \frac{e^{-x}}{(1+e^{-x})^2} = \frac{1}{1+e^{-x}} \cdot \frac{e^{-x}}{1+e^{-x}} = \sigma(x)\bigl(1-\sigma(x)\bigr). \qquad \square$$
-<p>This identity is essential in backpropagation: the gradient through a sigmoid neuron requires no transcendental evaluation beyond the forward-pass output already stored in memory.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-x = sp.Symbol('x', real=True)
-sigma = 1 / (1 + sp.exp(-x))
-
-deriv = sp.diff(sigma, x)
-simplified = sp.simplify(deriv - sigma * (1 - sigma))
-print("Derivative equals σ(1−σ):", simplified == 0)  # True
-
-sp.plot(sigma, (x, -6, 6), title='Sigmoid Function', ylabel='σ(x)')</code></pre>
-<p>Running this cell confirms the self-derivative identity symbolically and renders the characteristic S-curve, saturating toward $0$ and $1$ in the tails.</p>
+<p><strong>Definition.</strong> The <strong>sigmoid</strong> (or <strong>logistic</strong>) <strong>function</strong> $\sigma:\mathbb{R}\to(0,1)$ is</p>
+$$\sigma(x)=\frac{1}{1+e^{-x}}=\frac{e^{x}}{e^{x}+1}.$$
+<p>Its S-shaped graph has horizontal asymptotes $y=0$ (as $x\to-\infty$) and $y=1$ (as $x\to\infty$), and it passes through $(0,\tfrac12)$. Because its outputs lie strictly between 0 and 1, they can be read as probabilities. Three properties do most of the work in problems:</p>
+<li><strong>Symmetry:</strong> $\sigma(-x)=1-\sigma(x)$.</li>
+<li><strong>Derivative:</strong> $\sigma'(x)=\sigma(x)\,\bigl(1-\sigma(x)\bigr)$.</li>
+<li><strong>Inverse (log-odds):</strong> if $p=\sigma(x)$, then $x=\ln\dfrac{p}{1-p}$.</li>
+<p><strong>Why the derivative works.</strong> Write $\sigma(x)=(1+e^{-x})^{-1}$ and apply the chain rule:</p>
+$$\sigma'(x)=\frac{e^{-x}}{(1+e^{-x})^{2}}=\frac{1}{1+e^{-x}}\cdot\frac{e^{-x}}{1+e^{-x}}=\sigma(x)\bigl(1-\sigma(x)\bigr).$$
+<p>Since both factors are positive, $\sigma$ is always increasing. The slope is largest, $\tfrac14$, at $x=0$.</p>
+<p><strong>Worked example.</strong> A model predicts that a student passes an exam with probability $p=\sigma(z)$, where $z=0.8h-4$ and $h$ is hours studied.</p>
+<p><em>For $h=7$:</em> $z=1.6$, so</p>
+$$p=\frac{1}{1+e^{-1.6}}\approx\frac{1}{1+0.202}\approx 0.832.$$
+<p>The predicted chance of passing is about 83%.</p>
+<p><em>Rate of change at $h=7$:</em> by the chain rule,</p>
+$$\frac{dp}{dh}=0.8\,p(1-p)\approx 0.8(0.832)(0.168)\approx 0.112.$$
+<p>Near 7 hours, one more hour adds roughly 11 percentage points.</p>
+<p><strong>Problem-solving application.</strong> <em>How many hours are needed for a 95% chance of passing?</em></p>
+<p>Work backward with the inverse:</p>
+$$z=\ln\frac{0.95}{0.05}=\ln 19\approx 2.944.$$
+<p>Then solve $0.8h-4=2.944$, giving $h\approx 8.68$ hours.</p>
+<p>Compare this with the 50% point, where $z=0$ and $h=5$. Going from 50% to 95% takes about 3.7 extra hours. By symmetry, dropping from 50% to 5% takes the same 3.7 hours, so $h\approx 1.32$. Studying has its greatest marginal effect near the middle of the curve and diminishing effect near either extreme.</p>
+<p><strong>Strategy.</strong> For sigmoid problems, first identify the linear input $z$. To find a probability, apply $\sigma$; to find an input, apply log-odds; to find sensitivity, use $p(1-p)$ and multiply by $dz/dh$.</p>
+<p><strong>Try it.</strong> If $z$ increases by $\ln 3$, what happens to the odds $p/(1-p)$? Since the odds equal $e^{z}$, they triple, although the probability itself does not.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

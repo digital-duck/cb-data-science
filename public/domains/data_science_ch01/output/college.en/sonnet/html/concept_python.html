@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="python">Python</h2>
+<p><strong>Python</strong> is a general-purpose, open-source programming language known for readable syntax and extensive libraries. It is <em>dynamically typed</em>: values have types, but you do not declare the types of variables. Indentation defines the program's structure. For data analysis, you will often use libraries such as NumPy (numerical arrays) and pandas (tables).</p>
+<p>This section assumes you know variables, lists, loops, and <code>if</code> statements. It introduces one new tool, the <strong>dictionary</strong>, which stores values that you look up by a <em>key</em>, such as a name.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Suppose you have five quiz scores and want the mean, $\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i$, and the scores above it.</p>
+<pre><code>scores = [72, 88, 95, 64, 81]
+
+total = 0
+for s in scores:
+    total = total + s
+mean = total / len(scores)
+print(mean)       # 80.0
+
+for s in scores:
+    if s &gt; mean:
+        print(s)  # 88, 95, 81 (one per line)</code></pre>
+<p>The first loop builds the numerator of the mean, and <code>len</code> supplies $n$. The second loop needs the finished mean, so it must run afterward. Note that <code>/</code> returns a decimal (floating-point) result, so the output is <code>80.0</code>.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem:</strong> Given a store's orders, find the region with the highest <em>average</em> order value.</p>
+<p><strong>Plan:</strong> Averaging requires a total and a count for each region. Keep one dictionary for each, using region names as keys.</p>
+<pre><code>orders = [["East", 120], ["West", 200], ["East", 80],
+          ["West", 100], ["North", 90]]
+
+totals = {}
+counts = {}
+for order in orders:
+    region = order[0]
+    if region not in totals:
+        totals[region] = 0
+        counts[region] = 0
+    totals[region] = totals[region] + order[1]
+    counts[region] = counts[region] + 1
+
+best_average = 0  # order values are positive
+for region in totals:
+    average = totals[region] / counts[region]
+    if average &gt; best_average:
+        best = region
+        best_average = average
+
+print(best, best_average)  # West 150.0</code></pre>
+<p>The <code>not in</code> test sets up each region the first time it appears.</p>
+<p><strong>Efficiency:</strong> For $n$ orders and $k$ regions, dictionary lookups and updates take $O(1)$ time on average. The whole solution therefore runs in $O(n + k)$ expected time, which simplifies to $O(n)$ because $k \le n$. It uses $O(k)$ extra space. Searching the entire order list once per region would instead take $O(nk)$ time.</p>
+<p><strong>Your turn:</strong> Modify the program to report the region with the largest <em>total</em> sales. Then add an order that makes the highest-total region differ from the highest-average region. What does this tell you about choosing a metric before writing code?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

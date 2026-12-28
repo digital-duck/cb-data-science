@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Transformation | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="data-transformation">Data Transformation</h2>
+<p><strong>数据变换</strong>（data transformation）是指用同一个函数 $g$ 处理每个观测值，即 $y_i = g(x_i)$，使数据更适合后续分析，例如减弱偏态、稳定方差或把曲线关系化为直线。</p>
+<p>常用变换如下：</p>
+<p>| 变换 | 适用条件 | 典型用途 | |---|---|---| | $\ln x$ 或 $\log_{10} x$ | $x>0$ | 强右偏、乘法性增长 | | $\sqrt{x}$ | $x\ge 0$ | 计数数据、中度右偏 | | $x^2$ 或 $e^x$ | 视数据范围而定 | 左偏 |</p>
+<p><strong>为什么能稳定方差？</strong> 设 $X$ 的均值为 $\mu$，$g$ 可导且波动较小。由一阶泰勒展开 $g(X)\approx g(\mu)+g'(\mu)(X-\mu)$，得</p>
+$$\operatorname{Var}[g(X)]\approx [g'(\mu)]^2\operatorname{Var}(X)$$
+<p>若标准差与均值成正比（$\sigma=c\mu$），取 $g=\ln$，方差约为 $c^2$。若是泊松计数（$\operatorname{Var}(X)=\mu$），取 $g=\sqrt{x}$，当 $\mu$ 较大时方差约为 $\tfrac14$。两种情况下，方差都不再随均值明显变化。</p>
+<h3 id="例题">例题</h3>
+<p>数据为 $1, 10, 100$。原始均值为 $37$，中位数为 $10$，说明分布右偏。取常用对数后得到 $0, 1, 2$，均值与中位数都是 $1$，数据变得对称。</p>
+<p>把均值变换回原单位：$10^1=10$。注意它是<strong>几何平均数</strong> $\sqrt[3]{1\times10\times100}$，而不是原来的算术平均数 $37$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 细菌数量（千个）在 $t=0,1,2,3$ 小时依次为 $3,6,12,24$。请建立模型并预测 $t=5$ 时的数量。</p>
+<p><strong>第一步：识别结构。</strong> 相邻数值之比恒为 $2$，提示指数模型 $y=ae^{bt}$。</p>
+<p><strong>第二步：线性化。</strong> 两边取对数：</p>
+$$\ln y=\ln a+bt$$
+<p><strong>第三步：求参数。</strong> $\ln y\approx 1.099,\ 1.792,\ 2.485,\ 3.178$，相邻差恒为 $0.693\approx\ln 2$。因此 $b=\ln 2$，$a=3$。</p>
+<p><strong>第四步：还原并预测。</strong></p>
+$$y=3\cdot 2^t,\qquad y(5)=96$$
+<p>即约 $96{,}000$ 个。这是外推，前提是增长规律在 $t=5$ 前保持不变。</p>
+<p><strong>检查清单：</strong></p>
+<li>先作图，确认确实需要变换。</li>
+<li>检查定义域：含零的计数数据不能直接取对数。可考虑 $\ln(x+1)$，但要说明常数的选择会影响结果。</li>
+<li>变换后重新检查残差图。</li>
+<li>解释结论时注明尺度。对实际数据拟合 $\ln y$ 时，最小化的是对数尺度上的误差，直接取指数通常不能得到原尺度上的条件均值。</li>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

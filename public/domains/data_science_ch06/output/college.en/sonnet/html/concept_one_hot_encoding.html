@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Hot Encoding | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="one-hot-encoding">One Hot Encoding</h2>
+<p><strong>Definition.</strong> Let $C = \{c_1, c_2, \dots, c_K\}$ be a finite set of $K$ distinct categories. <strong>One-hot encoding</strong> is the map $e: C \to \{0,1\}^K$ that sends category $c_i$ to the standard basis vector $\mathbf{e}_i$, whose entries are</p>
+$$
+(\mathbf{e}_i)_j = \begin{cases} 1 & \text{if } j = i \\ 0 & \text{if } j \neq i \end{cases}
+$$
+<p>Why not simply label the categories $1, 2, \dots, K$? Integer labels impose an order and spacing that may not exist: coding red = 1, green = 2, blue = 3 implies that blue is farther from red than green is. One-hot vectors avoid this, because for any $i \neq j$,</p>
+$$
+\mathbf{e}_i \cdot \mathbf{e}_j = 0, \qquad \lVert \mathbf{e}_i - \mathbf{e}_j \rVert = \sqrt{2}.
+$$
+<p>All categories are mutually orthogonal and equally far apart.</p>
+<p><strong>Worked example.</strong> Encode the data (cat, dog, bird, dog). First fix a column order: (bird, cat, dog). Each observation becomes one row:</p>
+$$
+X = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+$$
+<p>Every row sums to 1, and the column sums $(1, 1, 2)$ count how often each category occurs.</p>
+<p><strong>Problem-solving application.</strong> A linear model predicts delivery time (minutes) from vehicle type (bike, car, van):</p>
+$$
+\hat{y} = w_1x_1 + w_2x_2 + w_3x_3, \qquad \mathbf{w} = (35, 22, 28).
+$$
+<p><em>Predict the time for a car.</em> The input is $\mathbf{x} = (0,1,0)$, so $\hat{y} = \mathbf{w} \cdot \mathbf{x} = 22$. The encoding acts as a selector, picking out that category's weight.</p>
+<p><em>What if you add an intercept $b$?</em> Since $x_1 + x_2 + x_3 = 1$ for every row, the intercept column equals the sum of the three indicator columns. This linear dependence, called the <strong>dummy variable trap</strong>, means the weights are not unique: $(b, \mathbf{w})$ and $(b + t,\; \mathbf{w} - t(1,1,1))$ give identical predictions for every $t$. The usual fix is to drop one column. With bike as the baseline, $b = 35$, $w_{\text{car}} = -13$, and $w_{\text{van}} = -7$. Each weight is now a difference from a bike.</p>
+<p><em>What about cost?</em> With $K = 50{,}000$ vocabulary words, each dense vector has 50,000 entries but only one nonzero. Storing just the index $i$ saves memory, and the product $W\mathbf{e}_i$ reduces to reading column $i$ of $W$. This is the idea behind <strong>embedding layers</strong> in neural networks.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

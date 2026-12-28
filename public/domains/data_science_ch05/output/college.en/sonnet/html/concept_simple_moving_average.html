@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Moving Average | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="simple-moving-average">Simple Moving Average</h2>
+<p>The <strong>simple moving average</strong> (SMA) with window length $k$ is the arithmetic mean of the $k$ most recent values in a sequence $x_1, x_2, \dots$:</p>
+$$S_t = \frac{1}{k}\left(x_t + x_{t-1} + \dots + x_{t-k+1}\right), \qquad t \ge k$$
+<p>As $t$ advances, the window slides forward, admitting one new value and dropping the oldest. Averaging dampens short-term fluctuations so that the overall direction is easier to see.</p>
+<p>Consecutive windows share $k-1$ values, so subtracting $S_{t-1}$ from $S_t$ leaves only the entering and leaving values:</p>
+$$S_t = S_{t-1} + \frac{x_t - x_{t-k}}{k}, \qquad t > k$$
+<p>Each update takes $O(1)$ time, so processing $n$ values takes $O(n)$ time instead of the $O(nk)$ needed to re-add every window.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>Daily sales are $12, 15, 11, 18, 16, 20, 19$. For $k=3$, the first average is $S_3 = (12+15+11)/3 \approx 12.67$. The update formula then gives $S_4 = 12.67 + (18-12)/3 \approx 14.67$.</p>
+<p>| $t$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | |---|---|---|---|---|---|---|---| | $x_t$ | 12 | 15 | 11 | 18 | 16 | 20 | 19 | | $S_t$ | — | — | 12.67 | 14.67 | 15.00 | 18.00 | 18.33 |</p>
+<p>The raw data rise and fall, but the averages increase steadily.</p>
+<h3 id="problem-solving-application-choosing-the-window">Problem-Solving Application: Choosing the Window</h3>
+<p>A larger $k$ gives more smoothing but a slower response. Suppose each reading is a straight-line trend with slope $b$ plus independent random noise with mean zero and standard deviation $\sigma$.</p>
+<li><strong>Delay:</strong> The window's values are $0, 1, \dots, k-1$ steps old, so their average age is $(k-1)/2$ steps. The SMA therefore trails the trend by $b(k-1)/2$ units on average.</li>
+<li><strong>Noise:</strong> By the standard rule for the mean of independent values, the noise standard deviation shrinks to $\sigma/\sqrt{k}$.</li>
+<p><strong>Problem.</strong> A sensor reading rises by $b = 2$ units per minute with noise $\sigma = 6$. Find the smallest window that reduces the noise standard deviation to at most $2$, then correct for the delay.</p>
+<p><strong>Solution.</strong></p>
+<li>Require $6/\sqrt{k} \le 2$, so $k \ge 9$.</li>
+<li>The average age of the readings is $(9-1)/2 = 4$ minutes.</li>
+<li>The SMA therefore underestimates the current trend value by $2 \times 4 = 8$ units on average. Estimate that value as $S_t + 8$.</li>
+<p>This correction assumes the slope is known and constant. If the data instead contain an exactly repeating cycle, choose $k$ equal to its length (such as $7$ for a weekly pattern in daily data). Every window then covers one full cycle, so the cycle contributes the same amount to each average.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

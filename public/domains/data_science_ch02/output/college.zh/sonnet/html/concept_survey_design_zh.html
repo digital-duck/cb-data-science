@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Survey Design | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="survey-design">Survey Design</h2>
+<p><strong>问卷设计</strong>（survey design）是指安排题目措辞、顺序和题型组合，以便收集可靠数据、尽量减少偏差的过程。可靠的问卷让受访者以同样的方式理解题目，并能如实、轻松地作答。设计时应把握以下几点：</p>
+<li><strong>措辞中立</strong>：避免诱导性问题（"你是否支持这项有益的政策？"），也避免一题两问（"食堂是否便宜又好吃？"）。</li>
+<li><strong>题型匹配</strong>：封闭题便于统计；开放题能发现意料之外的原因，但编码成本高。</li>
+<li><strong>选项完备</strong>：选项应互不重叠、覆盖所有情况，量表的正反方向应对称。</li>
+<li><strong>顺序合理</strong>：一般从简单、相关的题目开始，敏感问题和人口统计信息靠后；总体评价通常放在具体细节之前，以免细节"引导"总评。</li>
+<h3 id="例题">例题</h3>
+<p>学校想了解学生对图书馆的看法，初稿如下：</p>
+<li>图书馆最近延长了开放时间，你对图书馆满意吗？（非常满意／满意／一般）</li>
+<li>你经常去图书馆吗？（是／否）</li>
+<p><strong>诊断与修改：</strong></p>
+<li>第1题的前半句暗示了"应当满意"，且量表缺少负面选项。改为："你对图书馆的总体满意程度如何？"选项为：非常不满意、不满意、一般、满意、非常满意。</li>
+<li>第2题的"经常"含义模糊。改为："过去7天内，你去过图书馆几次？"选项为：0次、1–2次、3–4次、5次及以上。</li>
+<li>调整顺序：先问到馆次数，并让0次者跳过满意度题，改答"没有去的主要原因是什么？"</li>
+<h3 id="解题应用-检验题目顺序效应">解题应用：检验题目顺序效应</h3>
+<p><strong>问题</strong>：你怀疑先问"作业压力"会降低学生随后报告的"学校生活满意度"。如何验证？</p>
+<p><strong>方法</strong>：采用<strong>分半实验</strong>，将400名学生随机分为两组，每组200人，题目内容相同，仅顺序不同。结果是：先问满意度时，$\hat p_1 = 0.62$ 的人表示满意；先问压力时，$\hat p_2 = 0.48$。</p>
+<p><strong>分析</strong>：两个比例之差的标准误为</p>
+$$SE=\sqrt{\frac{0.62\times0.38}{200}+\frac{0.48\times0.52}{200}}\approx 0.049$$
+<p>因此 $z = (0.62-0.48)/SE \approx 2.84 > 1.96$，在5%显著性水平下，差异显著。</p>
+<p><strong>结论</strong>：题目顺序确实影响了回答。若研究目标是总体满意度，应把该题放在压力题之前。注意，随机分组使我们能把差异归因于顺序，但结论能否推广到全校，还取决于这400人是否具有代表性。好的问卷设计无法弥补有偏的抽样，正式发放前还应找少量目标受访者做<strong>预测试</strong>，找出读不懂或答不了的题目。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

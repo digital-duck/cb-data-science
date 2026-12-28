@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Density Function | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="probability-density-function">Probability Density Function</h2>
+<p><strong>定义。</strong> 对连续型随机变量 $X$，若非负函数 $f$ 使得任意 $a\le b$ 都有</p>
+$$P(a\le X\le b)=\int_a^b f(x)\,dx,$$
+<p>则称 $f$ 为 $X$ 的<strong>概率密度函数</strong>（PDF）。它必须满足两个条件：$f(x)\ge 0$，且 $\int_{-\infty}^{\infty}f(x)\,dx=1$。</p>
+<p>理解时要注意三点：</p>
+<li><strong>密度不是概率。</strong> 当 $f$ 在 $x$ 处连续且 $\Delta x$ 很小时，$P(x\le X\le x+\Delta x)\approx f(x)\,\Delta x$。因此 $f(x)$ 可以大于 $1$，例如 $[0,0.5]$ 上的均匀分布有 $f(x)=2$。</li>
+<li><strong>单点概率为零。</strong> $P(X=a)=\int_a^a f(x)\,dx=0$，所以区间端点是否包含不影响结果。</li>
+<li><strong>与分布函数的关系。</strong> 累积分布函数为 $F(x)=P(X\le x)=\int_{-\infty}^x f(t)\,dt$。由微积分基本定理，在 $f$ 的连续点处有 $F'(x)=f(x)$。</li>
+<p><strong>例题。</strong> 设 $f(x)=kx(2-x)$（$0\le x\le 2$），其余处为 $0$。求 $k$、$P(X\le 0.5)$ 和期望 $E[X]$。</p>
+<li>由归一化条件：$\int_0^2 kx(2-x)\,dx=\dfrac{4k}{3}=1$，故 $k=\dfrac34$。</li>
+<li>对密度积分：$P(X\le 0.5)=\dfrac34\left[x^2-\dfrac{x^3}{3}\right]_0^{0.5}=\dfrac{5}{32}$。</li>
+<li>期望为 $E[X]=\int_0^2 x f(x)\,dx=1$，与密度曲线关于 $x=1$ 对称一致。</li>
+<p><strong>解题应用：元件寿命。</strong> 某元件寿命 $X$（小时）服从指数分布，平均寿命为 $1000$ 小时，即</p>
+$$f(x)=\lambda e^{-\lambda x}\ (x\ge0),\qquad \lambda=0.001.$$
+<p>先求“存活概率”的通式，后续问题都可直接套用：</p>
+$$P(X>t)=\int_t^\infty \lambda e^{-\lambda x}\,dx=e^{-\lambda t}.$$
+<li><strong>寿命超过 1500 小时：</strong> $P(X>1500)=e^{-1.5}\approx 0.223$。</li>
+<li><strong>已工作 500 小时，总寿命超过 1500 小时：</strong></li>
+$$P(X>1500\mid X>500)=\frac{e^{-1.5}}{e^{-0.5}}=e^{-1}\approx 0.368.$$
+<p>这等于全新元件工作超过 $1000$ 小时的概率，体现了指数分布的<strong>无记忆性</strong>。若实际元件会磨损老化，这个模型就不合适。</p>
+<li><strong>中位寿命 $m$：</strong> 令 $e^{-0.001m}=0.5$，得 $m=1000\ln 2\approx 693$ 小时。它小于平均寿命，因为分布向右拖尾，少数长寿元件拉高了均值。</li>
+<p><strong>解题步骤小结：</strong> 确认 $f$ 非负并归一化；把问题翻译成区间；对密度积分；最后检查概率是否落在 $[0,1]$ 内。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

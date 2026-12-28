@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Implicit Bias | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="implicit-bias">Implicit Bias</h2>
+<p><strong>Implicit bias</strong> in data work is a systematic error that enters through an assumption nobody stated or tested, such as "our sample represents everyone" or "this recorded variable measures what we care about." In psychology, the term refers to unconscious associations in people's judgments; here we focus on how unexamined assumptions become built into datasets and analyses. Unlike random noise, this error does not average out as you collect more data from the same flawed process.</p>
+<p>A key diagnostic is to compare error rates across groups $g$. The <strong>false negative rate</strong> is the fraction of true cases that a system misses:</p>
+$$\text{FNR}_g = P(\hat{Y}=0 \mid Y=1,\ G=g)$$
+<p>where $Y$ is the true condition, $\hat{Y}$ is the prediction, and $G$ is group membership.</p>
+<h3 id="worked-example">Worked Example</h3>
+<p>A disease-screening model is tested on 1,000 patients. In both groups, 20% have the disease.</p>
+<p>| Group | Patients | Sick | Sick detected | Healthy correctly cleared | Accuracy | FNR | |---|---|---|---|---|---|---| | A | 900 | 180 | 162 | 684 of 720 | 94% | 10% | | B | 100 | 20 | 10 | 76 of 80 | 86% | 50% |</p>
+<p>Overall accuracy is $(846 + 86)/1000 = 93.2\%$, which looks strong. Yet the model misses <strong>half</strong> of the sick patients in group B, five times the miss rate for group A. The hidden assumption was that good average performance means good performance for everyone.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> Group B makes up 30% of the clinic's real population, not 10% as in the test sample. What overall FNR should the clinic expect, assuming group-specific rates and prevalence stay the same?</p>
+<p><strong>Solution:</strong> The test sample's overall FNR is $(18+10)/200 = 14\%$. Because prevalence is equal across groups, group B also makes up 30% of sick patients. By the law of total probability,</p>
+$$\text{FNR} = \sum_g \text{FNR}_g \, P(G=g \mid Y=1) = (0.10)(0.70) + (0.50)(0.30) = 22\%$$
+<p>The unrepresentative sample made the model look considerably safer than it would be in practice.</p>
+<p>Reweighting corrects the <em>estimate</em>, but group B's FNR is still 50%. To address that, you would investigate the cause: too little training data from group B, measurements that work less well for its members, or incorrect diagnosis labels. Then retrain or redesign, and test each group again.</p>
+<p><strong>Checklist for your own problems:</strong> Who is missing or underrepresented? What does each variable actually measure? Do error rates differ by group? Is each group's sample large enough to trust its rate? Here, group B's estimate rests on only 20 sick patients, so it carries substantial uncertainty.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

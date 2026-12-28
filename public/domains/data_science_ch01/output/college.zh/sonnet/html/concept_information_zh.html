@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="information">Information</h2>
+<p><strong>定义。</strong> <strong>信息</strong>是对数据加以整理和分析后得到的、能够减少不确定性的认识。数据是原始记录，例如"某顾客买了""某顾客没买"；"周末顾客更容易购买"则是从中提炼出的信息。</p>
+<p>要量化信息，需要先量化不确定性。概率为 $p$ 的事件发生时，带来的<strong>自信息</strong>为 $-\log_2 p$（单位：比特），事件越罕见，信息量越大。随机变量 $Y$ 的平均不确定性称为<strong>熵</strong>：</p>
+$$H(Y)=-\sum_y p(y)\log_2 p(y)$$
+<p>得知另一变量 $X$ 后，熵的减少量称为<strong>信息增益</strong>（互信息）：</p>
+$$I(X;Y)=H(Y)-H(Y\mid X),\qquad H(Y\mid X)=\sum_x p(x)\,H(Y\mid X=x)$$
+<p><strong>定理：</strong> $I(X;Y)\ge 0$，当且仅当 $X$ 与 $Y$ 独立时取等号。</p>
+<p><strong>证明：</strong> 对所有 $p(x,y)>0$ 的项求和，由 $\log_2$ 的凹性和 Jensen 不等式得</p>
+$$-I(X;Y)=\sum p(x,y)\log_2\frac{p(x)p(y)}{p(x,y)}\le\log_2\sum p(x)p(y)\le \log_2 1=0$$
+<p>由严格凹性及两处取等条件可知，等号成立即 $p(x,y)=p(x)p(y)$。$\qquad\blacksquare$</p>
+<p><strong>例题。</strong> 16 位顾客中，8 人购买，8 人未买，故 $H(Y)=1$ 比特。按是否领券分组：</p>
+<p>| 分组 | 人数 | 购买 | 未买 | 组内熵 | |---|---|---|---|---| | 领券 | 8 | 6 | 2 | 0.811 | | 未领券 | 8 | 2 | 6 | 0.811 |</p>
+<p>因此 $H(Y\mid X)=0.811$，信息增益为 $1-0.811=0.189$ 比特。</p>
+<p><strong>解题应用。</strong> 问题：同一批顾客中，周末到访的 4 人全部购买，工作日的 12 人中有 4 人购买。"是否领券"和"是否周末"，哪个更能预测购买？</p>
+<li>周末组结果完全确定，熵为 $0$。</li>
+<li>工作日组购买比例为 $1/3$，熵约为 $0.918$。</li>
+<li>加权平均：$H(Y\mid X)=\frac{4}{16}(0)+\frac{12}{16}(0.918)\approx0.689$。</li>
+<li>信息增益：$1-0.689=0.311$ 比特。</li>
+<p>因为 $0.311>0.189$，"是否周末"提供的信息更多。决策树算法正是依据这类比较来选择划分特征。</p>
+<p><strong>两个陷阱。</strong> 第一，若用"顾客编号"分组，每组只有一人，熵全为 0，增益高达 1 比特，但它对新顾客毫无预测力。取值很多的特征容易造成这种过拟合，应使用新数据检验，或改用增益率。第二，信息增益只衡量统计关联，不证明因果：要判断优惠券是否<strong>导致</strong>购买，应进行随机对照实验。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

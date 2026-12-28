@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exponential Moving Average | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="exponential-moving-average">Exponential Moving Average</h2>
+<p><strong>Definition.</strong> Given observations $x_1, x_2, \dots$ and a smoothing factor $\alpha \in (0,1]$, the exponential moving average (EMA) $s_t$ is defined by the recurrence</p>
+$$s_t = \alpha x_t + (1-\alpha)\,s_{t-1}, \qquad s_1 = x_1.$$
+<p>Unrolling the recurrence shows where the name comes from:</p>
+$$s_t = \alpha\sum_{k=0}^{t-2}(1-\alpha)^k x_{t-k} + (1-\alpha)^{t-1}x_1.$$
+<p>A point $k$ steps old has weight proportional to $(1-\alpha)^k$, which decays geometrically (the first point carries the leftover weight). By the geometric series, the weights sum to exactly 1, so $s_t$ is a true weighted average. A large $\alpha$ reacts quickly but passes through noise; a small $\alpha$ is smoother but lags. Each update takes $O(1)$ time and memory, because only the previous average needs to be stored.</p>
+<p><strong>Worked example.</strong> Let $\alpha = 0.5$ and let daily temperatures be $20, 24, 22, 30$.</p>
+<p>| $t$ | $x_t$ | $s_t$ | |---|---|---| | 1 | 20 | 20 | | 2 | 24 | $0.5(24)+0.5(20)=22$ | | 3 | 22 | $0.5(22)+0.5(22)=22$ | | 4 | 30 | $0.5(30)+0.5(22)=26$ |</p>
+<p>The weights on $x_4, x_3, x_2, x_1$ are $0.5, 0.25, 0.125, 0.125$. The jump to 30 moves the average only halfway from its previous value of 22.</p>
+<p><strong>Problem-solving application.</strong> <em>A sensor reading jumps from a steady 0 to a steady 100. With $\alpha = 0.2$, how many new readings are needed before the EMA exceeds 90?</em></p>
+<p>Start with $s_0 = 0$ and let $e_n = 100 - s_n$ be the remaining error after $n$ new readings. Substituting into the recurrence gives</p>
+$$e_n = 100 - [0.2(100) + 0.8\,s_{n-1}] = 0.8\,e_{n-1}.$$
+<p>Each reading therefore keeps 80% of the previous error. Since $e_0 = 100$, it follows that $e_n = 100(0.8)^n$. We need $e_n < 10$:</p>
+$$(0.8)^n < 0.1 \implies n > \frac{\ln 0.1}{\ln 0.8} \approx 10.32.$$
+<p>The inequality flips when dividing because $\ln 0.8 < 0$. Since $n$ must be a whole number, <strong>11 readings</strong> are required.</p>
+<p>The same method works in reverse for design. Suppose the EMA must cover at least 90% of a step within 5 readings. The fraction of error remaining is then $(1-\alpha)^5$, so require</p>
+$$(1-\alpha)^5 \le 0.1 \implies \alpha \ge 1 - 0.1^{1/5} \approx 0.37.$$
+<p>The price of that speed is that each new reading, including any random noise in it, now receives a weight of about 0.37 instead of 0.2. Choosing $\alpha$ means balancing responsiveness against smoothing: pick a value large enough to meet the response deadline, but no larger than necessary.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

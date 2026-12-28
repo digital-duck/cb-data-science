@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R Squared | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="r-squared">R Squared</h2>
+<p><strong>Definition.</strong> The <em>coefficient of determination</em>, $R^2$, measures the proportion of the variation in a response $y$ that a regression model accounts for. For observations $y_i$, predictions $\hat y_i$, and mean $\bar y$, define</p>
+$$SS_{\text{tot}}=\sum (y_i-\bar y)^2,\qquad SS_{\text{res}}=\sum (y_i-\hat y_i)^2,\qquad R^2 = 1-\frac{SS_{\text{res}}}{SS_{\text{tot}}}.$$
+<p>$SS_{\text{tot}}$ is the squared error from always guessing $\bar y$. $SS_{\text{res}}$ is the error left after using the model.</p>
+<p><strong>Why it is a proportion.</strong> For least squares with an intercept, the residuals $e_i=y_i-\hat y_i$ satisfy $\sum e_i=0$ and $\sum e_i\hat y_i=0$. The cross term therefore vanishes, giving</p>
+$$SS_{\text{tot}}=SS_{\text{reg}}+SS_{\text{res}},\qquad SS_{\text{reg}}=\sum(\hat y_i-\bar y)^2.$$
+<p>Hence $R^2=SS_{\text{reg}}/SS_{\text{tot}}$ and $0\le R^2\le 1$. With one predictor, $R^2=r^2$, the squared correlation. Without an intercept, or on new data, these guarantees can fail, and $1-SS_{\text{res}}/SS_{\text{tot}}$ can be negative.</p>
+<p><strong>Worked example.</strong> Hours studied $x = 1,2,3,4$ give scores $y = 52,60,63,73$. The least-squares line is $\hat y = 45.5+6.6x$.</p>
+<p>| $y$ | $\hat y$ | $(y-\hat y)^2$ | $(y-\bar y)^2$ | |---|---|---|---| | 52 | 52.1 | 0.01 | 100 | | 60 | 58.7 | 1.69 | 4 | | 63 | 65.3 | 5.29 | 1 | | 73 | 71.9 | 1.21 | 121 |</p>
+<p>With $\bar y=62$, the column sums give $R^2 = 1-8.2/226\approx 0.964$. About $96.4\%$ of the variation in scores is accounted for by the linear relationship with study time.</p>
+<p><strong>Problem-solving application.</strong> Adding a predictor to a least-squares model can never lower $R^2$, because the new coefficient could simply be set to zero. To compare models of different sizes, use <em>adjusted</em> $R^2$, with $n$ observations and $p$ predictors:</p>
+$$R^2_{\text{adj}}=1-(1-R^2)\frac{n-1}{n-p-1}.$$
+<p><em>Problem:</em> With $n=20$, model A has $p=2$ and $R^2=0.800$; model B has $p=6$ and $R^2=0.820$. Which is preferable by this criterion?</p>
+<p><em>Solution:</em> For A, $1-0.200(19/17)\approx 0.776$. For B, $1-0.180(19/13)\approx 0.737$. Choose A: B's small gain does not justify four extra predictors.</p>
+<p>A high $R^2$ does not establish causation or show that a line is the right shape. Always inspect a residual plot: curvature there signals a misspecified model.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confusion Matrix | Data Science Ch06</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confusion-matrix">Confusion Matrix</h2>
+<p><strong>Definition.</strong> For a classifier with $K$ classes, the <strong>confusion matrix</strong> $C$ is the $K \times K$ table whose entry $C_{ij}$ counts the examples with true label $i$ that the model predicted as label $j$. Diagonal entries are correct predictions, and off-diagonal entries are errors. (Some software and texts swap rows and columns, so always check the axes.)</p>
+<p>The row sum $\sum_j C_{ij}$ is the number of examples that truly belong to class $i$. The column sum $\sum_i C_{ij}$ is the number predicted as class $j$. From these:</p>
+$$\text{accuracy}=\frac{\sum_i C_{ii}}{\sum_{i,j} C_{ij}},\qquad \text{recall}_k=\frac{C_{kk}}{\sum_j C_{kj}},\qquad \text{precision}_k=\frac{C_{kk}}{\sum_i C_{ik}}$$
+<p>Recall asks, "Of the true $k$'s, how many did we find?" Precision asks, "Of those we called $k$, how many really were?"</p>
+<p><strong>Worked example.</strong> A model sorts 100 animal photos:</p>
+<p>| True \ Predicted | Cat | Dog | Rabbit | Total | |---|---|---|---|---| | <strong>Cat</strong> | 40 | 8 | 2 | 50 | | <strong>Dog</strong> | 5 | 24 | 1 | 30 | | <strong>Rabbit</strong> | 3 | 2 | 15 | 20 | | <strong>Total</strong> | 48 | 34 | 18 | 100 |</p>
+<p>Accuracy is $(40+24+15)/100 = 0.79$. For Dog, recall is $24/30 = 0.80$, but precision is $24/34 \approx 0.71$. The largest error count, $C_{\text{Cat,Dog}} = 8$, shows that cats mistaken for dogs are the main weakness, a fact accuracy alone hides.</p>
+<p><strong>Problem-solving application.</strong> A disease affects 10 of 1,000 patients. Model A predicts "healthy" for everyone. Model B detects 8 of the 10 sick patients but falsely flags 50 healthy ones. Which is better for screening?</p>
+<p>With rows and columns ordered (sick, healthy):</p>
+$$C_A=\begin{pmatrix}0&10\\0&990\end{pmatrix},\qquad C_B=\begin{pmatrix}8&2\\50&940\end{pmatrix}$$
+<p>A's accuracy is $990/1000 = 0.99$, while B's is only $948/1000 = 0.948$. However, A's recall for sick patients is $0/10 = 0$, so it is useless for screening. B's recall is $8/10 = 0.80$. Its precision is $8/58 \approx 0.14$, meaning most flagged patients are healthy.</p>
+<p>B is the better screening tool <em>if</em> follow-up tests are cheap and safe compared with missing a case. The method generalizes: first decide which off-diagonal cell is most costly, then choose the metric that exposes it. When classes are imbalanced, never judge a model by accuracy alone.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

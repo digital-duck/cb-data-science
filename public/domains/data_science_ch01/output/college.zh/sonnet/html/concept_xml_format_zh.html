@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xml Format | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="xml-format">Xml Format</h2>
+<p><strong>定义。</strong> XML(可扩展标记语言)格式用成对的尖括号标签来描述数据:<code>&lt;名称&gt;</code> 表示开始,<code>&lt;/名称&gt;</code> 表示结束,两者连同中间的内容构成一个<strong>元素</strong>。元素可以嵌套,因此整份文档是一棵树,适合表示层级数据。标签名由使用者自定义。</p>
+<p>合法的文档必须是<strong>良构的</strong>(well-formed),主要规则如下:</p>
+<li>有且只有一个根元素;</li>
+<li>标签正确嵌套,后打开的先关闭;</li>
+<li>标签名区分大小写;</li>
+<li>属性值必须加引号;</li>
+<li>文本中的 <code>&amp;</code> 和 <code>&lt;</code> 要写成 <code>&amp;amp;</code> 和 <code>&amp;lt;</code>。</li>
+<p>没有内容的元素可简写为 <code>&lt;名称/&gt;</code>。</p>
+<p><strong>示例。</strong> 下面的书目数据按“图书馆 → 书架 → 图书”分层。我们要计算“计算机”书架上图书的总价:</p>
+<pre><code>import xml.etree.ElementTree as ET
+
+data = """
+&lt;library&gt;
+  &lt;shelf topic="计算机"&gt;
+    &lt;book id="b1"&gt;&lt;title&gt;算法&lt;/title&gt;&lt;price&gt;45&lt;/price&gt;&lt;/book&gt;
+    &lt;book id="b2"&gt;&lt;title&gt;编译原理&lt;/title&gt;&lt;price&gt;60&lt;/price&gt;&lt;/book&gt;
+  &lt;/shelf&gt;
+  &lt;shelf topic="数学"&gt;
+    &lt;book id="b3"&gt;&lt;title&gt;线性代数&lt;/title&gt;&lt;price&gt;38&lt;/price&gt;&lt;/book&gt;
+  &lt;/shelf&gt;
+&lt;/library&gt;
+"""
+
+root = ET.fromstring(data)
+books = root.findall("./shelf[@topic='计算机']/book")
+total = sum(float(b.findtext("price")) for b in books)
+print(total)  # 105.0</code></pre>
+<p>解题分三步:解析文本得到树;用路径表达式选出目标节点;把文本转换为数值再求和。XML 中的内容本身都是字符串,类型转换要由程序完成。</p>
+<p><strong>解题应用:检查嵌套是否正确。</strong> 判断 <code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code> 是否良构。</p>
+<p>标签匹配遵循“后进先出”,可以用栈解决:遇到开始标签就入栈;遇到结束标签就与栈顶比较,相同则出栈,否则报错;扫描结束时栈必须为空。</p>
+<p>| 读入 | 操作 | 栈(右端为栈顶) | |---|---|---| | <code>&lt;a&gt;</code> | 入栈 | a | | <code>&lt;b&gt;</code> | 入栈 | a, b | | <code>&lt;/a&gt;</code> | 栈顶是 b,不匹配 | 报错 |</p>
+<p>因此该文本不是良构的,应改为 <code>&lt;a&gt;&lt;b&gt;&lt;/b&gt;&lt;/a&gt;</code>。</p>
+<p>设文档长度为 $n$ 个字符,最大嵌套深度为 $d$。每个字符只需扫描常数次,时间复杂度为 $O(n)$;除输入外,栈中最多保存 $d$ 个标签名,若标签名长度有上界,额外空间为 $O(d)$。注意,这只检查了标签嵌套,完整的解析器还要验证其他良构规则。</p>
+<p><strong>练习。</strong> 修改示例代码,找出全馆价格低于 50 的书名。提示:用 <code>root.findall(".//book")</code> 遍历任意深度的图书,再按价格筛选。预期结果为“算法”和“线性代数”。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

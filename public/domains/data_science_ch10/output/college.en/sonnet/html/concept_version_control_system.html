@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Version Control System | Data Science Ch10</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="version-control-system">Version Control System</h2>
+<p>A <strong>version control system (VCS)</strong> records changes to a set of files as a history of snapshots, so you can see who changed what, when, and why, recover earlier states, and combine work from several people. <strong>Centralized</strong> systems such as SVN keep the authoritative history on one server. <strong>Distributed</strong> systems such as Git give every clone a local copy of the history.</p>
+<p>In Git, each snapshot is a <strong>commit</strong>, identified by a hash of its contents and metadata, including its parent commit(s). Commits therefore form a directed acyclic graph (DAG), and a <strong>branch</strong> is a movable pointer to one of them. To <strong>merge</strong> two branches, Git compares both tips with their common ancestor, the <strong>merge base</strong>. A change made on only one side is applied automatically. Different changes to the same or adjacent lines cause a <strong>conflict</strong> that a person must resolve.</p>
+<pre class="mermaid">graph LR
+  A["A: base"] --> B["B: main edits"]
+  A --> C["C: feature edits"]
+  B --> M["M: merge"]
+  C --> M</pre>
+<p><em>Arrows run from older to newer commits. Merge commit M has two parents, B and C, whose merge base is A.</em></p>
+<h3 id="worked-example">Worked Example</h3>
+<p>You want to try a new plotting style in a lab project without risking the working version.</p>
+<pre><code>git init -b main lab &amp;&amp; cd lab
+echo "color = 'blue'" &gt; plot.py
+git add plot.py
+git commit -m "A: baseline plot"
+
+git switch -c feature
+echo "color = 'red'" &gt; plot.py
+git commit -am "C: try red"
+
+git switch main
+echo "color = 'green'" &gt; plot.py
+git commit -am "B: use green"
+
+git merge feature      # CONFLICT in plot.py</code></pre>
+<p>The base says <code>blue</code>, <code>main</code> says <code>green</code>, and <code>feature</code> says <code>red</code>. Both sides changed the same line differently, so Git marks both versions in <code>plot.py</code>. Edit the file to keep the intended line, remove the markers, then run <code>git add plot.py</code> and <code>git commit</code>.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem:</strong> A simulation gave correct results 64 commits ago but is wrong now. How do you find the commit that broke it?</p>
+<p><strong>Strategy:</strong> Assume that once the bug appears, it persists. You can then use binary search. With $n = 64$ candidate commits, each test halves the candidates, so you need at most $\lceil \log_2 64 \rceil = 6$ tests, compared with up to 63 when checking one by one.</p>
+<pre><code>git bisect start
+git bisect bad HEAD
+git bisect good HEAD~64
+# Test the checked-out commit, then type: git bisect good (or bad)
+# Repeat until Git names the first bad commit
+git bisect reset</code></pre>
+<p><strong>Your turn:</strong> How many tests are needed, at most, for 1,000 candidates? Since $2^9 = 512 < 1000 \le 2^{10}$, the answer is 10. Small, focused commits make the culprit easier to understand once found.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch10: Reporting Results (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

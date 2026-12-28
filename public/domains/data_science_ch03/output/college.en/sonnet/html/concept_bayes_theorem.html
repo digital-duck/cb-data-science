@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayes Theorem | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bayes-theorem">Bayes Theorem</h2>
+<p><strong>Bayes' theorem</strong> tells you how to revise the probability of a hypothesis $H$ after observing evidence $E$. For $P(E) > 0$,</p>
+$$
+P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}
+$$
+<p>Here $P(H)$ is the <strong>prior</strong> (your belief before the evidence), $P(E \mid H)$ is the <strong>likelihood</strong> (how probable the evidence is if $H$ is true), and $P(H \mid E)$ is the <strong>posterior</strong> (your updated belief).</p>
+<p><strong>Proof.</strong> The definition of conditional probability gives two expressions for the same joint probability:</p>
+$$
+P(H \cap E) = P(H \mid E)\,P(E) = P(E \mid H)\,P(H)
+$$
+<p>Dividing by $P(E)$ yields the theorem. $\blacksquare$</p>
+<p>The denominator is usually found with the <strong>law of total probability</strong>, which counts every way the evidence can occur:</p>
+$$
+P(E) = P(E \mid H)\,P(H) + P(E \mid H^c)\,P(H^c)
+$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A disease affects 1% of a population. A test detects it in 95% of people who have it (<em>sensitivity</em>) but also gives a false positive for 10% of people who do not. You test positive. What is the probability you have the disease?</p>
+<p>Let $D$ mean "has the disease" and $+$ mean "tests positive."</p>
+$$
+P(D \mid +) = \frac{(0.95)(0.01)}{(0.95)(0.01) + (0.10)(0.99)} = \frac{0.0095}{0.1085} \approx 0.088
+$$
+<p>The probability is only about <strong>8.8%</strong>. Because healthy people vastly outnumber sick people, false positives swamp true positives. Confusing $P(+ \mid D) = 0.95$ with $P(D \mid +)$ is called the <strong>base rate fallacy</strong>.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> You take the test again and it is positive again. Assuming the two results are independent <em>given</em> your disease status, what is the new probability?</p>
+<p><strong>Strategy.</strong> Yesterday's posterior becomes today's prior. Use $P(D) = 0.0876$:</p>
+$$
+P(D \mid ++) = \frac{(0.95)(0.0876)}{(0.95)(0.0876) + (0.10)(0.9124)} \approx 0.477
+$$
+<p>One additional result raises the probability from 8.8% to about 48%. The independence assumption matters: if something specific to your body caused the first false positive, it would likely recur, and the second test would add much less information.</p>
+<p><strong>Your turn.</strong> Find the probability after a third positive result under the same assumption. (Answer: about 90%.) Then explain why lowering the false-positive rate to 1% would improve the <em>first</em> test's posterior so dramatically.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

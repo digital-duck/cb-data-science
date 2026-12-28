@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,32 +43,29 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="bias">Bias</h2>
-<p><strong>Definition.</strong> Let $\hat{\theta}$ be an estimator of an unknown parameter $\theta$. The <em>bias</em> of $\hat{\theta}$ is defined as</p>
-$$\operatorname{Bias}(\hat{\theta}) = \mathbb{E}[\hat{\theta}] - \theta,$$
-<p>where the expectation is taken over all possible samples of the data. An estimator is called <em>unbiased</em> if $\operatorname{Bias}(\hat{\theta}) = 0$, meaning its expected value equals the true parameter it seeks to estimate. Bias is a systematic error: it persists no matter how large the sample grows, distinguishing it from random sampling variability, which vanishes as $n \to \infty$.</p>
-<p><strong>Worked Example.</strong> Suppose $X_1, X_2, \ldots, X_n$ are independent draws from a population with mean $\mu$ and variance $\sigma^2$. Consider the sample variance computed with denominator $n$:</p>
-$$S_n^2 = \frac{1}{n}\sum_{i=1}^{n}(X_i - \bar{X})^2, \qquad \bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i.$$
-<p>A direct calculation shows $\mathbb{E}[S_n^2] = \frac{n-1}{n}\sigma^2$, so</p>
-$$\operatorname{Bias}(S_n^2) = \frac{n-1}{n}\sigma^2 - \sigma^2 = -\frac{\sigma^2}{n}.$$
-<p>The estimator systematically <em>underestimates</em> the true variance. Replacing the denominator with $n-1$ yields the corrected sample variance $s^2 = \frac{1}{n-1}\sum(X_i - \bar{X})^2$, which satisfies $\mathbb{E}[s^2] = \sigma^2$ and is therefore unbiased.</p>
-<p><strong>Key Theorem (Bias–Variance Decomposition).</strong> For any estimator $\hat{\theta}$ of $\theta$, the mean squared error (MSE) decomposes as</p>
-$$\operatorname{MSE}(\hat{\theta}) = \mathbb{E}\!\left[(\hat{\theta} - \theta)^2\right] = \operatorname{Var}(\hat{\theta}) + \left[\operatorname{Bias}(\hat{\theta})\right]^2.$$
-<p>This identity reveals the fundamental trade-off in statistical estimation: reducing bias often inflates variance, and vice versa. An unbiased estimator is not automatically preferable; if a small, controlled bias substantially reduces variance, the biased estimator may achieve lower MSE in practice.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-n, sigma2 = sp.symbols('n sigma^2', positive=True)
-
-# Bias of the naive sample variance (denominator n)
-E_Sn2 = (n - 1) / n * sigma2
-bias   = sp.simplify(E_Sn2 - sigma2)
-print("Bias(S_n^2) =", bias)          # -sigma^2/n
-
-# Confirm corrected estimator is unbiased
-E_s2 = sp.simplify((n / (n - 1)) * E_Sn2)
-print("E[s^2]      =", E_s2)          # sigma^2</code></pre>
+<p><strong>Definition.</strong> The <strong>bias</strong> $b$ is a learnable number added to a neuron's weighted sum of inputs before the activation function $f$ is applied:</p>
+$$z = \sum_{i=1}^{n} w_i x_i + b, \qquad a = f(z)$$
+<p>The weights set how strongly each input matters. The bias sets how easily the neuron activates. For a step activation ($a = 1$ if $z \ge 0$, else $0$), the neuron fires when</p>
+$$\sum_{i=1}^{n} w_i x_i \ge -b$$
+<p>So $-b$ is the value the weighted sum must reach. A larger $b$ makes firing easier, and a more negative $b$ makes it harder. Without a bias, that cutoff is stuck at zero.</p>
+<p><strong>Worked example.</strong> A neuron has $w_1 = 2$, $w_2 = -1$, inputs $x_1 = 1$, $x_2 = 3$, and a step activation.</p>
+<p>The weighted sum is $2(1) + (-1)(3) = -1$.</p>
+<li>With $b = 0$: $z = -1$, so $a = 0$.</li>
+<li>With $b = 4$: $z = 3$, so $a = 1$.</li>
+<p>The inputs and weights are identical, but the bias changes the decision.</p>
+<p>To find the smallest bias that makes this neuron fire, require $z \ge 0$. That means $-1 + b \ge 0$, so $b \ge 1$.</p>
+<p><strong>Problem-solving application.</strong> Design a neuron that computes logical AND for $x_1, x_2 \in \{0, 1\}$.</p>
+<p><em>Step 1: Choose weights.</em> Both inputs matter equally, so let $w_1 = w_2 = 1$.</p>
+<p><em>Step 2: Write the constraints.</em> Only $(1,1)$ should fire. The inputs $(0,0)$, $(1,0)$ or $(0,1)$, and $(1,1)$ require, respectively:</p>
+$$b < 0, \quad 1 + b < 0, \quad 2 + b \ge 0$$
+<p><em>Step 3: Solve.</em> Together these give $-2 \le b < -1$. Choose $b = -1.5$.</p>
+<p><em>Step 4: Verify.</em> The four inputs $(0,0), (0,1), (1,0), (1,1)$ give $z = -1.5, -0.5, -0.5, 0.5$. Only the last fires. ✓</p>
+<p><strong>Reusing the design.</strong> Keep the weights and change only the bias to compute OR. Now $(0,0)$ must not fire, but every other input must:</p>
+$$b < 0, \quad 1 + b \ge 0, \quad 2 + b \ge 0$$
+<p>These give $-1 \le b < 0$, so $b = -0.5$ works. The same weights produce a different logical function because the cutoff moved from $1.5$ to $0.5$.</p>
+<p><strong>Try it.</strong> Find a weight and a bias that compute NOT for a single binary input. Start by writing one constraint for $x = 0$ and another for $x = 1$. (One solution: $w = -1$, $b = 0.5$.)</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

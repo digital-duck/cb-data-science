@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bin | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bin">Bin</h2>
+<p>A <strong>bin</strong> is one of the intervals into which the range of a data set is divided so that observations can be counted. A histogram draws one bar per bin.</p>
+<p>For data $x_1, \dots, x_n$, choose edges $b_0 < b_1 < \dots < b_k$. The standard half-open convention defines bin $j$ as $[b_{j-1}, b_j)$, with the last bin closed, $[b_{k-1}, b_k]$. Every value from $b_0$ to $b_k$ then falls in exactly one bin. The count in bin $j$ is $c_j$, and its <strong>width</strong> is $w_j = b_j - b_{j-1}$.</p>
+<p>In a <strong>density histogram</strong>, bar height is</p>
+$$h_j = \frac{c_j}{n\,w_j}$$
+<p>so each bar's <em>area</em>, $h_j w_j = c_j/n$, is the proportion of data in that bin, and the total area is 1.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>Twelve quiz scores are: 52, 58, 61, 64, 67, 70, 71, 73, 78, 80, 85, 100. Use width 10, starting at 50.</p>
+<p>| Bin | Scores | Count | Density height | |---|---|---|---| | $[50,60)$ | 52, 58 | 2 | 0.0167 | | $[60,70)$ | 61, 64, 67 | 3 | 0.0250 | | $[70,80)$ | 70, 71, 73, 78 | 4 | 0.0333 | | $[80,90)$ | 80, 85 | 2 | 0.0167 | | $[90,100]$ | 100 | 1 | 0.0083 |</p>
+<p>The score 70 belongs to $[70,80)$, not $[60,70)$. The score 100 is included because the last bin is closed.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem 1: Choosing a bin count.</strong> You have $n = 200$ measurements ranging from 12 to 75. <em>Sturges' rule</em>, a heuristic, suggests $k = \lceil \log_2 n \rceil + 1$.</p>
+<p>Since $\log_2 200 \approx 7.64$, we get $k = 9$. The equal width is $(75-12)/9 = 7$, giving edges $12, 19, \dots, 75$.</p>
+<p>Too few bins can hide features such as two separate peaks. Too many produce a jagged plot dominated by random noise. Try several widths before drawing conclusions.</p>
+<p><strong>Problem 2: Unequal widths.</strong> Bin A, $[0,10)$, holds 20 of 100 values. Bin B, $[10,40)$, holds 30. Which region is more densely packed?</p>
+$$h_A = \frac{20}{100 \cdot 10} = 0.020, \qquad h_B = \frac{30}{100 \cdot 30} = 0.010$$
+<p>Although B has more observations, A is twice as dense. Plotting raw counts would mislead the reader, so use density whenever widths differ.</p>
+<p><strong>Try it:</strong> Rebin the quiz scores with width 25, starting at 50. You should get counts of 8 and 4. Note which details of the distribution disappear.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

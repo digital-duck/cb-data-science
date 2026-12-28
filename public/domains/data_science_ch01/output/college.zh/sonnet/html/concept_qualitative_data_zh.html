@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qualitative Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="qualitative-data-定性数据">Qualitative Data（定性数据）</h2>
+<h3 id="定义">定义</h3>
+<p><strong>定性数据</strong>（又称<strong>分类数据</strong>）是描述个体属性或特征的非数值信息，例如血型、专业、满意度。它分为两类：</p>
+<li><strong>名义数据（nominal）</strong>：类别之间没有顺序，如血型（A、B、AB、O）。</li>
+<li><strong>有序数据（ordinal）</strong>：类别有自然顺序，但相邻等级的间距未必相等，如"不满意＜一般＜满意"。</li>
+<p>注意：数字不一定代表定量数据。邮政编码、球衣号码只是标签，对它们求平均没有意义。</p>
+<p>设有 $n$ 个观测，类别 $i$ 出现 $f_i$ 次（<strong>频数</strong>），则其<strong>相对频率</strong>（样本比例）为</p>
+$$\hat{p}_i=\frac{f_i}{n},\qquad \sum_{i=1}^{k}\hat{p}_i=1$$
+<p>集中趋势方面，名义数据只能用<strong>众数</strong>；有序数据还可以用<strong>中位数</strong>。</p>
+<pre class="mermaid">graph TD
+    A["数据"] --> B["定性数据"]
+    A --> C["定量数据"]
+    B --> D["名义：无顺序"]
+    B --> E["有序：有顺序"]
+    D --> F["频数、比例、众数"]
+    E --> G["频数、比例、众数、中位数"]</pre>
+<p><em>图：数据类型的划分及定性数据适用的汇总方法。</em></p>
+<h3 id="例题">例题</h3>
+<p>调查 20 名学生对食堂的评价：差 3 人，中 5 人，良 8 人，优 4 人。求各类比例、众数和中位数。</p>
+<p><strong>解：</strong></p>
+<li>比例依次为 $3/20=0.15$，$5/20=0.25$，$8/20=0.40$，$4/20=0.20$，总和为 $1$。</li>
+<li>众数是频数最大的类别，即"良"。</li>
+<li>这是有序数据。$n=20$，中位数看排序后第 10、11 个观测。累积频数为 $3, 8, 16, 20$，这两个位置都落在"良"，所以中位数为"良"。</li>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 有人把"差、中、良、优"编码为 $1,2,3,4$，算得均值 $2.65$，并声称"整体评价接近良"。这样做可靠吗？</p>
+<p><strong>分析：</strong> 均值假定相邻等级间距相等，而有序数据并不保证这一点。若改用同样保持顺序的编码 $1,2,3,10$：</p>
+$$\bar{x}=\frac{3(1)+5(2)+8(3)+4(10)}{20}=3.85$$
+<p>均值从低于"良"的编码值变为高于它，结论随任意选定的编码而改变。而中位数在任何保序编码下都对应"良"。因此应报告比例分布和中位数。</p>
+<p><strong>解题步骤小结：</strong></p>
+<li>判断变量是定性还是定量。</li>
+<li>若为定性，再区分名义与有序。</li>
+<li>据此选择统计量，并用条形图展示频数或比例。</li>
+<p><strong>练习：</strong> 某班记录了学生的通勤方式（步行、公交、自行车）。它属于哪类数据？能否求中位数？（答：名义数据；不能，因为类别没有顺序。）</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

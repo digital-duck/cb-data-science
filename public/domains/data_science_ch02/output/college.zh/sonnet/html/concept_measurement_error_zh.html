@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Measurement Error | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="measurement-error">Measurement Error</h2>
+<p><strong>測量誤差</strong>（measurement error）是觀測值與被測量之真值的差。設真值為 $\mu$，第 $i$ 次讀數為 $X_i$，常用模型為</p>
+$$X_i = \mu + b + \varepsilon_i,\qquad E[\varepsilon_i]=0,\ \operatorname{Var}(\varepsilon_i)=\sigma^2$$
+<li><strong>系統誤差</strong> $b$：固定方向的偏移，例如秤未歸零。</li>
+<li><strong>隨機誤差</strong> $\varepsilon_i$：無法預測的起伏，例如人的反應時間。</li>
+<p>若各 $\varepsilon_i$ 彼此獨立，$n$ 次讀數的平均 $\bar X$ 之均方誤差為</p>
+$$E\big[(\bar X-\mu)^2\big]=b^2+\frac{\sigma^2}{n}$$
+<p>理由：$\bar X-\mu=b+\bar\varepsilon$，而 $E[\bar\varepsilon]=0$、$\operatorname{Var}(\bar\varepsilon)=\sigma^2/n$，平方後取期望值，交叉項 $2bE[\bar\varepsilon]$ 為零。因此<strong>重複測量只能削弱隨機誤差，無法消除系統誤差</strong>。</p>
+<h3 id="範例演練">範例演練</h3>
+<p>以電子秤量測 $100.00\ \text{g}$ 的標準砝碼五次，得 $100.6,\ 100.4,\ 100.5,\ 100.7,\ 100.3$（單位：g）。</p>
+<li>平均值：$\bar x = 100.50$</li>
+<li>偏差估計：$\hat b=\bar x-\mu=+0.50\ \text{g}$</li>
+<li>樣本標準差：$s=\sqrt{\dfrac{0.01+0.01+0+0.04+0.04}{4}}\approx 0.158\ \text{g}$</li>
+<li>平均值的標準誤：$s/\sqrt5\approx 0.071\ \text{g}$</li>
+<p>偏差遠大於標準誤，表示此秤很可能有系統誤差，應先校正。若之後某物讀數為 $250.8\ \text{g}$，在偏差不隨重量改變的假設下，修正值為 $250.3\ \text{g}$。</p>
+<h3 id="解題應用">解題應用</h3>
+<p><strong>問題：</strong> 某感測器 $b=0.3$、$\sigma=1.2$（同一單位）。要使均方根誤差不超過 $0.5$，至少需測幾次？若要求改為 $0.2$ 呢？</p>
+<p><strong>解：</strong> 條件為</p>
+$$0.3^2+\frac{1.2^2}{n}\le 0.5^2 \;\Rightarrow\; \frac{1.44}{n}\le 0.16 \;\Rightarrow\; n\ge 9$$
+<p>若目標為 $0.2$，則 $0.2^2-0.3^2<0$，任何 $n$ 都無法達成。此時必須<strong>校正儀器</strong>以降低 $b$。假設校正後 $b=0$，則需 $1.44/n\le 0.04$，即 $n\ge 36$。</p>
+<p><strong>解題要訣：</strong> 先分辨誤差類型。讀數分散，就增加次數或改善量測穩定度；讀數整體偏移，就與已知標準比對並校正。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

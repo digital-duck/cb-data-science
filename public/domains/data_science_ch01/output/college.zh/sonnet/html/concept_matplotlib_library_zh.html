@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matplotlib Library | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="matplotlib-library">Matplotlib Library</h2>
+<p><strong>Matplotlib</strong> 是 Python 中专门用于数据可视化的库，可绘制散点图、折线图、柱状图等。最常用的接口是 <code>matplotlib.pyplot</code>，习惯上简写为 <code>plt</code>。一张图主要由两层构成：<strong>Figure</strong>（整张画布）和 <strong>Axes</strong>（画布上的一个坐标系）。数据、标题和坐标轴标签通常都添加在 Axes 上。</p>
+<p>选择图表类型取决于要回答的问题：观察两个数值变量的关系用散点图（<code>scatter</code>），观察有序数据的变化用折线图（<code>plot</code>），比较类别用柱状图（<code>bar</code>）。</p>
+<h3 id="示例-学习时间与成绩">示例：学习时间与成绩</h3>
+<p>六名学生的学习时间和测验成绩如下：</p>
+<pre><code>import matplotlib.pyplot as plt
+
+# 使图中的中文正常显示（需系统装有所列字体之一）
+plt.rcParams["font.sans-serif"] = ["SimHei", "Noto Sans CJK SC", "Arial Unicode MS"]
+
+hours  = [1, 2, 3, 4, 5, 6]
+scores = [55, 61, 64, 70, 75, 50]
+
+fig, ax = plt.subplots()
+ax.scatter(hours, scores, label="学生")
+ax.set_xlabel("学习时间（小时）")
+ax.set_ylabel("测验成绩（分）")
+ax.set_title("学习时间与成绩")
+ax.legend()
+plt.show()</code></pre>
+<p>图中前五个点大致沿直线上升，而点 $(6, 50)$ 明显偏离整体趋势，是一个可能的<strong>离群点</strong>。</p>
+<h3 id="解题应用-离群点的影响有多大">解题应用：离群点的影响有多大？</h3>
+<p><strong>问题：</strong> 分别用全部数据和前五个数据拟合直线 $y = mx + b$，比较结论有何不同。</p>
+<p><strong>思路：</strong> 用 NumPy 的 <code>polyfit</code> 做最小二乘拟合，再把两条直线画在同一个 Axes 上。将以下代码插在 <code>ax.legend()</code> 之前：</p>
+<pre><code>import numpy as np
+
+x = np.array(hours)
+for n, name in [(6, "全部数据"), (5, "不含离群点")]:
+    m, b = np.polyfit(hours[:n], scores[:n], 1)
+    ax.plot(x, m * x + b, label=f"{name}: y={m:.2f}x+{b:.2f}")</code></pre>
+<p><strong>结果：</strong></p>
+<li>全部数据：$y \approx 0.66x + 60.20$</li>
+<li>不含离群点：$y = 4.90x + 50.30$</li>
+<p><strong>解读：</strong> 仅一个点就使斜率从 $4.90$ 降到约 $0.66$。前者表示每多学 1 小时，成绩平均约高 4.9 分；后者则几乎看不出提升。但不能因为某点“不好看”就直接删除，应先核实它是录入错误，还是确有原因（如考试当天生病），并在报告中说明处理方式。另外，散点图显示的是相关性，并不能单独证明因果关系。</p>
+<p><strong>自己试试：</strong> 把 $(6, 50)$ 改为 $(6, 80)$，先预测两条直线会如何变化，再运行代码验证。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

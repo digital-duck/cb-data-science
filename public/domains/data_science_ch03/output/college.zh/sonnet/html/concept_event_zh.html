@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="event">Event</h2>
+<h3 id="定义">定义</h3>
+<p><strong>事件</strong>（event）是样本空间 $\Omega$（随机试验所有可能结果的集合）的一个子集 $A \subseteq \Omega$。若试验结果 $\omega$ 满足 $\omega \in A$，就称事件 $A$ <strong>发生</strong>。</p>
+<p>两个特例是：$\Omega$ 为<strong>必然事件</strong>，空集 $\varnothing$ 为<strong>不可能事件</strong>。由于事件是集合，逻辑语言可以直接翻译成集合运算：</p>
+<p>| 语言描述 | 集合记号 | |---|---| | $A$ 或 $B$ 发生（至少一个） | $A \cup B$ | | $A$ 与 $B$ 同时发生 | $A \cap B$ | | $A$ 不发生 | $A^c = \Omega \setminus A$ | | $A$ 与 $B$ 互斥 | $A \cap B = \varnothing$ |</p>
+<p>当 $\Omega$ 有限且各结果<strong>等可能</strong>时，</p>
+$$P(A) = \frac{|A|}{|\Omega|}$$
+<p>注：当 $\Omega$ 有限或可数时，通常把每个子集都视为事件。若 $\Omega$ 不可数（如区间 $[0,1]$），则只有属于某个 $\sigma$-代数（对补集和可数并封闭的子集族）的集合才称为事件，因为无法给所有子集一致地指定概率。</p>
+<h3 id="例题">例题</h3>
+<p>掷两枚可区分的公平骰子，$\Omega = \{(i,j) : 1 \le i,j \le 6\}$，$|\Omega| = 36$。设 $A$ 为“点数和为 7”，求 $P(A)$。</p>
+<p>列出子集：</p>
+$$A = \{(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)\}$$
+<p>因此 $P(A) = 6/36 = 1/6$。注意，$(1,6)$ 与 $(6,1)$ 是两个不同的结果。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 沿用上例，设 $B$ 为“至少出现一个 6”。求 $P(A \cup B)$，以及两个事件都不发生的概率。</p>
+<p><strong>第一步：确定 $|B|$。</strong> $B$ 的补集是“两枚都不是 6”，有 $5 \times 5 = 25$ 个结果，所以 $|B| = 36 - 25 = 11$。遇到“至少一个”，优先考虑补集。</p>
+<p><strong>第二步：找交集。</strong> $A \cap B = \{(1,6),(6,1)\}$，故 $A$ 与 $B$ 不互斥。</p>
+<p><strong>第三步：用容斥原理。</strong></p>
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B) = \frac{6 + 11 - 2}{36} = \frac{5}{12}$$
+<p><strong>第四步：处理“都不发生”。</strong> 由德摩根律，$A^c \cap B^c = (A \cup B)^c$，所以</p>
+$$P(A^c \cap B^c) = 1 - \frac{5}{12} = \frac{7}{12}$$
+<p><strong>解题策略：</strong> 先写清 $\Omega$，再把文字条件译成子集及其运算，最后计数。若直接把 $P(A)$ 与 $P(B)$ 相加，交集中的 2 个结果会被重复计算。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

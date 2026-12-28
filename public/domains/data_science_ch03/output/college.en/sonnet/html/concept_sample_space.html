@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sample Space | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="sample-space">Sample Space</h2>
+<p><strong>Definition.</strong> The <strong>sample space</strong> of a random experiment, written $S$ or $\Omega$, is the set of all possible outcomes. Each trial produces <strong>exactly one</strong> element of $S$. This means that no two outcomes can occur on the same trial, and one of them must occur.</p>
+<p>A sample space can be finite (a die roll), countably infinite (flips until the first head), or uncountable (the exact lifetime of a battery, $S = [0, \infty)$).</p>
+<p>The sample space is the starting point for calculating probabilities. To find the probability that the result falls within a particular group of outcomes, identify those outcomes within $S$. If $S$ is finite and its outcomes are <em>equally likely</em>, divide the number of outcomes you want by the total number in $S$.</p>
+<p><strong>Worked example.</strong> Roll two fair six-sided dice, one red and one blue. What is the probability that the sum is 7?</p>
+<p>Record each outcome as an ordered pair $(r, b)$:</p>
+$$S = \{(r,b) : r, b \in \{1,\dots,6\}\}.$$
+<p>Each of the 6 red values pairs with each of the 6 blue values, so $S$ has 36 equally likely outcomes. Those with a sum of 7 are $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$. The probability is therefore $6/36 = 1/6$.</p>
+<p>It is tempting to use the sums $\{2, 3, \dots, 12\}$ as the sample space. That is a valid sample space, but its 11 outcomes are <strong>not equally likely</strong>, so concluding that a sum of 7 has probability $1/11$ is wrong. Choose a sample space detailed enough to make your probability calculation legitimate.</p>
+<p><strong>Problem-solving application.</strong> A fair coin is flipped until the first head appears. What is the probability that this takes an odd number of flips?</p>
+<p><em>Step 1: Build the sample space.</em> Let T be tails and H heads:</p>
+$$S = \{H, TH, TTH, TTTH, \dots\}.$$
+<p>(The endless sequence $TTT\cdots$ has probability 0, so we omit it.)</p>
+<p><em>Step 2: Assign probabilities.</em> The outcome requiring $n$ flips has probability $(1/2)^n$. These outcomes are not equally likely, but they correctly total $\sum_{n=1}^{\infty} (1/2)^n = 1$.</p>
+<p><em>Step 3: Select the outcomes and sum.</em> We need $n = 1, 3, 5, \dots$, giving a geometric series with ratio $1/4$:</p>
+$$P(\text{odd}) = \frac12 + \frac18 + \frac1{32} + \cdots = \frac{1/2}{1 - 1/4} = \frac23.$$
+<p><strong>Strategy.</strong> Before calculating, ask: What does one complete outcome look like? Does my list cover every possibility without overlap? Are the outcomes actually equally likely?</p>
+<p><strong>Try it.</strong> Three fair coins are tossed. List $S$, then find the probability of at least two heads. (Check: $S$ has 8 outcomes and the answer is $1/2$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

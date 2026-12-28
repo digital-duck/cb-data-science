@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Series Graph | Data Science Ch09</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="time-series-graph">Time Series Graph</h2>
+<p><strong>Definition.</strong> A <em>time series graph</em> plots observations $(t_i, y_i)$, with time $t_1 < t_2 < \dots < t_n$ on the horizontal axis and the measured variable on the vertical axis. Time steps are usually equal ($t_{i+1} - t_i = \Delta t$), and consecutive points are joined by line segments. The segments guide the eye; they do not show what happened between measurements.</p>
+<p>Look for four features:</p>
+<li><strong>Trend:</strong> long-run rise or fall</li>
+<li><strong>Seasonality:</strong> a pattern repeating with a fixed period</li>
+<li><strong>Irregular variation:</strong> unpredictable fluctuation</li>
+<li><strong>Outliers or breaks:</strong> unusual points or sudden shifts</li>
+<p>The slope of each segment is the average rate of change:</p>
+$$m_i = \frac{y_{i+1} - y_i}{t_{i+1} - t_i}$$
+<p>To expose a trend hidden by seasonality with period $k$, use a <strong>moving average</strong>, the mean of $k$ consecutive values:</p>
+$$M_j = \frac{1}{k}\sum_{i=j}^{j+k-1} y_i$$
+<p>Each window contains one full cycle, so a repeating seasonal effect contributes the same amount to every $M_j$.</p>
+<p><strong>Worked example.</strong> A shop's quarterly sales (thousands of dollars) are:</p>
+<p>| Quarter $t$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | |---|---|---|---|---|---|---|---|---| | Sales $y$ | 20 | 30 | 25 | 45 | 28 | 38 | 33 | 53 |</p>
+<pre class="mermaid">xychart-beta
+    title "Quarterly Sales"
+    x-axis "Quarter" [1, 2, 3, 4, 5, 6, 7, 8]
+    y-axis "Sales (thousands of dollars)" 0 --> 60
+    line [20, 30, 25, 45, 28, 38, 33, 53]</pre>
+<p><em>Sales peak every fourth quarter while drifting upward.</em></p>
+<p>The steepest rise is from quarter 3 to 4: $m_3 = 20$ thousand dollars per quarter. With $k=4$:</p>
+$$M_1 = \tfrac{20+30+25+45}{4} = 30, \quad M_2 = 32, \quad M_3 = 33.5,$$
+$$M_4 = 34, \quad M_5 = 38$$
+<p>The averages rise steadily, confirming an upward trend beneath the seasonal swings.</p>
+<p><strong>Problem-solving application.</strong> <em>Forecast quarter 9.</em></p>
+<li><strong>Compare like with like.</strong> Quarters 1 and 5 differ by $28 - 20 = 8$. The other same-season pairs also differ by 8.</li>
+<li><strong>Model the pattern.</strong> This suggests $y_{t+4} = y_t + 8$.</li>
+<li><strong>Predict.</strong> $y_9 = y_5 + 8 = 36$, or \$36,000.</li>
+<li><strong>Check assumptions.</strong> The forecast assumes that both the trend and the seasonal pattern continue. A new competitor could break either one.</li>
+<p>Note that comparing quarter 8 with quarter 9 would suggest a drop of 17 thousand dollars. That drop is expected seasonal behavior, not evidence that business is declining.</p>
+<p><strong>Try it:</strong> Forecast quarter 12, and explain why you should trust it less than your quarter 9 forecast. (Value: $y_{12} = 61$.)</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch9: Visualizing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mode | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="mode">Mode</h2>
+<p><strong>众数</strong>（mode）是数据集中出现频率最高的数据值。设数据集中互不相同的取值为 $v_1,\dots,v_k$，取值 $v_i$ 出现的次数（频数）为 $f_i$，则</p>
+$$\text{Mode}=\{\,v_i : f_i=\max_{1\le j\le k} f_j\,\}$$
+<p>这个定义以集合给出，因为众数<strong>不一定唯一</strong>：只有一个值频数最大时称为单峰，有两个时称为双峰，更多时称为多峰。若所有值的频数都相同，通常约定该数据集没有众数。</p>
+<p>与均值和中位数不同，众数只依赖计数，不要求数值运算或排序，因此也适用于颜色、品牌等<strong>分类数据</strong>。</p>
+<pre class="mermaid">flowchart TD
+    A["原始数据"] --> B["统计每个值的频数"]
+    B --> C["找出最大频数"]
+    C --> D{"所有值频数相同<br>且不止一个值？"}
+    D -- "是" --> E["无众数"]
+    D -- "否" --> F["取出所有达到最大频数的值"]</pre>
+<p><em>图：求众数的判定流程。</em></p>
+<h3 id="例题">例题</h3>
+<p>某班 10 名学生的测验成绩为：$7, 8, 6, 9, 8, 7, 8, 10, 6, 7$。求众数。</p>
+<p><strong>解：</strong> 列出频数表：</p>
+<p>| 成绩 | 6 | 7 | 8 | 9 | 10 | |---|---|---|---|---|---| | 频数 | 2 | 3 | 3 | 1 | 1 |</p>
+<p>最大频数为 $3$，对应 $7$ 和 $8$，故该数据集是双峰的，众数为 $7$ 和 $8$。注意众数是数据值 $7$、$8$，而不是频数 $3$。</p>
+<h3 id="解题应用">解题应用</h3>
+<p><strong>问题：</strong> 数据 $4, 5, 5, 9, 9, x$ 有唯一众数，且均值等于众数。求 $x$。</p>
+<p><strong>分析：</strong> 目前 $5$ 和 $9$ 各出现两次。要使众数唯一，$x$ 必须等于其中之一，因此分情况讨论。已知五个数之和为 $32$。</p>
+<li>若 $x=5$：众数为 $5$，均值为 $\dfrac{37}{6}\neq 5$，舍去。</li>
+<li>若 $x=9$：众数为 $9$，均值为 $\dfrac{41}{6}\neq 9$，舍去。</li>
+<p>若 $x$ 取其他值，则 $5$ 和 $9$ 仍并列（$x=4$ 时 $4,5,9$ 三者并列），众数不唯一。所以<strong>满足条件的 $x$ 不存在</strong>。</p>
+<p><strong>策略总结：</strong> 含未知数的众数问题，先统计已知频数，再按“$x$ 会打破哪种并列”分类，最后逐一代回检验全部条件。“无解”也可能是正确答案。</p>
+<p><strong>延伸思考：</strong> 若把条件改为“均值等于 $6$，且数据是双峰的”，由 $\dfrac{32+x}{6}=6$ 得 $x=4$。但此时 $4,5,9$ 各出现两次，是三峰数据，因此同样无解。</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

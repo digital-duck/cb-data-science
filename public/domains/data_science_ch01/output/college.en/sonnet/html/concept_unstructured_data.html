@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unstructured Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="unstructured-data">Unstructured Data</h2>
+<p><strong>Definition.</strong> <em>Unstructured data</em> is data that lacks a predefined data model: no fixed schema assigns its content to named, typed fields. Text, images, audio and video are standard examples. A relational table is a set of tuples $r \subseteq D_1 \times \cdots \times D_n$, so "find rows where <code>age &gt; 30</code>" is directly defined. A photo also has a storage format (a $1080 \times 1920 \times 3$ array of integers), but no entry means "contains a dog." The structure needed to answer your question is not given; you must <strong>compute</strong> it.</p>
+<p>The usual method is a <em>feature map</em> $\phi: X \to \mathbb{R}^d$ that turns each raw object $x$ into a vector. Similarity between objects can then be measured, for example by cosine similarity:</p>
+$$\text{sim}(u, v) = \frac{u \cdot v}{\lVert u \rVert \, \lVert v \rVert}$$
+<p>The choice of $\phi$ determines which information is kept and which is discarded.</p>
+<p><strong>Worked example.</strong> Represent text by <em>bag-of-words</em> counts over the vocabulary (goal, match, vote):</p>
+<li>$d_1$: "goal goal match" $\to (2,1,0)$</li>
+<li>$d_2$: "match goal" $\to (1,1,0)$</li>
+<li>$d_3$: "vote vote match" $\to (0,1,2)$</li>
+<p>Then</p>
+$$\text{sim}(d_1,d_2) = \frac{3}{\sqrt5\sqrt2} \approx 0.95, \qquad \text{sim}(d_1,d_3) = \frac{1}{\sqrt5\sqrt5} = 0.20$$
+<p>The sports documents score as far more alike, although no document had a "topic" field. Note the loss: word order is gone, so "dog bites man" and "man bites dog" become identical.</p>
+<pre class="mermaid">flowchart LR
+    A[Raw text, image, or video] --> B[Feature map]
+    B --> C[Numeric vector]
+    C --> D[Similarity, search, or classification]</pre>
+<p><em>Unstructured data is converted into vectors before numerical analysis.</em></p>
+<p><strong>Problem-solving application.</strong> A help desk wants to route the new ticket "refund charge" to Billing or Tech. Use the vocabulary (refund, charge, crash, login).</p>
+<li><strong>Represent</strong> the ticket: $q = (1,1,0,0)$.</li>
+<li><strong>Summarize</strong> each category from labeled tickets: Billing $b = (4,3,0,1)$, Tech $t = (0,1,5,4)$.</li>
+<li><strong>Compare:</strong></li>
+$$\text{sim}(q,b)=\frac{7}{\sqrt2\sqrt{26}}\approx 0.97, \qquad \text{sim}(q,t)=\frac{1}{\sqrt2\sqrt{42}}\approx 0.11$$
+<li><strong>Decide:</strong> route to Billing.</li>
+<p><strong>Try it:</strong> Where does "login crash" go? Then consider "money back please." Its vector is all zeros, so cosine similarity is undefined. What feature map would recognize that it means "refund"?</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

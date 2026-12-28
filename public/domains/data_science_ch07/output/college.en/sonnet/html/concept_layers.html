@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,30 +43,28 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="layers">Layers</h2>
-<p><strong>Definition.</strong> A <em>layer</em> in a neural network is a function $f^{(\ell)} : \mathbb{R}^{n_{\ell-1}} \to \mathbb{R}^{n_\ell}$ that transforms an input vector into an output vector. It does so by composing a linear map with an element-wise nonlinearity. Concretely, given a weight matrix $W^{(\ell)} \in \mathbb{R}^{n_\ell \times n_{\ell-1}}$, a bias vector $\mathbf{b}^{(\ell)} \in \mathbb{R}^{n_\ell}$, and an activation function $\sigma : \mathbb{R} \to \mathbb{R}$, layer $\ell$ computes</p>
-$$\mathbf{h}^{(\ell)} = \sigma\!\left(W^{(\ell)}\mathbf{h}^{(\ell-1)} + \mathbf{b}^{(\ell)}\right),$$
-<p>where $\sigma$ is applied coordinate-wise and $\mathbf{h}^{(0)} = \mathbf{x}$ is the network input. A network of $L$ layers composes these maps: $F = f^{(L)} \circ f^{(L-1)} \circ \cdots \circ f^{(1)}$.</p>
-<p><strong>Worked Example.</strong> Consider a two-layer network with $n_0 = 2$, $n_1 = 3$, $n_2 = 1$ and ReLU activation $\sigma(z) = \max(0, z)$. Set input $\mathbf{x} = (1, -1)^\top$ and</p>
-$$W^{(1)} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}, \quad \mathbf{b}^{(1)} = \mathbf{0}.$$
-<p>Computing $W^{(1)}\mathbf{x}$ gives $(1,\,-1,\,0)^\top$; applying ReLU coordinate-wise yields $\mathbf{h}^{(1)} = (1,\,0,\,0)^\top$. With $W^{(2)} = (2,\ 3,\ -1)$ and $b^{(2)} = 0$, the second layer produces $\mathbf{h}^{(2)} = 2{\cdot}1 + 3{\cdot}0 + (-1){\cdot}0 = 2$.</p>
-<p><strong>Key Theorem (Universal Approximation).</strong> Let $\sigma$ be any continuous, non-polynomial activation function. For every continuous function $g : [0,1]^d \to \mathbb{R}$ and every $\varepsilon > 0$, there exists a single-hidden-layer network $F$ with sufficiently many units such that $\sup_{\mathbf{x}} |F(\mathbf{x}) - g(\mathbf{x})| < \varepsilon$. This theorem guarantees representational power in principle but gives no bound on the required width; deep architectures can achieve the same approximation with exponentially fewer parameters.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>import sympy as sp
-
-x1, x2 = sp.symbols('x1 x2')
-W1 = sp.Matrix([[1, 0], [0, 1], [1, 1]])
-b1 = sp.zeros(3, 1)
-x  = sp.Matrix([x1, x2])
-
-relu = lambda v: sp.Matrix([sp.Max(0, vi) for vi in v])
-h1 = relu(W1 * x + b1)
-
-W2 = sp.Matrix([[2, 3, -1]])
-output = W2 * h1
-sp.pprint(sp.simplify(output[0, 0]))</code></pre>
-<p>Substituting concrete values reproduces the worked example and enables symbolic exploration of how the piecewise-linear output boundary shifts under different weight choices.</p>
+<p>A <strong>layer</strong> is a group of neurons that receive inputs from earlier layers and pass their outputs forward, without connecting to one another in a standard feedforward network. It is the one new building block here, and it is assembled from parts you already know: weights, biases, and activation functions. By position, the <strong>input layer</strong> holds the raw features, <strong>hidden layers</strong> transform them, and the <strong>output layer</strong> produces the prediction.</p>
+<p>In a <em>fully connected</em> layer, every neuron receives every output of the previous layer. If layer $l$ has $n_l$ neurons, it computes</p>
+$$\mathbf{a}^{(l)} = \sigma\!\left(W^{(l)}\mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}\right),$$
+<p>where $\mathbf{a}^{(0)}=\mathbf{x}$ is the input, $W^{(l)}$ is an $n_l \times n_{l-1}$ weight matrix, $\mathbf{b}^{(l)}$ is a bias vector, and $\sigma$ is an activation function. The layer therefore has $n_l n_{l-1} + n_l$ trainable parameters.</p>
+<p><strong>Why the activation matters.</strong> Without $\sigma$, two layers give</p>
+$$W^{(2)}(W^{(1)}\mathbf{x}+\mathbf{b}^{(1)})+\mathbf{b}^{(2)} = (W^{(2)}W^{(1)})\mathbf{x} + (W^{(2)}\mathbf{b}^{(1)}+\mathbf{b}^{(2)}).$$
+<p>This is just one affine layer. By induction, any stack of affine layers collapses the same way, so depth adds expressive power only with nonlinearity.</p>
+<h3 id="worked-example">Worked example</h3>
+<p>A network has 2 inputs, 2 hidden neurons, and 1 output neuron, all computed neurons using $\text{ReLU}(z)=\max(0,z)$. Let</p>
+$$\mathbf{x}=\begin{bmatrix}1\\2\end{bmatrix},\; W^{(1)}=\begin{bmatrix}1&-1\\0.5&0.5\end{bmatrix},\; \mathbf{b}^{(1)}=\begin{bmatrix}0\\-0.5\end{bmatrix},$$
+$$W^{(2)}=\begin{bmatrix}2&3\end{bmatrix},\; b^{(2)}=1.$$
+<p><strong>Hidden layer:</strong> $W^{(1)}\mathbf{x}+\mathbf{b}^{(1)} = (-1,\;1)$, so $\mathbf{a}^{(1)}=(0,\;1)$.</p>
+<p><strong>Output layer:</strong> $z = 2(0)+3(1)+1 = 4$, so $\hat{y}=\text{ReLU}(4)=4$.</p>
+<p>The first hidden neuron is inactive for this input, so small changes to its weights would not affect the output here.</p>
+<h3 id="problem-solving-application">Problem-solving application</h3>
+<p><strong>Problem.</strong> You are classifying $28\times 28$ grayscale images into 10 digits. With one fully connected hidden layer of width (number of neurons) $h$, what is the largest $h$ that keeps the model within 60,000 parameters?</p>
+<p><strong>Solution.</strong> The input layer has $28^2=784$ values and no parameters. Count the other two layers:</p>
+$$\underbrace{(784h+h)}_{\text{hidden}}+\underbrace{(10h+10)}_{\text{output}} = 795h+10 \le 60{,}000.$$
+<p>This gives $h\le 75.46$, so choose $h=75$, for $59{,}635$ parameters.</p>
+<p>Notice that the first weight matrix contains $784\times 75=58{,}800$ of them, about 99%. Each weight requires one multiplication per image, so large inputs make fully connected layers expensive. Reducing the input to $14\times14=196$ values would let you afford $h=289$, but would discard image detail. Test that trade-off on validation data.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch7: Deep Learning and AI Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

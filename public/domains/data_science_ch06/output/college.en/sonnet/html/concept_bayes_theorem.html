@@ -11,6 +11,8 @@ MathJax = {
 };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
@@ -26,6 +28,12 @@ p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
 footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
       font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
 footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
 .page{max-width:780px;margin:0 auto;padding:40px 32px}
 section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
 section:first-of-type{border-top:none;padding-top:0}
@@ -35,29 +43,37 @@ section:first-of-type{border-top:none;padding-top:0}
 <div class="page">
   <main>
     <h2 id="bayes-theorem">Bayes Theorem</h2>
-<p><strong>Definition.</strong> Let $A$ and $B$ be events in a sample space $\Omega$ with $P(B) > 0$. The <em>conditional probability</em> of $A$ given $B$ is</p>
-$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
-<p>Bayes' Theorem inverts this conditioning. If $\{A_1, A_2, \ldots, A_n\}$ is a partition of $\Omega$ (mutually exclusive, collectively exhaustive events) and $P(A_i) > 0$ for all $i$, then for any event $B$ with $P(B) > 0$:</p>
-$$P(A_k \mid B) = \frac{P(B \mid A_k)\, P(A_k)}{\displaystyle\sum_{i=1}^{n} P(B \mid A_i)\, P(A_i)}.$$
-<p>The term $P(A_k)$ is called the <strong>prior</strong> (belief before observing $B$), $P(B \mid A_k)$ is the <strong>likelihood</strong> (how probable the evidence is under hypothesis $A_k$), and $P(A_k \mid B)$ is the <strong>posterior</strong> (updated belief after observing $B$). The denominator is $P(B)$ expanded via the Law of Total Probability.</p>
-<p><strong>Worked Example.</strong> A diagnostic test for a rare disease has sensitivity $P(\text{pos} \mid \text{disease}) = 0.99$ and specificity $P(\text{neg} \mid \text{no disease}) = 0.95$. The disease prevalence is $P(\text{disease}) = 0.001$. What is the probability that a patient who tests positive actually has the disease?</p>
-<p>Applying Bayes' Theorem:</p>
-$$P(\text{disease} \mid \text{pos}) = \frac{0.99 \times 0.001}{0.99 \times 0.001 + 0.05 \times 0.999} \approx \frac{0.00099}{0.05094} \approx 0.019.$$
-<p>Despite the high sensitivity, only about $1.9\%$ of positive tests indicate true disease — a counterintuitive result driven by the very low prior $P(\text{disease})$.</p>
-<p><strong>Key Theorem (Posterior Convergence).</strong> As independent observations $B_1, B_2, \ldots$ accumulate, repeated application of Bayes' Theorem causes the posterior to concentrate around the true parameter value under mild regularity conditions, regardless of the prior. This provides a formal foundation for learning from data.</p>
-<p><strong>Lab Cell.</strong></p>
-<pre><code>from sympy import Rational, simplify
-
-p_disease   = Rational(1, 1000)
-sensitivity = Rational(99, 100)
-fpr         = Rational(5, 100)          # 1 - specificity
-
-p_pos = sensitivity * p_disease + fpr * (1 - p_disease)
-posterior = simplify(sensitivity * p_disease / p_pos)
-print(f"P(disease | positive) = {posterior} ≈ {float(posterior):.4f}")</code></pre>
-<p>Running this cell reproduces the exact rational arithmetic, confirming the approximate decimal result and illustrating how symbolic computation eliminates rounding error in probabilistic reasoning.</p>
+<p><strong>Bayes' theorem</strong> tells you how to revise the probability of a hypothesis $H$ after observing evidence $E$. For $P(E) > 0$,</p>
+$$
+P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}
+$$
+<p>Here $P(H)$ is the <strong>prior</strong> (your belief before the evidence), $P(E \mid H)$ is the <strong>likelihood</strong> (how probable the evidence is if $H$ is true), and $P(H \mid E)$ is the <strong>posterior</strong> (your updated belief).</p>
+<p><strong>Proof.</strong> The definition of conditional probability gives two expressions for the same joint probability:</p>
+$$
+P(H \cap E) = P(H \mid E)\,P(E) = P(E \mid H)\,P(H)
+$$
+<p>Dividing by $P(E)$ yields the theorem. $\blacksquare$</p>
+<p>The denominator is usually found with the <strong>law of total probability</strong>, which counts every way the evidence can occur:</p>
+$$
+P(E) = P(E \mid H)\,P(H) + P(E \mid H^c)\,P(H^c)
+$$
+<h3 id="worked-example">Worked Example</h3>
+<p>A disease affects 1% of a population. A test detects it in 95% of people who have it (<em>sensitivity</em>) but also gives a false positive for 10% of people who do not. You test positive. What is the probability you have the disease?</p>
+<p>Let $D$ mean "has the disease" and $+$ mean "tests positive."</p>
+$$
+P(D \mid +) = \frac{(0.95)(0.01)}{(0.95)(0.01) + (0.10)(0.99)} = \frac{0.0095}{0.1085} \approx 0.088
+$$
+<p>The probability is only about <strong>8.8%</strong>. Because healthy people vastly outnumber sick people, false positives swamp true positives. Confusing $P(+ \mid D) = 0.95$ with $P(D \mid +)$ is called the <strong>base rate fallacy</strong>.</p>
+<h3 id="problem-solving-application">Problem-Solving Application</h3>
+<p><strong>Problem.</strong> You take the test again and it is positive again. Assuming the two results are independent <em>given</em> your disease status, what is the new probability?</p>
+<p><strong>Strategy.</strong> Yesterday's posterior becomes today's prior. Use $P(D) = 0.0876$:</p>
+$$
+P(D \mid ++) = \frac{(0.95)(0.0876)}{(0.95)(0.0876) + (0.10)(0.9124)} \approx 0.477
+$$
+<p>One additional result raises the probability from 8.8% to about 48%. The independence assumption matters: if something specific to your body caused the first false positive, it would likely recur, and the second test would add much less information.</p>
+<p><strong>Your turn.</strong> Find the probability after a third positive result under the same assumption. (Answer: about 90%.) Then explain why lowering the false-positive rate to 1% would improve the <em>first</em> test's posterior so dramatically.</p>
   </main>
-  <footer class="spl-credit">Generated by SPL &middot; Powered by SPL.py</footer>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch6: Decision-Making Using Machine Learning Basics (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
 </div>
 </body>
 </html>

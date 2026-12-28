@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordinal Data | Data Science Ch01</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="ordinal-data">Ordinal Data</h2>
+<p><strong>Definition.</strong> <em>Ordinal data</em> are categorical observations whose set of possible values $C$ carries a meaningful order. Formally, $C$ is equipped with a <strong>total order</strong> $\preceq$: a relation that is antisymmetric, transitive, and total (any two categories are comparable). Examples include $\text{poor} \prec \text{fair} \prec \text{good}$, or clothing sizes $S \prec M \prec L$.</p>
+<p>Order is all you get. The distances between categories are undefined. We may encode categories as numbers using any strictly increasing function $f$, so that $a \prec b \iff f(a) < f(b)$, but the codes $1,2,3$ are no more valid than $1,2,10$. A conclusion about ordinal data is therefore <em>meaningful</em> only if it is the same under every such $f$.</p>
+<p><strong>Key result.</strong> The median commutes with any increasing recoding; the mean does not. For an odd number $n$ of observations, the median is the value $x_{(k)}$ in position $k=(n+1)/2$ of the sorted list. Since $f$ preserves order,</p>
+$$x_{(1)} \preceq \dots \preceq x_{(n)} \implies f(x_{(1)}) \le \dots \le f(x_{(n)}),$$
+<p>so $\operatorname{median}(f(x)) = f(\operatorname{median}(x))$. $\blacksquare$</p>
+<p><strong>Worked example.</strong> Seven customers rate a service from Poor (P), Fair (F), Good (G), Excellent (E):</p>
+$$G,\ P,\ E,\ F,\ G,\ G,\ E$$
+<p>Sorted: $P, F, G, \mathbf{G}, G, E, E$. The median is position 4, <strong>Good</strong>. The mode is also Good. The cumulative proportion rated Fair or below is $2/7 \approx 29\%$.</p>
+<p><strong>Problem-solving application.</strong> Which restaurant is rated higher?</p>
+<p>| Restaurant | P | F | G | E | |---|---|---|---|---| | A | 0 | 0 | 5 | 0 | | B | 2 | 0 | 0 | 3 |</p>
+<p>With codes $(1,2,3,4)$, the means are $A = 3$ and $B = (2\cdot1 + 3\cdot4)/5 = 2.8$, so A wins. With codes $(1,2,3,5)$, which respect the same order, $A = 3$ but $B = 17/5 = 3.4$, so B wins. The ranking depends on an arbitrary choice, so comparing means is not justified.</p>
+<p>Instead, compare medians (A: Good; B: Excellent), and report the full distribution: B also has a 40% share of Poor ratings, while A has none.</p>
+<p>A stronger conclusion is possible when one group has at least as large a proportion at or above <em>every</em> category. This is called <strong>stochastic dominance</strong>, and it guarantees that group's mean is at least as high under every increasing coding. Here neither restaurant dominates: B leads at "Excellent," but A leads at "Fair or better." "Which is better?" therefore depends on whether you care more about delighting customers or avoiding bad experiences.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch1: What Are Data and Data Science? (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

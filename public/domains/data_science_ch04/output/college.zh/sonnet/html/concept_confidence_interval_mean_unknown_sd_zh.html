@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Mean Unknown Sd | Data Science Ch04</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="confidence-interval-mean-unknown-sd">Confidence Interval Mean Unknown Sd</h2>
+<p><strong>定義：母體標準差未知時的平均數信賴區間</strong></p>
+<p>當我們想估計母體平均數 $\mu$，卻不知道母體標準差 $\sigma$ 時，就用樣本標準差 $s$ 代替它。設 $X_1,\dots,X_n$ 為獨立且來自常態母體 $N(\mu,\sigma^2)$ 的隨機樣本，則</p>
+$$T=\frac{\bar X-\mu}{S/\sqrt{n}}\sim t_{n-1}$$
+<p>即 $T$ 服從自由度 $n-1$ 的 $t$ 分配。因 $S$ 本身也會隨樣本變動，$t$ 分配的尾部比標準常態厚；$n$ 越大，兩者越接近。</p>
+<p>令 $t^<em>=t_{\alpha/2,\,n-1}$。由 $P(-t^</em>\le T\le t^*)=1-\alpha$ 解出 $\mu$，即得 $100(1-\alpha)\%$ 信賴區間：</p>
+$$\bar x \pm t^*\frac{s}{\sqrt{n}}$$
+<p><strong>適用條件</strong>：隨機抽樣；觀測值獨立（不放回抽樣時，$n$ 不超過母體的 10%）；母體近似常態，或樣本夠大（常用 $n\ge 30$，但嚴重偏態時需更大）。</p>
+<p><strong>詮釋</strong>：「95% 信心」是指反覆抽樣並建構區間時，長期約有 95% 的區間涵蓋 $\mu$，而不是 $\mu$ 有 95% 機率落在某個已算出的區間內。</p>
+<p><strong>範例</strong></p>
+<p>隨機抽取 16 顆電池，平均壽命 $\bar x=42$ 小時，$s=6$ 小時，壽命近似常態。求 $\mu$ 的 95% 信賴區間。</p>
+<li>自由度：$16-1=15$，查表得 $t^*=2.131$。</li>
+<li>標準誤：$SE=6/\sqrt{16}=1.5$。</li>
+<li>誤差界限：$E=2.131\times 1.5\approx 3.20$。</li>
+<li>區間：$(38.80,\ 45.20)$ 小時。</li>
+<p>我們有 95% 信心認為，平均壽命介於 38.80 與 45.20 小時之間。若誤用 $z^*=1.96$，區間會過窄，高估了估計的精確度。</p>
+<p><strong>解題應用</strong></p>
+<p><strong>情境一：檢驗廠商宣稱。</strong> 廠商宣稱上述電池平均壽命為 46 小時。由於 46 落在 95% 區間之外，在顯著水準 $0.05$ 的雙尾檢定下，資料不支持此宣稱。</p>
+<p><strong>情境二：規劃樣本數。</strong> 若希望誤差界限不超過 2 小時，需要多少樣本？因 $t^*$ 依賴 $n$，必須反覆試算。以 $s\approx 6$ 作為預估值：</p>
+<li>先用 $z^*=1.96$：$n\ge (1.96\times 6/2)^2\approx 34.6$，取 35。</li>
+<li>檢查 $n=35$（$t^*\approx 2.032$）：$E\approx 2.06>2$，不足。</li>
+<li>檢查 $n=38$（$t^*\approx 2.026$）：$E\approx 1.97\le 2$。</li>
+<li>檢查 $n=37$（$t^*\approx 2.028$）：$E\approx 2.0006$，仍略大於 2。</li>
+<p>故至少需要 <strong>38</strong> 顆。實際抽樣後的 $s$ 可能不同，因此這只是規劃值。</p>
+<p><strong>解題檢查清單</strong>：$\sigma$ 是否未知？條件是否成立？自由度是否為 $n-1$？結論是否針對母體平均數，並附上情境與單位？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch4: Inferential Statistics and Regression Analysis (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

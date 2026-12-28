@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bias In Surveys | Data Science Ch02</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="bias-in-surveys">Bias In Surveys</h2>
+<p><strong>Definition.</strong> A survey is <strong>biased</strong> when its method systematically pushes results away from the true population value. Formally, if $p$ is the true proportion and $\hat{p}$ is the sample estimate, then</p>
+$$\text{Bias}(\hat{p}) = E[\hat{p}] - p.$$
+<p>The expectation is taken over all samples the method could produce, so bias is a property of the <em>procedure</em>, not of one unlucky sample. Two common sources are <strong>sampling bias</strong> (some groups are more likely than others to be included or to respond) and <strong>wording bias</strong> (leading or assumption-laden questions change the answers).</p>
+<p>Suppose a population splits into groups with population shares $W_i$ and support levels $p_i$, so $p = \sum W_i p_i$. If the method draws group $i$ with probability $w_i$ and people answer truthfully, then $E[\hat{p}] = \sum w_i p_i$, and therefore</p>
+$$\text{Bias} = \sum_i (w_i - W_i)\,p_i.$$
+<p>Sample size $n$ does not appear. A larger sample reduces random variation, roughly in proportion to $1/\sqrt{n}$, but leaves this bias unchanged.</p>
+<p><strong>Worked example.</strong> At a school, 30% of students drive and 70% do not. Support for higher parking fees is 20% among drivers and 60% among non-drivers. The true support is</p>
+$$p = 0.30(0.20) + 0.70(0.60) = 0.48.$$
+<p>A pollster surveys students in the parking lot, where 80% of those asked are drivers:</p>
+$$E[\hat{p}] = 0.80(0.20) + 0.20(0.60) = 0.28.$$
+<p>The bias is $0.28 - 0.48 = -0.20$, or 20 percentage points too low. Surveying 5,000 students this way would only give a more precise estimate of the wrong number.</p>
+<p><strong>Problem-solving application.</strong> You can repair unequal representation by <strong>reweighting</strong>: average each group's sample result using its <em>population</em> share.</p>
+<p>Say the parking-lot survey has 200 responses: 160 drivers (32 in favor) and 40 non-drivers (24 in favor). The raw estimate is $56/200 = 0.28$. The reweighted estimate is</p>
+$$\hat{p}_w = 0.30\left(\tfrac{32}{160}\right) + 0.70\left(\tfrac{24}{40}\right) = 0.48.$$
+<p>This works only if the sampled members of each group resemble the unsampled ones. Non-drivers found in a parking lot might be unusual, and reweighting cannot detect that. Here the non-driver estimate also rests on just 40 people, so it is noisy.</p>
+<p>Wording needs a different fix. "Do you support <em>unfair</em> fee hikes that punish students?" assumes the conclusion. A neutral version is "Do you support or oppose raising the parking fee?" To measure the wording effect, randomly assign the two versions to respondents and compare the proportions. Random assignment makes a difference larger than chance variation attributable to the wording.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch2: Collecting and Preparing Data (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

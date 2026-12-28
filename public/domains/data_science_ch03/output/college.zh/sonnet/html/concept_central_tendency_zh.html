@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central Tendency | Data Science Ch03</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="central-tendency-集中趋势">Central Tendency（集中趋势）</h2>
+<p><strong>定义</strong></p>
+<p>集中趋势是用一个数值代表数据集"中心位置"的统计量。给定数据 $x_1,\dots,x_n$，常用三种度量：</p>
+<li><strong>均值（mean）</strong>：$\displaystyle \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i$</li>
+<li><strong>中位数（median）</strong>：将数据排序为 $x_{(1)}\le\dots\le x_{(n)}$。$n$ 为奇数时取 $x_{((n+1)/2)}$，$n$ 为偶数时取 $x_{(n/2)}$ 与 $x_{(n/2+1)}$ 的平均。</li>
+<li><strong>众数（mode）</strong>：出现次数最多的值，可能不唯一，也适用于类别数据。</li>
+<p>三者分别是不同"误差准则"下的最优代表值：</p>
+<p><strong>定理</strong>：均值最小化平方误差 $S(c)=\sum(x_i-c)^2$；中位数最小化绝对误差 $A(c)=\sum|x_i-c|$；众数最小化不匹配个数 $\sum \mathbf{1}[x_i\ne c]$。</p>
+<p><strong>证明</strong>：对均值，展开并利用 $\sum(x_i-\bar{x})=0$，得</p>
+$$S(c)=\sum(x_i-\bar{x})^2+n(\bar{x}-c)^2,$$
+<p>故 $c=\bar{x}$ 时最小。对中位数，当 $c$ 不等于任何数据点时，$A'(c)=\#\{x_i<c\}-\#\{x_i>c\}$，它在中位数左侧非正、右侧非负。对众数，不匹配个数等于 $n$ 减去 $c$ 的出现次数。$\blacksquare$</p>
+<p><strong>例题</strong></p>
+<p>某小组7人的周学习时间（小时）为：$4, 6, 6, 7, 8, 9, 30$。</p>
+<li>均值：$\bar{x}=70/7=10$</li>
+<li>中位数：第4个值，即 $7$</li>
+<li>众数：$6$</li>
+<p>7人中有6人低于均值。极端值 $30$ 把均值拉高，因此中位数更能代表"典型学生"。</p>
+<p><strong>解题应用</strong></p>
+<p><strong>问题1（缺失值）</strong>：5次测验要求平均85分，前4次为 $78, 82, 90, 84$。第5次需考多少？</p>
+<p>总分需为 $5\times85=425$，已得 $334$，故需 $91$ 分。</p>
+<p><strong>问题2（合并均值）</strong>：甲班20人均分70，乙班30人均分80。总均分是多少？</p>
+$$\bar{x}=\frac{20(70)+30(80)}{50}=76$$
+<p>注意它不是 $75$，因为必须按人数加权。</p>
+<p><strong>问题3（选址）</strong>：一条直路上，5户人家位于 $1,2,3,9,20$ 公里处。水站建在何处，可使各户到水站的距离总和最小？</p>
+<p>由定理，应选中位数 $c=3$，总距离为 $2+1+0+6+17=26$。若建在均值 $7$ 处，总距离为 $6+5+4+2+13=30$，反而更远。</p>
+<p><strong>选择策略</strong>：分布大致对称且无极端值时用均值；偏态分布（如收入、房价）用中位数；类别数据（如血型）用众数。解题时先问：数据是什么类型？有无异常值？要最小化哪种误差？</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch3: Descriptive Statistics: Statistical Measurements and Probability Distributions (Level: College &middot; Language: ZH &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>

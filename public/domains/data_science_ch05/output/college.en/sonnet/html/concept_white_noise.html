@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White Noise | Data Science Ch05</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral' });</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#fafaf8;color:#1a1a1a;line-height:1.7}
+h2{font-size:1.45rem;color:#1e3a5f;margin-bottom:12px}
+h3{font-size:1.1rem;color:#2e4a7f;margin:20px 0 8px}
+h4{font-size:1rem;color:#3a5a8f;margin:16px 0 6px}
+p{margin-bottom:16px;font-size:1rem}
+li{margin-bottom:6px;margin-left:24px;font-size:1rem}
+pre{background:#f4f4f0;border:1px solid #d8d8d0;border-radius:6px;
+    padding:16px 20px;overflow-x:auto;margin:16px 0}
+code{font-family:Menlo,Consolas,monospace;font-size:.87em}
+p code{background:#f0f0ea;padding:1px 4px;border-radius:3px}
+footer.spl-credit{margin-top:32px;padding-top:16px;border-top:1px solid #e0e0d8;
+      font-family:system-ui,sans-serif;font-size:.78rem;color:#999;text-align:center}
+footer.spl-credit a{color:#2563eb;text-decoration:none}
+footer.spl-credit span{display:block}
+footer.spl-credit .spl-credit__meta{margin-bottom:4px}
+.cb-figure{margin:24px 0;text-align:center}
+.cb-figure img{max-width:100%;height:auto;border:1px solid #e0e0d8;border-radius:6px}
+figcaption{font-size:.82rem;color:#666;margin-top:8px;font-style:italic;text-align:center}
+pre.mermaid{background:none;border:none;padding:0;overflow:visible;margin:16px 0}
+.page{max-width:780px;margin:0 auto;padding:40px 32px}
+section{margin-bottom:48px;border-top:1px solid #e0e0d8;padding-top:36px}
+section:first-of-type{border-top:none;padding-top:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <main>
+    <h2 id="white-noise">White Noise</h2>
+<p><strong>Definition.</strong> A time series $\{w_t\}$, indexed by integer times $t$, is <strong>white noise</strong> if it satisfies three conditions:</p>
+$$E[w_t] = 0, \qquad \mathrm{Var}(w_t) = \sigma^2 < \infty, \qquad \mathrm{Cov}(w_t, w_{t+h}) = 0 \ \text{ for all } h \neq 0.$$
+<p>We write $w_t \sim \mathrm{WN}(0, \sigma^2)$. If $\sigma^2 > 0$, its autocorrelation function is therefore $\rho(0) = 1$ and $\rho(h) = 0$ for $h \neq 0$.</p>
+<p>Uncorrelated does not mean independent. Independent, identically distributed values with mean 0 and finite variance form white noise, but the converse can fail. If the values are also jointly normal, zero correlation does imply independence.</p>
+<p>White noise has no <em>linear</em> predictability: the past does not improve a linear forecast of the next value. This makes it a basic building block for time series models.</p>
+<p><strong>Worked example.</strong> Let $w_t \sim \mathrm{WN}(0, 4)$ and $x_t = w_t + 0.5\,w_{t-1}$. Is $x_t$ white noise?</p>
+<p>The mean is $E[x_t] = 0$. Because $w_t$ and $w_{t-1}$ are uncorrelated,</p>
+$$\mathrm{Var}(x_t) = 4 + (0.5)^2(4) = 5.$$
+<p>At lag 1, the only shared term is $w_t$:</p>
+$$\mathrm{Cov}(x_t, x_{t+1}) = \mathrm{Cov}(w_t + 0.5w_{t-1},\; w_{t+1} + 0.5w_t) = 0.5(4) = 2.$$
+<p>So $\rho(1) = 2/5 = 0.4 \neq 0$, and $x_t$ is <strong>not</strong> white noise. Combining white noise values created memory.</p>
+<p><strong>Problem-solving application.</strong> After fitting a forecasting model, check whether the residuals (observed minus predicted) resemble white noise. Leftover correlation means the model has missed usable structure.</p>
+<p>For a long series of $n$ independent, identically distributed values with finite, nonzero variance, each sample autocorrelation $\hat\rho(h)$, $h \neq 0$, is approximately normal with mean 0 and variance $1/n$. So each one has about a 95% chance of falling within $\pm 1.96/\sqrt{n}$.</p>
+<p><em>Problem:</em> A model leaves $n = 400$ residuals with $\hat\rho(1) = 0.03$, $\hat\rho(2) = -0.05$, and $\hat\rho(3) = 0.21$. Are they consistent with white noise?</p>
+<p><em>Solution:</em> The bound is $1.96/\sqrt{400} = 0.098$. Lags 1 and 2 fall inside it, but lag 3 is far outside, at $0.21\sqrt{400} = 4.2$ standard errors. This is strong evidence against white noise. A sensible next step is to add a lag-3 term, refit, and check the new residuals.</p>
+<p>One caution: if you examine 20 lags, about one may cross the bound by chance, so judge the overall pattern and the size of any departure. Also plot the residuals, since autocorrelations alone may not reveal a drifting mean or changing variance.</p>
+  </main>
+  <footer class="spl-credit"><span class="spl-credit__meta">Data Science Ch5: Time Series and Forecasting (Level: College &middot; Language: EN &middot; Model: sonnet)</span><span class="spl-credit__powered">Generated and Powered by <a href="https://github.com/digital-duck/SPL.py" target="_blank" rel="noopener">SPL</a></span></footer>
+</div>
+</body>
+</html>
