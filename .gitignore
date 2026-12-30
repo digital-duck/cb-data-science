@@ -224,3 +224,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 public/domains/catalog.json.lock
+spl/cookbook/74_concept_book/logs-spl/
